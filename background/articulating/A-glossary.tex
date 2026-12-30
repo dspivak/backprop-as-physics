@@ -1,0 +1,637 @@
+\documentclass[articulating]{subfiles}
+\begin{document}
+\ifSubfilesClassLoaded{\appendix}{}
+\begin{landscape}
+% Sign: every reading of a word must hold. If it only sounds right, do not write it.
+%=====================================%
+\chapter{Glossary}\label{app.glossary}
+%=====================================%
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\renewcommand{\arraystretch}{1.15}
+\definecolor{glossarydarkgreen}{HTML}{006400}
+\newcommand{\glossaryobject}[1]{\textcolor{glossarydarkgreen}{#1}}
+\newcommand{\glossarygap}[1]{\textcolor{red!65!black}{#1}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.12\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.33\linewidth}>{\raggedright\arraybackslash}p{.10\linewidth}>{\raggedright\arraybackslash}p{.08\linewidth}@{}}
+\caption{Book words and their mathematical basis: dark green gives an object; red marks a gap.
+Each meaning gives the word's old sense~\cite[under each word]{harper2001etymonline}, then the book's.
+}\label{tab.glossary}\\
+\hline
+\textbf{Book word} & \textbf{Meaning} & \textbf{Mathematical basis} & \textbf{Chapter} & \textbf{Footing} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Book word} & \textbf{Meaning} & \textbf{Mathematical basis} & \textbf{Chapter} & \textbf{Footing} \\
+\hline
+\endhead
+\hline
+\multicolumn{5}{@{}p{.97\linewidth}@{}}{Etymology: Lat.\ Latin, Gk.\ Greek, Fr.\ French, OE Old English, ON Old Norse.} \\
+\multicolumn{5}{@{}p{.97\linewidth}@{}}{Footing: Def definition, Mdl model, Anl analogy, Asp aspiration, NCl none claimed, Prp proposed.} \\
+\endfoot
+% ===== RETIRED ROWS, kept commented for the record: never edit or add here. The live rows start after the END banner below, at "A reader invests in a form". A script finding a live row matches it at a line's start, `^\textbf{Word} &`, since each head here repeats behind a `%`, and checks `git diff --stat` after. =====
+%\textbf{Form (noun)} & A note playing in matter. & Persistent pattern of a run; a graph-Laplacian eigenmode is one example, not the general object & Ch 2/4 planned & Model, proposed \\ %
+%\textbf{Form (verb)} & Proposed: parts taking the whole's own form. & Matter taking the whole's form; no separate operation specified & \textemdash{} & None claimed \\ %
+%\textbf{Former} & A 1-form helping a form come to be. & A forcing 1-form participating in formation & Ch 3 draft & Model, proposed \\ %
+%\textbf{Existence} & A material individual is there, whether or not we recognize it. & An extant material individual; no formal existence predicate specified & \textemdash{} & None claimed \\ %
+%\textbf{Instantiation} & A material individual plays a form. & A material individual playing a form; no general map specified & \textemdash{} & None claimed \\ %
+%\textbf{Recognition} & A reader discriminates a form in what it encounters. & A reader's discrimination and response; no general recognizer specified & Ch 5 special case planned & Model, proposed \\ %
+%\textbf{Naming} & A shared word makes a recognition portable. & A portable shared word; no formal naming map specified & \textemdash{} & None claimed \\ %
+%\textbf{Matter takes form} & A run seen from matter's side. & A run that comes to hold a pattern & Ch 4 planned & Model, proposed \\ %
+%\textbf{Form inhabits matter; matter houses form} & A form held in matter. & A pattern held by a material state; an invariant set is a proposed special case & Ch 4 planned & Analogy, proposed \\ %
+%\textbf{Form becomes matter; form materializes} & A form comes to be played in matter. & A form instantiated by a run; no separate operation specified & Ch 4 planned & Model, proposed \\ %
+%\textbf{Taken up} & A reader spends its own energy on a form. & The capture condition and preference cost with modes in the attention operad & Ch 5 planned & Model, proposed; special case \\ %
+%\textbf{A reader invests in a form} & Proposed: a reader commits energy to a nounal form and gets a return. & Energy spent by a reader realizing a nounal form; no accounting object specified & \textemdash{} & None claimed \\ %
+%\textbf{Category of inclined material coupling} & The symmetric monoidal category of inclined material coupling, abbreviated IMC: interfaces and IMC arrangements with composition and tensor. & $\imc$, with interfaces as objects and arrangements as morphisms & Ch 3 draft & Definition \\ %
+%\textbf{Arrangement} & A partial picture of matter where form can live. & A morphism of $\imc$, including its integrator & Ch 3 draft & Definition \\ %
+%\textbf{Live} & Of a form, to be held while driven. & A held form in a driven steady state & Ch 2/4 planned & Model, proposed \\ %
+%\textbf{System} & A 0-ary arrangement with no unresolved internal boxes. & A $0$-ary arrangement; closed when its external interface is the monoidal unit & Ch 3 draft & Definition \\ %
+%\textbf{Collective} & Matter whose parts jointly play its own form. & No general object; the gated two-part mutual-need construction is a special case & Ch 4 planned; run in \S\,5.9 item 12 & Model, proposed; special case \\ %
+%\textbf{Capacity} & A capacity to hold a form; it holds nothing until it holds. & A part's possible responses, not its present held form & Ch 4 planned; \S\,5.9 item 11 & Model, proposed \\ %
+%\textbf{Attune} & Parts hold the relations in which a form resonates. & Placement in the attention operad, the descended positions that set inclined coupling through the kernel; a transformer's learned query and key maps are the analogue & Ch 5 planned & Model, proposed \\ %
+%\textbf{Part} & What a collective is made of, at the chosen resolution. & An internal box at a chosen resolution & Ch 3 draft & Definition \\ %
+%\textbf{Figure} & A formed stand-in for a specific thing, placed and run. & A copy of an arrangement imagined and run with chosen placement & Ch 5 proposed & Model, proposed \\ %
+%\textbf{Member} & A part with a need the collective meets. & No general object; the residual in \S\,5.9 item 10 tested a proxy & Ch 4 planned & Model, proposed; proxy only \\ %
+%\textbf{Need} & The cost of a part's integrity. & An input supply whose route through another part maintains the first part's integrity; the two-part gate is a special case & Ch 4 planned; run in \S\,5.9 item 12 & Model, proposed; special case \\ %
+%\textbf{Integrity} & A part's holding together, its own parts kept returning. & Holding of a part's own form; nested costs give one reading & Ch 4 planned; run in \S\,5.9 item 13 & Model, proposed \\ %
+%\textbf{Work} & What a part puts in to stay whole. & Returned work at a potential minimum or spent work balanced by supply in a driven state & Ch 2/4 planned & Model, proposed \\ %
+%\textbf{Interface} & A box's input and output sides, with their ports. & An input/output pair, the object sort of $\imc$ & Ch 3 draft & Definition \\ %
+%\textbf{Potential} & A difference that can move a reader. & $U$, a scalar driving datum & Ch 3 draft; Ch 5 planned & Definition \\ %
+%\textbf{Cost} & A scalar to descend, the negative of the potential. & $k=-U$, a scalar to descend & Ch 3 draft; Ch 5 planned & Definition \\ %
+%\textbf{Forcing} & A 1-form: at each configuration, the part's own inclination and the forces it returns on its inputs. & $\omega=dU=-dk$ in the exact case; a 1-form is primitive in general & Ch 3 draft & Definition \\ %
+%\textbf{Potential gain} & What one stands to gain; its mathematical sign remains open. & Open: proposed $k(\text{here})-k(\text{settled})=U(\text{settled})-U(\text{here})$; earlier ``decrease in potential'' has the wrong sign under $k=-U$ & Ch 5 planned & Definition, proposed \\ %
+%\textbf{Response / sharp} & A map turning a covector into a vector. & A map from covectors to vectors & Ch 3 draft & Definition \\ %
+%\textbf{Integrator} & A state update reading a covector and a duration. & A duration-input $\cot(Q)$-coalgebra that presents a configuration and updates state & Ch 3 draft & Definition \\ %
+%\textbf{Semantics} & The dynamics an arrangement determines. & The conditional dynamics functor $\Phi:\imc\to\pc_{\mathcal T}$ & Ch 3 draft & Definition; construction conditional \\ %
+%\textbf{Verbal} & Language that needs energy to use. & A realized, energy-spending run & Ch 4 planned & Analogy, proposed \\ %
+%\textbf{Nounal} & Language whose form persists without ongoing use. & A persistent specification available for later runs & Ch 4 planned & Analogy, proposed \\ %
+%\textbf{Plausible fiction} & A story told on purpose about what is not yet the case, with fillable gaps. & No dedicated object; gap-filling is separately mapped below & \textemdash{} & None claimed \\ %
+%\textbf{Gap-filling} & Recursive elaboration of a plausible fiction. & Operadic substitution in some operad; whether it is $\imc$ is open & Ch 3/5 planned & Model, proposed \\ %
+%\textbf{Select / selected} & Many options were possible; one was picked out. & A potential's choice among possibilities; the attention cue choosing a commitment is one instance & Ch 5 planned & Model, proposed \\ %
+%\textbf{Account / accounting} & Saying what is the case so others can check and coordinate. & No general object; an outgoing signal is insufficient to represent a checkable account & \textemdash{} & None claimed \\ %
+%\textbf{Rule / well-ruled / regular} & A straight-edge, shared measure, or constraint that orders action. & No general object uniting the straight-edge, measure and constraint readings & \textemdash{} & None claimed \\ %
+%\textbf{Call} & A possibility teleologically active in present conditions. & A forcing 1-form can represent one local direction; the expectation-shortfall loop is another special case & Ch 3 draft; Ch 4/5 planned & Model, proposed; special cases \\ %
+%\textbf{Care} & Seeing a possibility for something and remaining answerable to it. & No mathematical object for care as defined & \textemdash{} & None claimed \\ %
+%\textbf{Matter (noun and verb)} & Material stuff; to make a material difference. & State and configuration space are a heuristic material counterpart; nonzero response is only one witness of mattering & Ch 3 draft & Analogy, proposed \\ %
+%\textbf{Humane} & Being made of flesh and not ignoring it. & No mathematical object; the book uses it as a motive & \textemdash{} & None claimed \\ %
+%\textbf{Answerability} & Repairing and nourishing the foundation one stands on. & No established object for repairing one's foundation at every scale & \textemdash{} & Aspiration \\ %
+%\textbf{Sensitivity / sensitive} &
+%Lat.\ \emph{sentire}, `to feel.' \emph{Here:}
+%How fast the force arriving at a port changes as one value it depends on changes, the others held still. A part \emph{feels} another when the force arriving at its port is sensitive to the other's readout; how much it feels, carried onto its own state, is its responsibility, which depends on how that state is measured. & \glossaryobject{The partial differential $\partial_{x_j}\omega_i$ of the force $\omega_i$ returned at one port in the value $x_j$ arriving at another; for an exact $\omega=-dk$ these are symmetric, $\partial_{x_j}\omega_i=\partial_{x_i}\omega_j$ (\cref{prop.closed}), so an inclined coupling from a cost function is equally sensitive both ways at the ports, while the responsibilities, and the responses, can differ} & Ch 2 \S2.2 (\texttt{sec.waterfall}) &
+%Def
+%\\
+%\textbf{Solidarity} & Proposed: being answerable for the whole. & No mathematical object for answerability for the whole & \textemdash{} & None claimed \\ %
+%\textbf{Articulate} & To joint or compose; to say clearly. & Nesting/substitution gives the composing sense; no object for saying clearly & Ch 3 draft & Analogy, proposed \\ %
+%\textbf{Circuit} & What returns to its source. & The phase integrator models return to a source & Ch 2/4 planned & Analogy, proposed \\ %
+%\textbf{Drain} & What does not return to its source. & The configuration integrator models nonreturn & Ch 2/4 planned & Analogy, proposed \\ %
+%\textbf{Burden transducer} & Proposed: a part that receives and passes on burdens. & The lens backward pass distributing covectors & Ch 2/3 draft/planned & Model, proposed \\ %
+%\textbf{Portability} & The same form on a new substrate. & Same form on another substrate; no general transport object specified & \textemdash{} & None claimed \\ %
+%\textbf{Condensed} & A small thing carrying a large commitment. & A symbol modeled as a position with directions, $\cot(M)$ & Ch 3 draft & Analogy, proposed \\ %
+%\textbf{Cue} & A transient input that can select a mode. & A prescribed, transient input in the attention-operad example & Ch 5 planned & Model; paper example \\ %
+%\textbf{Mode} & An available way for the arrangement to continue. & A supplied minimum of the parent cost in the cue construction & Ch 5 planned & Model; paper example \\ %
+%\textbf{Commitment} & A mode held after the cue ends. & The mode held after the cue ends in that construction & Ch 5 planned & Model; paper example \\ %
+%\textbf{Reader} & An organized thing that spends energy discriminating and responding to a form. & No general object; the predictive reader is an attention-operad child with private prediction and cost & Ch 5 planned & Model, proposed; special case \\ %
+%\textbf{Institution} & Proposed: an arrangement making a fixed datum common to many parts. & An IMC arrangement making a fixed datum common to many; zero mobility is one model & Ch 5/7 planned & Model, proposed \\ %
+%\textbf{Accommodate} & Proposed: take form around what one cannot move. & A settled state shaped by a fixed datum & Ch 5 planned & Model, proposed \\ %
+%\textbf{Dissolve} & Proposed: a form ceases to be held. & No general mathematical disintegration or dissolution in $\imc$ & \textemdash{} & None claimed \\ %
+%\textbf{Dissipation} & The rate at which a supply is spent. & $-\dot K$ in the exact positive-semidefinite case; supply-spend rate in the lifetime model & Ch 2/4 planned & Definition; model-specific \\ %
+%\textbf{Insulator} & An inclined coupling with no backward return. & An inclined coupling with zero backward map & Ch 2/3 draft/planned & Definition \\ %
+%\textbf{Four causes} & Material, formal, efficient, and final causes. & State/configuration; persistent pattern; state/integrator/forcing/conditions; specified possibility, respectively & Ch 7 background only & Analogy, proposed \\ %
+% ===== END of the retired rows. The live rows start here, alphabetical; add or edit a row below this line. =====
+\textbf{A reader invests in a form} &
+Lat.\ \emph{investire}, `to clothe in, cover'; the money sense from the 1610s.
+\emph{Here, proposed:}
+a reader commits energy to a nounal form and gets a return. & \glossarygap{No mathematical accounting object specified for this investment.} & \textemdash{} &
+NCl
+\\
+\textbf{Accommodate} &
+Lat.\ \emph{accomodare}, from \emph{commodus}, `proper, fit'; first `fit one thing to another.'
+\emph{Here, proposed:}
+take form around what one cannot move. & \glossaryobject{A settled state shaped by a fixed datum} & Ch 4 planned &
+Mdl, Prp
+\\
+\textbf{Account / accounting} &
+Lat.\ \emph{computare}, `to count, sum up'; first `counting, reckoning of money received and paid.' \emph{Here:}
+Saying what is the case so that oneself or others can count on it and coordinate. & \glossaryobject{Accounting for a form: playing a calculus against what it tracks, a compression of what is tracked into a record that is functorial, carrying how the tracked things combine to how the record combines, and keeping that form; e.g.\ the dynamics functor} & Ch 1 draft &
+Def, Prp
+\\
+\textbf{Answerability} &
+OE \emph{andswaru}, from \emph{and-}, `against', and \emph{swerian}, `to swear'; perhaps first `a sworn statement rebutting a charge.' \emph{Here:}
+Repairing and nourishing the foundation one stands on. & \glossarygap{No established object for repairing one's foundation at every scale.} & \textemdash{} &
+Asp
+\\
+\textbf{Arrangement} &
+Old Fr.\ \emph{arengier}, `put in a row, put in battle order'; `place things in order' from about 1780. \emph{Here:}
+how some boxes sit in a box, in any compositional setting; never a whole unless it is one, since boxing is free. Alone, the word means an \emph{IMC arrangement} when the operad is clear. & \glossaryobject{An operation $c_1,\ldots,c_n\to c$ of any operad (\cref{sec.wiring_diagrams}); a wiring diagram is one in $\wdcat$, an IMC arrangement one in $\imc$, an addressing arrangement one in $\addrop$} & Ch 3 draft &
+Def
+\\
+\textbf{Articulate} &
+Lat.\ \emph{articulus}, `a part, a member, a joint'; first `divide speech into distinct parts.' \emph{Here:}
+To joint or compose; to say clearly. & \glossaryobject{Nesting/substitution gives the composing sense; the saying sense is an account functorial in what it tracks (see \emph{Account}), e.g.\ the dynamics functor} & Ch 3 draft &
+Anl, Prp
+\\
+\textbf{Attune} &
+From \emph{tune}, 1590s: `put in tune, adjust to harmony of sound.' \emph{Here:}
+Parts hold the relations in which a form resonates. & \glossaryobject{In transformer attention, the learned query and key maps determine the Markov kernel of hearing proportions. Updating the maps can change how much each listener hears each speaker.} & Ch 4 draft &
+Mdl, Prp
+\\
+\textbf{Backpropagated load} (\emph{backprop'd}, after the long form) &
+What comes back to a stateless arrangement at the values leaving it, carried back to the values entering it; the part of its total load that is not its own. With no load coming back it is zero. & \glossaryobject{$(\tang_y\inpt\varphi)^\top\load_{\inpt m}+(\tang_y\outp\varphi)^\top\load_{\outp n}$ (\cref{def.total_load}), the backward part of what $\cot$ assigns to the transfer; backpropagation's backward step} & Ch 3 draft &
+Def
+\\
+\textbf{Box} &
+Late OE \emph{box}, from Late Lat.\ \emph{buxis}, from Gk.\ \emph{pyxis}, `a box of boxwood.' \emph{Here:}
+An interface, drawn. A box contains the arrangement that fills it, or is empty; an arrangement's external box contains its internal boxes. & \glossaryobject{An object of $\imc$ (an interface), drawn as a rectangle with its ports; an arrangement $\lensob M\to\lensob N$ fills a box of interface $\lensob N$, and an empty (open) box is filled by the identity on its interface} & Ch 3 draft &
+Def
+\\
+\textbf{Burden transducer} &
+\emph{Burden}, from OE, `a load, weight, charge, duty'; Lat.\ \emph{transducere}, `lead across, transfer, carry over.'
+\emph{Here, proposed:}
+a part that receives and passes on burdens. & \glossaryobject{The lens backward pass distributing covectors} & Ch 2/3 draft/planned &
+Mdl, Prp
+\\
+\textbf{Calculus} &
+Lat.\ \emph{calculus}, `pebble used as a reckoning counter,' diminutive of \emph{calx}, `limestone'; the mathematical sense, a method using a system of notation, from the 1660s. \emph{Here:}
+A well-ruled way of accounting: tokens, and rules for moving them that match how the things accounted for move. & \glossaryobject{The book's calculus: interfaces and arrangements, composed by their grammar (an operad), with the dynamics functor matching how arrangements compose to how their dynamics compose} & Ch 1 draft &
+Def, Prp
+\\
+\textbf{Call} &
+ON \emph{kalla}, `cry loudly, summon in a loud voice'; the noun `a summons, an invitation' from the 1300s. \emph{Here:}
+A possibility teleologically active in present conditions. & \glossaryobject{An inclination field can represent one local direction; the expectation-shortfall loop is another special case} & Ch 3 draft; Ch 4/5 planned &
+Mdl, Prp, special cases
+\\
+\textbf{Capacity} &
+Lat.\ \emph{capax}, `able to hold much', from \emph{capere}, `to take.' \emph{Here:}
+A capacity to hold a form; it doesn't hold anything until it holds. &
+\glossarygap{No general object specified.}
+& Ch 6 planned; \S\,5.9 item 11 &
+NCl
+\\
+\textbf{Care} &
+OE \emph{caru}, `sorrow, anxiety, grief', also `serious mental attention'; not from Lat.\ \emph{cura}; `charge, oversight \ldots\ with a view to safety or protection' from about 1400. \emph{Here:}
+Seeing a possibility for something and remaining answerable to it. & \glossarygap{No mathematical object for care as defined.} & \textemdash{} &
+NCl
+\\
+\textbf{Category of inclined material coupling} &
+Gk.\ \emph{kat\=egorein}, `to accuse, assert, predicate'; in Aristotle, `a highest notion.' \emph{Here:}
+The symmetric monoidal category of inclined material coupling, abbreviated IMC: interfaces and IMC arrangements with composition and tensor. & \glossaryobject{$\imc$, with interfaces as objects and arrangements as morphisms} & Ch 3 draft &
+Def
+\\
+\textbf{Circuit} &
+Lat.\ \emph{circuitus}, `a going around.' \emph{Here:}
+What returns to its source. & \glossaryobject{The phase integrator models return to a source} & Ch 2/4 planned &
+Anl, Prp
+\\
+\textbf{Collective} &
+Lat.\ \emph{colligere}, `gather together'; from about 1600 `exercised by a number of individuals jointly.' \emph{Here:}
+Matter whose parts
+keep one another whole as they jointly hold
+its own form. & \glossarygap{No general object.} \glossaryobject{The gated two-part mutual-need construction is a special case.} & Ch 6 planned; run in \S\,5.9 item 12 &
+Mdl, Prp, special case
+\\
+\textbf{Commitment} &
+Lat.\ \emph{committere}, `unite, connect, bring together'; first `give in charge, entrust.' \emph{Here:}
+A mode held after the cue ends. & \glossaryobject{The mode held after the cue ends in that construction} & Ch 6 planned &
+Mdl, paper example
+\\
+\textbf{Communication network} &
+Who hears whom, and in what proportions: for each listener, a distribution over the speakers. Values go forward along it by mixing, and a load comes back along it to each speaker in the proportion in which it was heard, so a speaker no one hears gets no load. & \glossaryobject{A morphism $M\colon I\to J$ of $\finset_\distmonad\op$, a row-stochastic $J\times I$ matrix (\cref{def.communication_network}); values by the functor $\vals^\blank\colon\finset_\distmonad\op\to\vect$, loads by its transpose \eqref{eqn.load_transpose}; nested by lens composition in $\finset_\distmonad\op$ (\cref{sec.nesting_networks})} & Ch 4 draft &
+Def
+\\
+\textbf{Communication pattern} &
+Who hears whom, in what proportions, across an external box and its internal boxes: each listening port of either hears the speaking ports it may hear in some distribution. Ordinary wiring is the case where each hears exactly one. & \glossaryobject{A morphism of $\Lens{(\finset_{/\tt})_\distmonad\op}$ (\cref{sec.nesting_networks}): a network $\outp X\to\outp Y$ and a network $\outp X+\inpt Y\to\inpt X$, a point of a product of simplices} & Ch 4 draft &
+Def
+\\
+\textbf{Communication arrangement} &
+An arrangement whose configuration specifies a communication pattern, together with an integrator and an inclination field. & \glossaryobject{A $(\vals^\blank,\conffun)$-arrangement over $(\finset_{/\tt})_\distmonad\op$ (\cref{def.communication_arrangement}); these form $\imc_{\vals^\blank}\ss\imc_{\voicefun}$ by the inclusion \eqref{eqn.communication_in_voiced}} & Ch 4 draft &
+Def
+\\
+\textbf{Transfer network} &
+A communication pattern that is read as one communication network, from the ports through which values enter to the ports through which they exit. & \glossaryobject{The network $\hat t\colon\outp X+\inpt Y\to\outp Y+\inpt X$ of a lens $t$ in $(\finset_{/\tt})_\distmonad\op$ \eqref{eqn.transfer_network}} & Ch 4 draft &
+Def
+\\
+\textbf{Routed network} &
+Def
+\\
+\textbf{Condensed} &
+Lat.\ \emph{condensare}, `to make dense.' \emph{Here:}
+A small thing carrying a large commitment. & \glossaryobject{A symbol modeled as a position with directions, $\cot(M)$} & Ch 3 draft &
+Anl, Prp
+\\
+\textbf{Cost} &
+Lat.\ \emph{constare}, `to stand at': what a thing stands at. \emph{Here:}
+A scalar to descend; for a spring, its potential energy. & \glossaryobject{$\objective$, a scalar to descend, whose inclination field is $\effort=-d\objective$} & Ch 3 draft; Ch 4 planned &
+Def
+\\
+\textbf{Coupling} &
+Lat.\ \emph{copula}, `band, link.' \emph{Here:}
+The lens of an IMC arrangement: its out-transfer and in-transfer, which pass values forward and carry loads back. & \glossaryobject{A lens $\lensob M\ltens\binom1Q\to\lensob N$, the transfer underlying $\statelessraw\varphi$ (\cref{def.arrangement})} & Ch 3 draft &
+Def
+\\
+\textbf{Configuration arrangement} &
+From \emph{configuration}, what a part reads out (Ch 3 \texttt{sec.state\_configuration}), with \emph{arrangement} (see there). \emph{Here:}
+An arrangement whose integrator stores nothing beyond what it reads out as its configuration: the rod segment, a chemical's concentration, a weight being trained. The frictionless mass's integrator in \cref{sec.state_configuration} is not one, since its configuration is only position while its state holds momentum too. & \glossaryobject{$S=Q$ and $r_{q,\duration}=q$ (\cref{def.arr_vocabulary}); these arrangements form a wide sub-SMC of $\imc$ (\cref{prop.arr})} & Ch 3 \texttt{def.imc\_\allowbreak vocabulary} &
+Def
+\\
+\textbf{Course} &
+Lat.\ \emph{cursus}, `a running, a journey', from \emph{currere}, `to run.' \emph{Here:}
+A form of going: the shape of a run apart from any one run. & \glossaryobject{The path a run follows under the dynamics} & Ch 1 draft &
+Mdl, Prp
+\\
+\textbf{Critical arrangement} &
+From \emph{critical point}, where a function's slope vanishes, with \emph{arrangement} (see there). \emph{Here:}
+An arrangement with a cost function, whose integrator can rest exactly where its total load is zero; closed, it rests exactly at the critical points of its cost. & \glossaryobject{An exact-inclination arrangement whose integrator is critical (\cref{def.critical}); a linear one represents a morphism of $\imclin^{\mathrm c}$, and its rest relation is Lagrangian (\cref{prop.linear_rest})} & Ch 5 draft &
+Def
+\\
+\textbf{Cue} &
+1550s, the last words of a speech, the signal for the answering one; origin uncertain. \emph{Here:}
+A transient input that can select a mode. & \glossaryobject{A prescribed, transient input in the attention-operad example} & Ch 6 planned &
+Mdl, paper example
+\\
+\textbf{Current} &
+OF \emph{corant}, `running,' from Lat.\ \emph{currere}, `to run'; `up to date' from the mid-15th century, electrical current from 1747. \emph{Here:}
+Of an account: its changes run in step with the changes it tracks, so it says what is the case now. & \glossaryobject{The record's rate of change is the image of the tracked rate; exact for a record moved with each change, as a node's charge changes by its net current} & \textemdash{} &
+Def, Prp
+\\
+\textbf{Transfer in} &
+\emph{Here:}
+What an arrangement transfers into the inputs of its internal boxes, from what its internal boxes send out and what arrives at its external box; nothing is used up, and a copied value reaches each input whole. & \glossaryobject{A lens's or a stateless arrangement's map $\inpt\varphi\colon\outp M\times\inpt N\to\inpt M$ (\cref{def.lens,def.stateless_arrangement})} & Ch 3 draft &
+Def
+\\
+\textbf{Dissipation} &
+Lat.\ \emph{dissipare}, `to spread abroad, scatter, disperse; squander.' \emph{Here:}
+The rate at which a supply is spent. & \glossaryobject{$-\dot K$ in the exact positive-semidefinite case; supply-spend rate in the lifetime model} & Ch 2/4 planned &
+Def, model-specific
+\\
+\textbf{Dissolve} &
+Lat.\ \emph{dissolvere}, from \emph{solvere}, `to loosen, untie.'
+\emph{Here, proposed:}
+a form ceases to be held. & \glossarygap{No general mathematical disintegration or dissolution in $\imc$.} & \textemdash{} &
+NCl
+\\
+\textbf{Drain} &
+OE \emph{dreahnian}, `to draw off gradually \ldots\ strain out', from the root of \emph{dry}. \emph{Here:}
+What does not return to its source. & \glossaryobject{The configuration integrator models nonreturn} & Ch 2/4 planned &
+Anl, Prp
+\\
+\textbf{Enter / exit; entry port / exit port (an arrangement)} &
+Lat.\ \emph{intrare}, `to go into'; \emph{exire}, `to go out.' \emph{Here:}
+Values enter an arrangement through the outputs of its internal boxes and the inputs of its external box, and exit it into the inputs of its internal boxes and through the outputs of its external box; the first are its \emph{entry ports}, the second its \emph{exit ports}, entry into the arrangement and exit from it; a wire enters through one entry port, its source, and exits through every exit port it feeds. & \glossaryobject{For $\varphi\colon\lensob M\to\lensob N$, the values entering $\varphi$ are $\outp M\times\inpt N$, the domain of its in-transfer and the space its inclination field lives on, and those exiting it are $\inpt M\times\outp N$; never ``flow,'' which names a load} & Ch 3 \texttt{sec.\allowbreak wiring\_\allowbreak diagrams} &
+Def
+\\
+\textbf{Existence} &
+Lat.\ \emph{exsistere}, `stand forth, come out, emerge; appear.' \emph{Here:}
+A material individual is there, whether or not we recognize it. & \glossarygap{No formal existence predicate specified.} & \textemdash{} &
+NCl
+\\
+\textbf{Figurine} &
+It.\ \emph{figurina}, diminutive of \emph{figura}, from Lat.\ \emph{figura}, `a shape, form, figure'; its likely root means `to form, build.' \emph{Here:}
+A formed stand-in for a specific thing, placed and run. & \glossaryobject{A copy of an arrangement imagined and run with chosen placement} & Ch 6 proposed &
+Mdl, Prp
+\\
+\textbf{Flow} &
+OE \emph{fl\=owan}, `to flow, stream.' \emph{Here:}
+How much of a stock moves per unit time: water, heat or charge into a tank, a segment, a capacitor. & \glossaryobject{The load at a stock's port, $\load:\tang^*_yY$ (Ch 2); never the map taking a state along the solution of a differential equation, which the book calls that solution} & Ch 2 \S2.2 draft; Ch 4 &
+Def
+\\
+\textbf{Form (noun)} &
+Lat.\ \emph{forma}, `form, contour, figure, shape \ldots\ a model, pattern, design'; origin uncertain. \emph{Here:}
+A note
+being held
+in matter. & \glossaryobject{An abstract autonomous dynamical system. In the smooth setting, exhibition is a dynamics-preserving map from an open region of combined material and world states, factoring through material state; holding now requires the actual combined state to remain in that region throughout an interval containing the present.} & Ch 1 \cref{sec.form_note}; precise smooth account in the background note &
+Def
+\\
+\textbf{Form (verb)} &
+Lat.\ \emph{formare}, `to shape'; `go to make up, be a constituent part of' since the late 1300s.
+\emph{Here, proposed:}
+parts taking the whole's own form. & \glossarygap{No separate mathematical operation specified for matter taking the whole's form.} & \textemdash{} &
+NCl
+\\
+\textbf{Form becomes matter; form materializes} & A form comes to be played in matter. & \glossarygap{No separate mathematical operation specified for a form instantiated by a run.} & Ch 4 planned &
+Mdl, Prp
+\\
+\textbf{Form inhabits matter; matter houses form} & A form held in matter. & \glossarygap{No general object specified.} \glossaryobject{An invariant set is a proposed special case of a pattern held by a material state.} & Ch 4 planned &
+Anl, Prp
+\\
+\textbf{Former} &
+From \emph{form}, mid-1300s: `one who gives form.' \emph{Here:}
+A 1-form helping a form come to be. & \glossaryobject{An inclination field participating in formation} & Ch 3 draft &
+Mdl, Prp
+\\
+\textbf{Four causes} & Material, formal, efficient, and final causes. & \glossaryobject{%
+Integrator;
+persistent pattern;
+inclination field and conditions acting through the integrator's response;
+specified possibility, respectively} & Ch 7 background only &
+Anl, Prp
+\\
+\textbf{Gap-filling} & Recursive elaboration of a plausible fiction. & \glossaryobject{Operadic substitution in some operad.} \glossarygap{Whether it is $\imc$ is open.} & Ch 3/5 planned &
+Mdl, Prp
+\\
+\textbf{Grammar} &
+Gk.\ \emph{grammatik\=e} (\emph{techn\=e}), `art of letters', from \emph{gramma}, `letter.' \emph{Here:}
+The ways parts can be put together into a whole. & \glossaryobject{Interfaces and arrangements, composed by nesting, as in $\imc$} & Ch 1 draft; Ch 3 draft &
+Def, Prp
+\\
+\textbf{Grouping} &
+From \emph{group}, Fr.\ \emph{groupe}, from Ital.\ \emph{gruppo}, `knot, lump'; first `figures in a painting forming a design.' \emph{Here:}
+the book's former short name for an \emph{IMC arrangement}; now only an act, enclosing some boxes in a new box, which is free: it records how the diagram was drawn, nothing the arrangement insists on. & \glossaryobject{A factorization through a cluster (\cref{lem.clustering}), which leaves the composite unchanged; for the object, see \emph{IMC arrangement}} & Ch 3 draft &
+Def
+\\
+\textbf{Hold (a form)} &
+OE \emph{healdan}, `contain; to grasp; to retain \ldots\ foster, cherish, keep watch over; continue in existence or action.' \emph{Here:}
+Of matter, to keep a form, with or without a drive. & \glossaryobject{A state the part keeps returning to under what it receives: a potential minimum when nothing drives it, a driven steady state when the form lives} & Ch 2/4 planned &
+Mdl, Prp
+\\
+\textbf{Humane} &
+Lat.\ \emph{humanus}, `of man, human', also `humane \ldots\ kind, gentle'; in part from a root meaning `earthling, earthly being.' \emph{Here:}
+Being made of flesh and not ignoring it. & \glossarygap{No mathematical object; the book uses it as a motive.} & \textemdash{} &
+NCl
+\\
+\textbf{IMC arrangement} &
+\emph{Inclined material coupling arrangement}, abbreviated \emph{IMC arrangement}: \emph{inclined} names the 1-form, \emph{material} the integrator, and \emph{coupling} the lens. \emph{Here:}
+A partial picture of matter where form can live: boxes wired together, the loads it pushes back with, and the integrator, its modeled matter, that stores its state and responds when pushed. & \glossaryobject{A morphism of $\imc$: an integrator and an inclined coupling $\lensob M\ltens\binom1Q\to\lensob N$ (\cref{def.arrangement}); its internal boxes are those of $\lensob M$} & Ch 3 draft &
+Def
+\\
+\textbf{Inclined coupling} &
+A coupling together with its inclination field, storing no state of its own. & \glossaryobject{The stateless arrangement $\statelessraw\varphi\colon\lensob M\ltens\binom1Q\to\lensob N$ of an IMC arrangement $\varphi$ (\cref{def.arrangement}); its integrator fills the additional box only in the integrator normal form (\cref{prop.integrator_box})} & Ch 3 draft &
+Def
+\\
+\textbf{Inclination field} &
+Lat.\ \emph{inclinare}, `to bend, lean toward'; OE \emph{feld}, `open land.' \emph{Here:}
+A part's own 1-form: at each state and arriving value, its internal inclination and its pushback. Where it comes from a cost $\objective$, it is $-d\objective$. An arrangement without any state, a \emph{stateless arrangement} such as the pipe, has no internal inclination: its inclination field is all pushback. & \glossaryobject{$\effort$ on $Q\times X$, $\effort|_{(q,x)}=(x^*\effort|_q,q^*\effort|_x)$ (Ch 2); $\effort=-d\objective$ where it comes from a cost function $\objective$} & Ch 1 \texttt{sec.held\_form}; Ch 2 \texttt{sec.boxes}; Ch 3 \texttt{sec.\allowbreak effort\_fields} &
+Def
+\\
+\textbf{Inclination} &
+Lat.\ \emph{inclinare}, `to bend, lean toward.' \emph{Here:}
+The local tilt a part's configuration feels. Its \emph{internal inclination} is its inclination field's part along its state, which depends on what arrives at its inputs as well as on its state; its \emph{total inclination} is that plus its \emph{load-induced inclination}, the loads it receives, each carried back to its state. A pull, not yet a motion; inclinations never cross a wire. & \glossaryobject{Internal: $x^*\effort|_s:\tang^*_sS$, the state's part of the part's 1-form on $S\times X$ ($-\partial_s\objective$ where it comes from a cost); in Ch~1, the inclination field at the state. Total: $x^*\effort|_s+(\tang_sr)^\top(\load)$ (Ch 2), the parameter covector $\xi_Q$ by pullback and sum (Ch 3)} & Ch 2 \S2.1 draft; Ch 3 draft &
+Def
+\\
+\textbf{Instantiation} &
+Lat.\ \emph{instantia}, `presence \ldots\ urgency', literally `a standing near'; `a case, an example' from the early 1400s. \emph{Here:}
+A material individual
+holds
+a form. & \glossarygap{No general map from a form to its material instantiation specified.} & \textemdash{} &
+NCl
+\\
+\textbf{Institution} &
+Lat.\ \emph{instituere}, `to set up, put in place; arrange', from \emph{statuere}, `to cause to stand.'
+\emph{Here, proposed:}
+an arrangement making a fixed datum common to many parts. & \glossaryobject{An IMC arrangement making a fixed datum common to many; zero mobility is one model} & Ch 4/7 planned &
+Mdl, Prp
+\\
+\textbf{Insulator / insulated} &
+Lat.\ \emph{insula}, `island'; first `make into an island.' \emph{Here:}
+A stateless arrangement without any pushback. A box is insulated when it is load-free at its inputs and unilateral at its outputs: it puts no load on what feeds it and is not moved by what it feeds, the engineers' insulation device \cite[Results, ``Attenuation of the retroactivity'']{delvecchio2008modular}. & \glossaryobject{A stateless arrangement whose pushback is zero; a box whose inclination field has zero component on its input ports and whose update ignores any load at its output ports} & Ch 2/3 draft/planned &
+Def
+\\
+\textbf{Integrand} &
+Lat.\ \emph{integrandus}, `to be made whole', gerundive of \emph{integrare}. \emph{Here:}
+What an integrator integrates: for each state and load, the rate at which the state changes; an integrator's derivative is an integrand. & \glossaryobject{A tuple $(Q,S,\rbar,v)$ of a readout $\rbar\colon S\to Q$ and a tangent response $v_s\colon \tang^*_{\rbar(s)}Q\to \tang_sS$} & Ch 5 \texttt{def.integrand} &
+Def
+\\
+\textbf{Integrator} &
+Lat.\ \emph{integrare}, `make whole', from \emph{integer}, `whole, untouched.' \emph{Here:}
+A state update reading a covector and a duration; an arrangement's integrator is its modeled matter. A \emph{cautious} integrator allows only some steps. & \glossaryobject{A $\durpoly\tri\cot(Q)$-coalgebra: told a duration, it reads out a look-ahead configuration and updates by a covector there; a cautious one is a $\steppoly(\cot(Q))$-coalgebra, updating only on its allowed steps} & Ch 3 draft &
+Def
+\\
+\textbf{Integrity} &
+Lat.\ \emph{integritas}, `soundness, wholeness', from \emph{integer}, `untouched, intact.' \emph{Here:}
+A part's holding together, its own parts kept returning. & \glossaryobject{Holding of a part's own form; nested costs give one reading} & Ch 6 planned; run in \S\,5.9 item 13 &
+Mdl, Prp
+\\
+\textbf{Integrator normal form} &
+One factoring of an arrangement, in which its integrator, considered as a system, fills one more internal box of its inclined coupling. Only here does an integrator fill a box. & \glossaryobject{$\varphi=\stateless\varphi\circ\bigl(\id_M\ltens(Q,S,r,u)\bigr)$ (\cref{prop.integrator_box})} & Ch 3 \texttt{sec.\allowbreak matter\_\allowbreak effort\_\allowbreak boxes} &
+Def
+\\
+\textbf{Interface} &
+1874, \emph{inter-} and \emph{face}: `a plane surface regarded as the common boundary of two bodies.' \emph{Here:}
+A box's input and output sides, with their ports. & \glossaryobject{An input/output pair, the object sort of $\imc$} & Ch 3 draft &
+Def
+\\
+\textbf{Inward load} &
+What a part's port data records as the load at a port: the negative of its load pushed back through an input, and its received load through an output, so that a port's direction does not show at rest. & \glossaryobject{$\load_{\inpt m}$ and $\load_{\outp m}$ in $\portdata\lensob M=\tang^*(\inpt M\times\outp M)$, with $-\load_{\inpt m}$ the pushback} & Ch 5 \texttt{sec.\allowbreak arrangements\_\allowbreak at\_rest} &
+Def
+\\
+\textbf{Live} &
+OE \emph{libban}, `to be alive \ldots\ to experience \ldots\ procure a means of subsistence.' \emph{Here:}
+Of a form, to be held while driven. & \glossaryobject{A held form in a driven steady state} & Ch 2/4 planned &
+Mdl, Prp
+\\
+\textbf{Load} &
+OE \emph{l\=ad}, `a way, course'; `burden' from the 1200s. \emph{Here:}
+What one part does to another across a wire: the covector that comes back at a port. It is a force at a mass, a flow at a tank, a current at a capacitor, a loss's negative gradient in learning. & \glossaryobject{A covector at a port: $\load:\tang^*_yY$ at an output port (Ch 2), $\load_N\in \tang^*_{\outp n}\outp N$ (CDLM's $\xi_N$); at its origin, the sending box's pushback} & Ch 2 \S2.1 draft; Ch 3 draft &
+Def
+\\
+\textbf{Load pushed back} &
+What a box sends back through its input ports, to what feeds it; the same thing as its pushback. & \glossaryobject{$s^*\effort|_x:\tang^*_xX$ at the input ports; in a wiring diagram, what feeds it receives it through an output} & Ch 2 \texttt{sec.boxes} &
+Def
+\\
+\textbf{Load-free} &
+OE \emph{lad}, `a way, course'; `burden' from the 1200s. \emph{Here:}
+Of a box at an input port, putting no load on what feeds it there: nothing is pushed back out through that port. Half of insulated. & \glossaryobject{At an input port $p$: an arrangement whose inclination field has zero component at $\inpt{N_p}$; load-free: at every input port, and these form a wide sub-SMC of $\imc$ (\cref{prop.arr}). With walls at chosen ports, walled arrangements compose (\cref{prop.walled})} & Ch 3 \texttt{def.arr\_\allowbreak vocabulary}, Ch 4 \texttt{prop.\allowbreak walled} &
+Def
+\\
+\textbf{Load-induced inclination} &
+What a load adds to a part's inclination at its state, in the measure that the state contributes to the value the load came back on; nothing, if no load comes back or the state contributes nothing. It can be larger than the load. A pull, not yet a motion. & \glossaryobject{$(\tang_sr)^\top(\load):\tang^*_sS$, the transpose of the readout's differential applied to the load; in an inclined coupling, the integrator's component of the backpropagated load (\cref{def.total_load}); EM's responsibilities are a log-sum-exp box's, at the unit load} & Ch 2 \S2.1 draft &
+Def
+\\
+\textbf{Material grouping} &
+Late Lat.\ \emph{materialis}, `of matter', from \emph{materia}; with \emph{grouping} (see there). \emph{Here:}
+the book's former name for an \emph{IMC arrangement}. & \glossaryobject{See \emph{IMC arrangement}} & \textemdash{} &
+\textemdash{}
+\\
+\textbf{Matter (noun and verb)} &
+Lat.\ \emph{materia}, `substance from which something is made', also `hard inner wood of a tree'; `be of importance' from the 1580s. \emph{Here:}
+Material stuff; to make a material difference. & \glossaryobject{%
+An arrangement's integrator $(Q,S,u)$ is its modeled matter;
+nonzero response is only one witness of mattering} & Ch 3 draft &
+Def
+\\
+\textbf{Matter takes form} & A run seen from matter's side. & \glossaryobject{A run that comes to hold a pattern} & Ch 4 planned &
+Mdl, Prp
+\\
+\textbf{Member} &
+Lat.\ \emph{membrum}, `limb, member of the body, part'; `person belonging to a group' from the mid-1300s. \emph{Here:}
+A part with a need the collective meets. & \glossarygap{No general object.} \glossaryobject{The residual in \S\,5.9 item 10 tested a proxy.} & Ch 6 planned &
+Mdl, Prp, proxy only
+\\
+\textbf{Mode} &
+Lat.\ \emph{modus}, `measure \ldots\ rhythm, song; a way, manner'; first `melodies, strains of music.' \emph{Here:}
+An available way for the arrangement to continue. & \glossaryobject{On linear tangent arrangements, a solution whose state and ports all scale by $e^{\lambda\duration}$ under waiting (\cref{def.mode}); in the cue construction, a supplied minimum of the parent cost} & {\crefname{definitionx}{Def.}{Defs.}\cref{def.mode}}; Ch 6 planned &
+Thm, proposed; Mdl, paper example
+\\
+\textbf{Naming} &
+OE \emph{nama}, `a word by which a person or thing is denoted.' \emph{Here:}
+A shared word makes a recognition portable. & \glossarygap{No formal naming map specified.} & \textemdash{} &
+NCl
+\\
+\textbf{Need} &
+OE \emph{nied}, `necessity, compulsion \ldots\ hardship \ldots\ distress; errand.' \emph{Here:}
+What must keep coming in for a part to hold together. & \glossaryobject{An input supply whose route through another part maintains the first part's integrity; the two-part gate is a special case} & Ch 6 planned; run in \S\,5.9 item 12 &
+Mdl, Prp, special case
+\\
+\textbf{Note} &
+Lat.\ \emph{nota}, `a mark, sign, means of recognition.' \emph{Here:}
+A pitch, or a mark, that can be recognized again; the book's image for a form. & \glossarygap{No object of its own; it shares Form's.} & \textemdash{} &
+Def, image for Form
+\\
+\textbf{Nounal} &
+Lat.\ \emph{nomen}, `name, noun.' \emph{Here:}
+Language whose form persists without ongoing use. & \glossaryobject{A persistent specification available for later runs} & Ch 4 planned &
+Anl, Prp
+\\
+\textbf{Part} &
+Lat.\ \emph{pars}, `a piece, a share, a division \ldots\ a part of the body \ldots\ a function or office.' \emph{Here:}
+A system within an arrangement, at the chosen resolution: what fills one of its internal interfaces. & \glossaryobject{A system, an arrangement with no open internal interfaces, filling an internal interface of an arrangement} & Ch 1 \texttt{sec.\allowbreak part\_\allowbreak system} &
+Def
+\\
+\textbf{Plausible fiction} &
+Lat.\ \emph{plausibilis}, `praiseworthy', from \emph{plaudere}, `to applaud'; \emph{fingere}, `to shape, form, devise, feign', first `to knead, form out of clay.' \emph{Here:}
+A story told on purpose about what is not yet the case, with fillable gaps. & \glossarygap{No dedicated mathematical object for a plausible fiction.} & \textemdash{} &
+NCl
+\\
+\textbf{Play (a form)} &
+OE \emph{plegan}, `move lightly and quickly \ldots\ engage in active exercise \ldots\ perform music.' \emph{Here:}
+Of matter, to hold a form actively; near \emph{live}. & \glossaryobject{As for Live: a held form in a driven steady state} & Ch 2/4 planned &
+Mdl, Prp
+\\
+\textbf{Poise} &
+OFr.\ \emph{pois}, `weight,' from Lat.\ \emph{pensum}. \emph{Here:}
+Being placed so that a small press, or not pressing, decides a large outcome; staying there takes upkeep and, the smaller the press, more skill. Its measure is \emph{leverage}, what follows over the size of the press. & \glossarygap{No object since Ch 5's poise and leverage were cut (2026-11-16).} & Ch 1 \cref{sec.taken_up} &
+Def, Prp
+\\
+\textbf{Port data} &
+What crosses the ports of an interface: a value and an inward load at each port. An arrangement's port data are those of its inclined coupling's domain and codomain. & \glossaryobject{$\portdata\lensob M=\tang^*(\inpt M\times\outp M)$ (\cref{eqn.port_data}); $\portdata_\varphi$ (\cref{eqn.port_data_arrangement})} & Ch 5 \texttt{sec.\allowbreak arrangements\_\allowbreak at\_rest} &
+Def
+\\
+\textbf{Port relation} &
+The port data of an arrangement that its inclined coupling allows: the values it passes and the loads it carries back. It holds at every step, and does not mention state or duration. & \glossaryobject{$\portrel_\varphi\ss\portdata_\varphi$ (\cref{def.port_relation}); a functor on stateless arrangements (\cref{lem.port_relation})} & Ch 5 \texttt{sec.\allowbreak arrangements\_\allowbreak at\_rest} &
+Def, Prp
+\\
+\textbf{Portability} &
+Lat.\ \emph{portare}, `to carry.' \emph{Here:}
+The same form on a new substrate. & \glossarygap{No general transport object specified for the same form on another substrate.} & Ch 1 \cref{sec.held_form} &
+Def
+\\
+\textbf{Potential gain} & How far a part's cost falls from where it is to where it would come to rest; what the part feels is only the slope toward it. & \glossaryobject{The drop $\objective(\text{here})-\objective(\text{settled})$ of a part's cost under descent; what the part feels is its inclination, $-d\objective$ at the current state.} \glossarygap{Defined only where the inclination field is exact and the dynamics settles.} & Ch 4 planned &
+Def
+\\
+\textbf{Pushback} &
+Lat.\ \emph{pulsare}, `to beat, strike, push', through Old French \emph{poulser}. \emph{Here:}
+The load a box sends back along its input ports, to what feeds it; Ch 1's ``push back.'' It may be a pull, as a spring's is. & \glossaryobject{$q^*\effort|_x:\tang^*_xX$, the arriving value's part of the box's 1-form on $Q\times X$; $-\partial_x\objective$ where it comes from a cost, the component at $x$ of $-d\objective|_{(q,x)}=(\tang_{(q,x)}\objective)^\top(-1)$; the sender receives it as the load $\load$} & Ch 1 (the word); Ch 2 \S2.1 draft &
+Def
+\\
+\textbf{Reader} &
+OE \emph{r\ae dan}, `to advise, counsel \ldots\ explain \ldots\ put in order', and also `to read.' \emph{Here:}
+An organized thing that spends energy discriminating and responding to a form. & \glossarygap{No general object.} \glossaryobject{The predictive reader is an attention-operad child with private prediction and cost.} & Ch 4 planned &
+Mdl, Prp, special case
+\\
+\textbf{Recognition} &
+Lat.\ \emph{recognoscere}, `to know again.' \emph{Here:}
+A reader discriminates a form in what it encounters. & \glossarygap{No general recognizer specified.} & Ch 4 special case planned &
+Mdl, Prp
+\\
+\textbf{Readout} &
+\emph{Here:}
+What a part shows of its state at a port, which others read and push on; the part \emph{reads out} that value. & \glossaryobject{A part's map $r\colon S\to Q$ from state to value, with $q\coloneqq r(s)$ the value it reads out (\cref{sec.boxes}). An integrator's look-ahead is the smooth map $r\colon S\times\durations\to Q$; at state $s:S$ and duration $\duration:\durations$, it reads out the configuration $q\coloneqq r_{s,\duration}:Q$ (\cref{def.duration_integrator}).} & \cref{sec.boxes,def.duration_integrator} &
+Def
+\\
+\textbf{Received load} &
+What comes back to a box through its output ports, from what they feed: the part of it carried back through the wiring, its backpropagated load, plus whatever the inclined coupling adds of its own. & \glossaryobject{$\load:\tang^*_qQ$ at the value $q$ an output sends; in a wiring diagram, the sum of the loads pushed back by what that output feeds; in a stateless arrangement, the total load's component at that output (\cref{def.total_load})} & Ch 2 \texttt{sec.boxes} &
+Def
+\\
+\textbf{Response / response function / sharp} &
+Lat.\ \emph{respondere}, `answer to, promise in return', from \emph{spondere}, `to pledge.' \emph{Here:}
+How a part's integrator answers its inclination: the response is the move, the response function what turns an inclination into it. & \glossaryobject{The response function $\sharp_s\colon \tang^*_sS\to \tang_sS$, a map from covectors to vectors; the response is $\sharp_s$ of the total inclination, and $q\mapsto q+\sharpR_q\xi$ is the update in a response-integrator's coalgebra $u$ (Ch 3's \emph{duration response} names $u$ whole, readout included)} & Ch 2 \texttt{sec.boxes} &
+Def
+\\
+\textbf{Response-integrator} &
+From \emph{response} (see there), with \emph{integrator} (see there). \emph{Here:}
+An integrator arising from a responsive vector space: its state is its configuration, its look-ahead is constant, and its update is duration-affine in the response function. An IMC arrangement need not contain one. & \glossaryobject{The integrator $\chiQ{\rv Q}$ of a responsive vector space $\rv Q=(Q,\sharpR)$, with update $u_{q,\duration}(\load)=q+\duration\sharpR_q(\load)$ (\cref{def.response_integrator}); the construction $\chifun$ is strong symmetric monoidal (\cref{prop.responsive_integrators})} & Ch 3 \texttt{def.\allowbreak response\_\allowbreak integrator} &
+Def
+\\
+\textbf{Retroactivity} &
+Lat.\ \emph{retroagere}, `drive back.' \emph{Here:}
+The pushback a part gets from what it feeds. & \glossaryobject{The covector returned at a port: the fed box's $q^*\effort|_x$, arriving as the load $\load$} & Ch 1 (the word); Ch 2 \S2.1 draft; Ch 3 draft &
+Prp
+\\
+\textbf{Rule / well-ruled / regular} &
+Lat.\ \emph{regula}, `straight stick, bar, ruler', figuratively `a pattern, a model'; from \emph{regere}, `to rule, straighten, guide.' \emph{Here:}
+A straight-edge, shared measure, or constraint that orders action. & \glossarygap{No general object uniting the straight-edge, measure, and constraint readings.} & \textemdash{} &
+NCl
+\\
+\textbf{Select / selected} &
+Lat.\ \emph{seligere}, `choose out, single out', from \emph{legere}, `to gather, select.' \emph{Here:}
+Many options were possible; one was picked out. & \glossaryobject{A potential's choice among possibilities; the attention cue choosing a commitment is one instance} & Ch 6 planned &
+Mdl, Prp
+\\
+\textbf{Semantics} &
+Gk.\ \emph{s\=ema}, `sign, mark, token'; 1893, `the study of meaning in language.' \emph{Here:}
+The dynamics an arrangement determines. & \glossaryobject{The conditional dynamics functor $\Phi:\imc\to\pc_{\mathcal T}$} & Ch 3 draft &
+Def, construction conditional
+\\
+\textbf{Solidarity} &
+Fr.\ \emph{solidaire}, `interdependent, complete, entire'; first `communion of interests and mutual responsibility.'
+\emph{Here, proposed:}
+being answerable for the whole. & \glossarygap{No mathematical object for answerability for the whole.} & \textemdash{} &
+NCl
+\\
+\textbf{Stateless arrangement} &
+An arrangement with no state of its own: it passes values and loads and may push back, and the same values entering it give the same values exiting and the same loads returned. & \glossaryobject{A morphism of $\statelesscat$: a transfer and an inclination field (\cref{def.stateless_arrangement}); as an arrangement, one with the trivial integrator (\cref{def.arr_vocabulary})} & Ch 3 draft &
+Def
+\\
+\textbf{Stepping structure} &
+A chosen rule for turning a tangent vector and a duration into a new state, defined at least for short enough durations, with zero change at duration zero and the supplied vector as initial velocity. & \glossaryobject{A smooth map $\stepmap\colon\dom\stepmap\to S$ on an open $\dom\stepmap\subseteq\tang S\times\durations$ containing duration zero, satisfying \cref{def.stepping_structure}; total when defined everywhere; maps preserving it keep its domain and commute with stepping} & Ch 5 \texttt{def.\allowbreak stepping\_\allowbreak structure}, unreviewed &
+Def
+\\
+\textbf{System} &
+Gk.\ \emph{syst\=ema}, `organized whole, a whole compounded of parts.' \emph{Here:}
+A 0-ary arrangement without any unresolved internal boxes. & \glossaryobject{An arrangement whose domain is the closed interface $\lensunit$; a closed system when its codomain is $\lensunit$ too} & Ch 3 draft &
+Def
+\\
+\textbf{Taken up} & A reader spends its own energy on a form. & \glossaryobject{The capture condition and preference cost with modes in the attention operad} & Ch 6 planned &
+Mdl, Prp, special case
+\\
+\textbf{Total load} &
+What a stateless arrangement sends back to each value entering it: its own inclination field plus its backpropagated load. At the integrator it is the total inclination; at an internal output or an external input it is a load passed on. & \glossaryobject{$\totload\varphi_y(\load_{\inpt m},\load_{\outp n})\coloneqq\effort_\varphi|_y+(\tang_y\inpt\varphi)^\top\load_{\inpt m}+(\tang_y\outp\varphi)^\top\load_{\outp n}$ (\cref{def.total_load}), an affine map of covector spaces at each $y$} & Ch 3 draft &
+Def
+\\
+\textbf{Transfer} &
+Lat.\ \emph{transferre}, `carry across.' \emph{Here:}
+An arrangement's static arrangement, which is read at each configuration of its integrator: its \emph{out-transfer} $\outp\varphi$, to the outputs of its external box, and its \emph{in-transfer} $\inpt\varphi$, to the inputs of its internal boxes (\cref{def.static_arrangement}). & \glossaryobject{The static arrangement of a stateless arrangement's out-transfer and in-transfer (\cref{def.stateless_arrangement}); for a $(\valfun,\conffun)$-arrangement, a map of smooth sets $T\colon \conffun_I\to\Lens{\cat C}(\lensob X,\lensob Y)$ (\cref{def.arr_over_functor}), whose entries are attention's transfer maps $T_{ij}$} & Ch 3 draft, Ch 4 &
+Def
+\\
+\textbf{Unilateral} &
+Lat.\ \emph{unus}, `one', \emph{latus}, `side.' \emph{Here:}
+Of a box at an output port, not moved by any load arriving there: it is heard but cannot be moved from that side. The other half of insulated. & \glossaryobject{At an output port $p$: an arrangement whose update ignores every load pulled back from $p$, $u_{s,\duration}(\load+(\partial_q\outp\varphi_p(m,\blank))^\top\load_p)=u_{s,\duration}(\load)$, where $\outp\varphi_p$ is the out-transfer at $p$; for a response-integrator, $\sharpR_q\circ(\partial_q\outp\varphi_p(m,\blank))^\top=0$; unilateral: at every output port (\cref{def.arr_vocabulary}). With walls at chosen ports, walled arrangements compose (\cref{prop.walled})} & Ch 3 \texttt{def.arr\_\allowbreak vocabulary}, Ch 4 \texttt{prop.\allowbreak walled} &
+Def
+\\
+\textbf{Uninclined} &
+From \emph{un-}, `not', and \emph{inclined}, from Lat.\ \emph{inclinare}, `to bend, lean toward.' \emph{Here:}
+Of an arrangement, having inclination field $0$ of its own, so that its total inclination comes only through its ports. A frictionless mass and a wiring diagram are uninclined; a spring is not. Static is stateless and uninclined. Not the poem's \emph{effortlessly}, which is not a claim that the inclination field vanishes. & \glossaryobject{$\effort_\varphi=0$; these arrangements form a wide sub-SMC of $\imcex$, cost function $0$} & Ch 3 \texttt{def.imc\_\allowbreak vocabulary} &
+Def
+\\
+\textbf{Verbal} &
+Lat.\ \emph{verbum}, `word'; first `concerned with words only.' \emph{Here:}
+Language that needs energy to use. & \glossaryobject{A realized, energy-spending run} & Ch 4 planned &
+Anl, Prp
+\\
+\textbf{Voice} &
+What an arrangement says to a listener itself, in the share of that listener's row that no speaker fills: its \emph{word} there. A part with no speakers says its word outright. & \glossaryobject{The constant $\bar v_i=\delta_iu_i$ of a voiced network $(P,\bar v)$, with $\delta_i$ the share row $i$ leaves and $u_i$ the word (\cref{def.voiced_network}); in a nest the shares and words mix by the composition of voiced networks \eqref{eqn.voiced_composite}} & Ch 4 draft &
+Def
+\\
+\textbf{Wall / walled (port, interface, arrangement)} &
+OE \emph{weall}, from Lat.\ \emph{vallum}, `rampart.' \emph{Here:}
+A port through which an arrangement's own matter exchanges no load: at an input it sends none out, at an output it is moved by none coming in; drawn as a black wall. A walled arrangement is load-free and unilateral at its walled ports, and passes what crosses a wall outside only across walls inside, so walled arrangements compose. & \glossaryobject{A walled interface $(\lensob N,W)$ is an interface with input and output ports and a set $W$ of walled ports; a walled arrangement $(\lensob M,W_M)\to(\lensob N,W_N)$ is load-free and unilateral at the walled ports of $\lensob N$, a walled input of $\lensob N$ passed on only to walled inputs of $\lensob M$, a walled output reading only walled outputs of $\lensob M$ and the configuration (\cref{def.walled}); they form $\imcwall$, with a faithful strict symmetric monoidal functor to $\imc$ (\cref{prop.walled})} & Ch 4 \texttt{def.\allowbreak walled} &
+Def
+\\
+\textbf{Work} &
+OE \emph{weorc}, `a deed, something done, action \ldots\ products of labor.' \emph{Here:}
+What effort does along the way a thing moves: spent, or stored and given back. & \glossaryobject{For an inclination field and motion with physical force--displacement units, $\int\effort$ is work. Where the value a wire carries is an effort and its load a flow (a tank's pressure and its flow, a capacitor's voltage and its current), the energy passed is instead $\int q\,\load\,dt$. The integrator decides what is stored or dissipated. A generic arrangement's path integral need not be physical work. Along a run of frictionless masses, a port's inward load against the central difference of its value, \cref{eqn.port_work}.} & Ch 5 \texttt{sec.\allowbreak energy\_\allowbreak ports} &
+Def
+\\
+\end{longtable}
+\endgroup
+\end{landscape}
+\end{document}

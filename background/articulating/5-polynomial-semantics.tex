@@ -1,0 +1,729 @@
+\documentclass[articulating]{subfiles}
+\begin{document}
+% Chapter 5 since 2026-11-17 (David, 69579d12: "pleae move it over trimmed as the new ch5 and move ch5 to ch6"; "polynomial sematncis has no need for ch5 either"). Built from X-technical-holding.tex's polynomials, lens internalization, duration responses and dynamics functor (written there 2026-10-08 to 2026-10-20, from CDLM over smooth sets with 1-forms in place of a potential), trimmed of the cautious step polynomial and the copier, which stay in X; lem.para_monoidal and prop.arr_para from 7-compositional-dynamics.tex; proofs of thm.lens_internalization, prop.para_functor and thm.dynamics_functor written 2026-11-17 (Claude Opus 5.5, 69579d12) after CDLM thm.Theta_T_alpha, prop.para_square and thm.dynamics_functor, unreviewed.
+\ifSubfilesClassLoaded{\setcounter{chapter}{4}}{}
+\ifSubfilesClassLoaded{\settocdepth{subsection}}{}
+\ifSubfilesClassLoaded{\tableofcontents*}{}
+\Opensolutionfile{solutions}[solutions-5]
+
+%==========================================================%
+\chapter{Polynomial semantics}\label{ch.polynomial_semantics}
+%==========================================================%
+
+In this chapter we run every arrangement, open or closed, as a coalgebra on polynomials over smooth sets, and show that running is a lax symmetric monoidal functor out of $\smoothimc$: running a composite is composing the runs of its parts, with one duration shared by all of them. An interface becomes a polynomial, what a box can show and what it can then be told (\cref{def.box_polynomial}); a stateless arrangement becomes a map of polynomials (\cref{def.poly_interpretation}); an integrator becomes a coalgebra, told a duration, on the polynomial of its configuration space (\cref{prop.integrators_machines}); and an arrangement becomes such a coalgebra on the internal hom between the polynomials of its interfaces (\cref{thm.dynamics_functor}).
+
+%------------------------------------------------------------------%
+\section{Polynomials over smooth sets}\label{sec.poly_smoothset}
+%------------------------------------------------------------------%
+
+The box of \cref{sec.boxes} does two things in turn. It shows a value $q\coloneqq r(s)$, and then it is told a load $\xi:\tang^*_qQ$, a covector at the value it showed. What it can be told depends on what it showed: a covector at $q$ is a covector at $q$ and at no other value. A polynomial is exactly this shape of data, the things that can be shown, and for each of them the things that can then be told.
+
+\begin{definitionx}[Polynomial]\label{def.polynomial}
+A \emph{polynomial} $p$ over smooth sets is a map of smooth sets $E\to B$. We write $p(1)\coloneqq B$ and refer to its elements as the \emph{positions} of $p$; for a position $i:p(1)$ we write $p[i]$ for the fiber over $i$ and refer to its elements as the \emph{directions} of $p$ at $i$. We write
+\[%\label{eqn.polynomial_sum}
+ p=\sum_{i:p(1)}\yon^{p[i]},
+\]
+and $\defineTerm{yon}\coloneqq\yon^1$ for the polynomial with one position and one direction.
+\end{definitionx}
+
+A polynomial is thus a smoothly varying family of smooth sets $p[i]$, one over each position $i$; the notation $\sum_i\yon^{p[i]}$ is read ``show a position $i$, then take a direction in $p[i]$.'' The three families we use most are these. For smooth sets $A$ and $B$, the polynomial $A\yon^B$ is the projection $A\times B\to A$: a position is an element of $A$ and the directions are $B$ at every position; $A\yon\coloneqq A\yon^1$ shows an element of $A$ and is then told nothing, and $\yon^B$ shows nothing and is told an element of $B$. And for a manifold $M$, the cotangent bundle $\tang^*M\to M$ is a polynomial, whose positions are the points of $M$ and whose directions at $m$ are the covectors $\tang^*_mM$. The general theory of polynomials over sets is the book of Niu and Spivak~\cite{niu2025polynomial}; over any category with finite limits it is Shapiro and Spivak~\cite{shapiro2023structures}, and we cite the two for everything beyond the structure below.
+
+\begin{definitionx}[Map of polynomials]\label{def.poly_map}
+A \emph{map of polynomials} $\varphi\colon p\to p'$ consists of a map of smooth sets $\varphi_1\colon p(1)\to p'(1)$ on positions, the \emph{forward} map, and, for each position $i:p(1)$, a map $\bk{\varphi}{i}\colon p'[\varphi_1(i)]\to p[i]$ on directions, the \emph{backward} map, varying smoothly with $i$.
+\[%\label{eqn.poly_map_pullback}
+\begin{tikzcd}
+	E\ar[d,"p"'] & p(1)\times_{p'(1)}E'\ar[l,"\bk{\varphi}{\blank}"']\ar[r]\ar[d]\ar[dr,phantom,very near start,"\lrcorner"] & E'\ar[d,"p'"]\\
+	p(1)\ar[r,equal] & p(1)\ar[r,"\varphi_1"'] & p'(1)
+\end{tikzcd}
+\]
+Maps compose forward on positions and backward on directions, $(\psi\circ\varphi)_1\coloneqq\psi_1\circ\varphi_1$ and $\bk{(\psi\circ\varphi)}{i}\coloneqq\bk{\varphi}{i}\circ\bk{\psi}{\varphi_1(i)}$. We write $\defineTerm{poly}(\smooth)$ for the category of polynomials over smooth sets and their maps.
+\end{definitionx}
+
+A map of polynomials is reminiscent of a wire that sends values and receives loads: a position is sent forward, and a direction at the resulting position is returned as a direction at the sending position. The chain rule \eqref{eqn.chain_rule} is an instance: a smooth map $f\colon M\to N$ sends a point $m$ forward to $f(m)$ and a covector at $f(m)$ back to $(\tang_mf)^\top(\xi)$ at $m$, so $f$ gives a map of polynomials from $\tang^*M\to M$ to $\tang^*N\to N$, and the chain rule says that the identity goes to the identity and a composite to the composite. 
+
+\begin{proposition}[Cotangent functor on manifolds]\label{prop.cot_manifolds}
+There is a functor $\cot\colon\mfd\to\poly(\smooth)$ that sends a manifold $M$ to its cotangent bundle $\cot(M)\coloneqq(\tang^*M\to M)=\sum_{m:M}\yon^{\tang^*_mM}$ and a smooth map $f\colon M\to N$ to the map of polynomials $\cot(f)\colon\cot(M)\to\cot(N)$ given by
+\[%\label{eqn.cot_manifold_map}
+\begin{tikzcd}
+	\tang^*M\ar[d] & M\times_N\tang^*N\ar[l,"(\tang f)^\top"']\ar[r]\ar[d]\ar[dr,phantom,very near start,"\lrcorner"] & \tang^*N\ar[d]\\
+	M\ar[r,equal] & M\ar[r,"f"'] & N
+\end{tikzcd}
+\]
+that is, $\cot(f)_1\coloneqq f$ and $\bk{\cot(f)}{m}\coloneqq(\tang_mf)^\top\colon\tang^*_{f(m)}N\to\tang^*_mM$.
+\end{proposition}
+\begin{proof}
+The transpose of an identity is an identity, so $\cot(\id_M)=\id_{\cot(M)}$. For $g\colon N\to P$, both $\cot(g\circ f)$ and $\cot(g)\circ\cot(f)$ are $g\circ f$ on positions, and backward at $m$ they are $(\tang_m(g\circ f))^\top$ and $(\tang_mf)^\top\circ(\tang_{f(m)}g)^\top$, which are equal by the chain rule \eqref{eqn.chain_rule}.
+\end{proof}
+
+\begin{definitionx}[Tensor of polynomials]\label{def.poly_tensor}
+The \emph{tensor} of polynomials $p$ and $p'$ is
+\[%\label{eqn.poly_tensor}
+ p\otimes p'\coloneqq\sum_{(i,i'):p(1)\times p'(1)}\yon^{p[i]\times p'[i']},
+\]
+with positions the pairs of positions and directions the pairs of directions; its unit is $\yon$.
+\end{definitionx}
+
+Two boxes side by side show a pair of values and are then told a pair of loads, which is why the tensor will set interfaces side by side. It makes $\poly(\smooth)$ a symmetric monoidal category~\cite[Thm.~4.5]{shapiro2023structures}.
+
+\begin{proposition}[The cotangent functor is strong monoidal]\label{prop.cot_manifolds_monoidal}
+The functor $\cot$ is strong symmetric monoidal
+\[%\label{eqn.cot_monoidal}
+\cot\colon(\mfd,1,\times)\to(\poly(\smooth),\yon,\otimes).\]
+\end{proposition}
+\begin{proof}
+For manifolds $M$ and $N$, the comparison $\cot(M)\otimes\cot(N)\to\cot(M\times N)$ is the identity on positions, the pairs $(m,n):M\times N$, and backward at $(m,n)$ it is the isomorphism $\tang^*_{(m,n)}(M\times N)\cong\tang^*_mM\times\tang^*_nN$ by which a covector at a pair is a pair of covectors \eqref{eqn.T_products}. The unit comparison $\yon\to\cot(1)$ is the identity, since $1$ has one point, at which its cotangent space is $\rr^0=1$. Each comparison is the identity on positions and an isomorphism on directions, so it is an isomorphism of polynomials. The comparison is natural in $M$ and $N$: for smooth maps $f\colon M\to M'$ and $g\colon N\to N'$, both ways round the naturality square are $f\times g$ on positions, and backward they agree because $\tang_{(m,n)}(f\times g)=\tang_mf\times\tang_ng$ under the isomorphism by which a tangent vector at a pair is a pair of vectors \eqref{eqn.T_products}, so their transposes agree. The associativity, unit, and symmetry conditions hold because on positions every map in them is the corresponding structure isomorphism for products in $\mfd$, and on directions the corresponding one for products in $\vect$.
+\end{proof}
+
+\subsection{The cotangent polynomial of a smooth set}\label{sec.cot_polynomial}
+
+The cotangent bundle is the one piece of differential structure this chapter needs beyond smooth sets. Interfaces of $\smoothimc$ have smooth sets as their sides, so we need to understand the cotangent polynomial on any smooth set, not just on manifolds. Recall from \cref{sec.smooth_sets}, item (c), the smooth set $\Omega$ whose plots of shape $\rr^n$ are the 1-forms on $\rr^n$, reparametrized by pullback, and that a 1-form on a smooth set $X$ is a map of smooth sets $X\to\Omega$. On a manifold this is the usual notion.
+
+\begin{exercise}[1-forms as maps]\label{exc.smoothset_discrete_forms}
+Let $M$ be a manifold.
+\begin{enumerate}[label=(\alph*)]
+	\item Show that the plots of $\Omega$ of shape $\rr$ are the expressions $a(t)\,dt$ with $a\colon\rr\to\rr$ smooth, and that reparametrization along $g\colon\rr\to\rr$ sends $a(t)\,dt$ to $a(g(t))\,g'(t)\,dt$.
+	\item Show that a map of smooth sets $M\to\Omega$ is the same as a 1-form on $M$ in the sense of \cref{sec.calculus_review}.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item A 1-form on $\rr$ assigns to each $t:\rr$ a covector at $t$, which is a number $a(t)$ times $dt$, and $a$ is smooth. The pullback of $a(t)\,dt$ along $g$ at $t$ is $(\tang_tg)^\top$ applied to $a(g(t))\,dt$, and $\tang_tg$ is multiplication by $g'(t)$, so the pullback is $a(g(t))\,g'(t)\,dt$.
+	\item A map $\alpha\colon M\to\Omega$ assigns to each plot $\phi\colon\rr^n\to M$ a 1-form $\alpha(\phi)$ on $\rr^n$, with $\alpha(\phi\circ g)=g^*\alpha(\phi)$. Given a 1-form $\omega$ on $M$, the assignment $\phi\mapsto\phi^*\omega$ is such a map, since $(\phi\circ g)^*\omega=g^*\phi^*\omega$ by the chain rule \eqref{eqn.chain_rule}. Conversely, given $\alpha$, define $\omega$ at a point $m$ by choosing a plot $\phi\colon\rr^n\to M$ that is a diffeomorphism onto a neighborhood of $m$ with $\phi(t)=m$, and taking $\omega_m$ to be the covector with $(\tang_t\phi)^\top(\omega_m)=(\alpha(\phi))_t$, which exists and is unique because $\tang_t\phi$ is invertible. Another such plot $\phi'$ agrees near $m$ with $\phi\circ g$ for a diffeomorphism $g$ between open subsets, and, reading plots on open subsets through the gluing condition of \cref{def.smoothset}, $\alpha(\phi')=g^*\alpha(\phi)$ there, which gives the same covector at $m$; so $\omega$ is well defined, and it is smooth because $\phi^*\omega=\alpha(\phi)$ is. The two constructions are inverse to each other.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+A smooth set is assembled from its plots, and we define its cotangent polynomial so that it is assembled the same way. The plots of a smooth set $X$ form a category: an object is a plot $z\colon\rr^n\to X$, and a morphism from $z'\colon\rr^m\to X$ to $z$ is a smooth map $g\colon\rr^m\to\rr^n$ with $z\circ g=z'$. Every smooth set is the colimit of its plots, as in the proof of \cref{prop.smoothset_closed}. To assemble polynomials the same way we need colimits in $\poly(\smooth)$. For a map of smooth sets $b\colon B'\to B$, write $\Pi_b\colon\smooth/B'\to\smooth/B$ for the right adjoint of pullback along $b$, which exists because $\smooth$ is a topos.
+
+\begin{lemma}[Colimits of polynomials]\label{lem.poly_colimits}
+Let $J$ be a small category and $j\mapsto p_j=(E_j\to B_j)$ a functor $J\to\poly(\smooth)$. Let $B\coloneqq\colim_jB_j$ in $\smooth$, with coprojections $\mathrm{in}_j\colon B_j\to B$, and let $E\to B$ be the limit in $\smooth/B$ of the objects $\Pi_{\mathrm{in}_j}E_j$. Then $E\to B$ is a colimit of the $p_j$. Its coprojection at $j$ is $\mathrm{in}_j$ on positions, and on directions it is the transpose of the projection from the limit to $\Pi_{\mathrm{in}_j}E_j$.
+\end{lemma}
+\begin{proof}
+The functor sends a morphism $v\colon j\to k$ of $J$ to a map $p_j\to p_k$, with forward map $v_1\colon B_j\to B_k$ and backward map $v_1^*E_k\to E_j$ over $B_j$. Since $\mathrm{in}_j=\mathrm{in}_k\circ v_1$, this map induces $\Pi_{\mathrm{in}_k}E_k\to\Pi_{\mathrm{in}_j}E_j$ over $B$, the transpose of the counit followed by the backward map, $\mathrm{in}_j^*\Pi_{\mathrm{in}_k}E_k\cong v_1^*\mathrm{in}_k^*\Pi_{\mathrm{in}_k}E_k\to v_1^*E_k\to E_j$. So $j\mapsto\Pi_{\mathrm{in}_j}E_j$ is a functor $J\op\to\smooth/B$, whose limit exists since $\smooth$ is a topos. By \cref{def.poly_map}, a map from $E\to B$ to a polynomial $F\to C$ is a map $f\colon B\to C$ with a map $f^*F\to E$ over $B$. The first is a cocone $f\circ\mathrm{in}_j\colon B_j\to C$. The second is a compatible family of maps $f^*F\to\Pi_{\mathrm{in}_j}E_j$, which by the adjunction is a compatible family of maps $(f\circ\mathrm{in}_j)^*F\to E_j$ over $B_j$. Together these are maps $p_j\to(F\to C)$ with forward maps $f\circ\mathrm{in}_j$, and compatibility of the family says exactly that these maps form a cocone.
+\end{proof}
+
+So a colimit of polynomials glues the positions and asks of a direction that it be compatible on every piece: positions are formed by a colimit and directions by a limit.
+
+\begin{definitionx}[Cotangent polynomial]\label{def.cot}
+The \emph{cotangent polynomial} of a smooth set $X$ is the colimit in $\poly(\smooth)$ of the cotangent bundles $\cot(\rr^n)$ of \cref{prop.cot_manifolds}, taken over the category of plots of $X$ along the maps $\cot(g)$:
+\begin{equation}\label{eqn.cot_colimit}
+ \defineTerm{cot}(X)\coloneqq\colim_{z\colon\rr^n\to X}\cot(\rr^n).
+\end{equation}
+For a map of smooth sets $f\colon X\to Y$, the map of polynomials $\cot(f)\colon\cot(X)\to\cot(Y)$ is the one induced on colimits by sending a plot $z$ of $X$ to the plot $f\circ z$ of $Y$.
+\end{definitionx}
+
+In other words, $\cot$ is the left Kan extension, along the inclusion $\cartsp\to\smooth$, of the cotangent bundle functor on Cartesian spaces. On $\rr^n$ itself it gives back the cotangent bundle, since the plots of $\rr^n$ have the identity as a terminal object. By \cref{lem.poly_colimits}, the positions of $\cot(X)$ are the colimit of the $\rr^n$ over the plots of $X$, which is $X$, and its directions are a limit, which we now compute.
+
+To motivate the construction of the cotangent bundle of an arbitrary smooth set $X$, let's think about what an $\rr^k$-plot, signifying a map of smooth sets $\tilde x\colon\rr^k\to\tang^*X$, should give us? First, the projection map $\tang^*X\to X$ means that $\tilde x$ will give us a map $\rr^k\to X$, and we know what that means, a $\rr^k$-plot $x$ of $X$. So what extra data does $\tilde x$ need beyond the plot $x$?
+
+Cotangent bundles are contravariant in a certain sense. Namely, for any map $z\colon\rr^n\to X$, we should have a map $z^*\tang^*X\to\tang^*\rr^n$. But this in turn induces a dashed map as shown left:
+\begin{equation}\label{eqn.cot_plot_motivation}
+\begin{tikzcd}
+\tang^*\rr^n\ar[d]&
+z^*\tang^*X\ar[l]\ar[r]\ar[dl]\ar[dr,phantom,very near start,"\lrcorner"]&
+\tang^*X\ar[d]\\
+\rr^n\ar[rr,"z"]&&X\\
+\rr^n\times_X\rr^k\ar[u]\ar[uu, dashed, bend left=50]\ar[rr]&&\rr^k\ar[u,"x"']\ar[uu, dashed, bend right=50,"\tilde x"']
+\end{tikzcd}
+\end{equation}
+And that is something we can say: to each $(\rr^n,z)$, we need a map $z\times_Xx\to \tang^*\rr^n$ over $\rr^n$.%
+\footnote{This construction is functorial: given a smooth map $g\colon\rr^m\to\rr^n$, the map for $z\circ g$ is the map for $z$ restricted along $g$, followed by the transpose $(\tang_vg)^\top$, which carries a covector at $g(v)$ to one at $v$.}
+This is exactly what \cref{lem.poly_colimits} asks of the directions of the colimit \eqref{eqn.cot_colimit}: a map from the plot $x$ to $\Pi_z\tang^*\rr^n$ over $X$ is, by the adjunction, a map $z\times_Xx\to\tang^*\rr^n$ over $\rr^n$, and the limit over the plots $z$ asks that these maps be compatible as in the footnote.
+
+\begin{definitionx}[Cotangent bundle of a smooth set]\label{def.cot_bundle}
+Let $X$ be a smooth set. Define a functor $\tang^*X\colon\cartsp\op\to\setcat$ by
+\begin{equation}\label{eqn.cot_plots}
+(\tang^*X)(\rr^k)\coloneqq\sum_{x\colon\rr^k\to X}\lim_{(\rr^n,z:X(\rr^n))}\smooth_{/\rr^n}(x\times_Xz,\tang^*\rr^n)
+\end{equation}
+with the obvious reparameterization.
+\end{definitionx}
+
+\begin{proposition}[The cotangent bundle is a smooth set]\label{prop.cot_sheaf}
+For every smooth set $X$, the functor $\tang^*X$ of \cref{def.cot_bundle} is a smooth set, and the projection $\tang^*X\to X$, sending $(x,\xi)$ to $x$, is a map of smooth sets.
+\end{proposition}
+\begin{proof}
+Let $\{U_i\}$ be a good open cover of $\rr^k$ and $(x_i,\xi_i)$ plots of $\tang^*X$ on the $U_i$ that agree on overlaps. The $x_i$ glue to a unique plot $x$ of $X$ by the gluing condition of \cref{def.smoothset}. For each $(\rr^n,z)$, the pullbacks of the $U_i$ cover $x\times_Xz$, and the maps $(\xi_i)_z$ into $\tang^*\rr^n$ agree on their overlaps, so they glue to a unique map $\xi_z$ over $\rr^n$. The family $\xi$ is compatible in the limit \eqref{eqn.cot_plots} because it is so on each piece of the cover. The projection commutes with reparameterization by construction.
+\end{proof}
+
+\begin{proposition}[The cotangent polynomial is the cotangent bundle]\label{prop.cot_colimit}
+For a smooth set $X$, the cotangent polynomial $\cot(X)$ is the projection $\tang^*X\to X$, $(x,\xi)\mapsto x$; its coprojection at a plot $z\colon\rr^n\to X$ is $z$ on positions and, backward at $u:\rr^n$, sends $\xi$ to $\xi_z(*,u)$. For a map of smooth sets $f\colon X\to Y$, the map $\cot(f)$ is $f$ on positions, and backward it sends $(f\circ x,\eta)$ to $(x,\xi)$, where $\xi_z$ is the restriction of $\eta_{f\circ z}$ to $x\times_Xz$, which lies inside $(f\circ x)\times_Y(f\circ z)$.
+\end{proposition}
+\begin{proof}
+Apply \cref{lem.poly_colimits} to the plots of $X$. The positions are the colimit of the $\rr^n$, which is $X$. For a plot $z\colon\rr^n\to X$, a map from a plot $x\colon\rr^k\to X$ to $\Pi_z\tang^*\rr^n$ over $X$ is, by the adjunction, a map $x\times_Xz\to\tang^*\rr^n$ over $\rr^n$; along a morphism $g$ of plots, the transition map of the lemma is the backward map $(\tang g)^\top$ of $\cot(g)$, after restriction. So a plot of the limit over $x$ is a family $\xi$ compatible as in the limit \eqref{eqn.cot_plots}, a plot of $\tang^*X$ (\cref{def.cot_bundle,prop.cot_sheaf}). The coprojection at $z$ is the projection of the limit to the component at $z$, read at the point $(*,u)$ of $z(u)\times_Xz$. The map induced by $f$ sends the coprojection at $z$ to the coprojection at $f\circ z$, so it is $f$ on positions, and backward it takes the component at $z$ of the image of $\eta$ to be the component of $\eta$ at $f\circ z$, restricted to $x\times_Xz$.
+\end{proof}
+
+We write $\cot(X)=\sum_{x:X}\yon^{\tang^*_xX}$ and refer to a direction $\xi:\tang^*_xX$ as a \emph{covector} at $x$.
+
+\begin{exercise}[Parsing the cotangent polynomial of a map]\label{exc.cot_map_data}
+Let $f\colon X\to Y$ be a map of smooth sets.
+\begin{enumerate}[label=(\alph*)]
+	\item What data does a map of polynomials $\cot(X)\to\cot(Y)$ consist of, by \cref{def.poly_map}, and what is each piece for $\cot(f)$?
+	\item Let $x\colon\rr^k\to X$ and $z\colon\rr^n\to X$ be plots. Draw a diagram like the motivating diagram \eqref{eqn.cot_plot_motivation}, with the map $f$ in it, that shows where the map $x\times_Xz\to(f\circ x)\times_Y(f\circ z)$ comes from, using the universal property of the pullback, and that shows $\xi_z$ as a composite.
+	\item With $x$ and $z$ as in (b), let $(f\circ x,\eta)$ be a plot of $\tang^*Y$. Show that the family $\xi$ of \cref{prop.cot_colimit} is compatible in the limit \eqref{eqn.cot_plots}, so that $(x,\xi)$ is a plot of $\tang^*X$.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item A map of polynomials $\cot(X)\to\cot(Y)$ consists of a map of smooth sets $X\to Y$ on positions and, for each position $x$, a map from the covectors at its image to the covectors at $x$, varying smoothly with $x$; that is, a map $X\times_Y\tang^*Y\to\tang^*X$ over $X$, the left map of the pullback square in \cref{def.poly_map}. For $\cot(f)$ the map on positions is $f$, and the backward map sends a covector $\eta$ at $f\circ x$ to the covector $\xi$ at $x$ whose component at each plot $z$ is $\eta_{f\circ z}$ restricted to $x\times_Xz$.
+	\item Write $\pi_k$ and $\pi_n$ for the projections of $x\times_Xz$ to $\rr^k$ and $\rr^n$, so that $x\circ \pi_k=z\circ \pi_n$. Applying $f$ gives $(f\circ x)\circ \pi_k=(f\circ z)\circ \pi_n$, so by the universal property of the pullback there is a unique map $\mathrm{in}$ making the diagram on the left commute:
+	\[%\label{eqn.cot_map_in}
+	\begin{tikzcd}[column sep=small]
+		x\times_Xz\ar[dr,hook,"\mathrm{in}"]\ar[drr,bend left=20,"\pi_n"]\ar[ddr,bend right=20,"\pi_k"']\\
+		&(f\circ x)\times_Y(f\circ z)\ar[r]\ar[d]\ar[dr,phantom,very near start,"\lrcorner"]&\rr^n\ar[d,"f\circ z"]\\
+		&\rr^k\ar[r,"f\circ x"']&Y
+	\end{tikzcd}
+	\qquad
+	\begin{tikzcd}[column sep=large]
+		x\times_Xz\ar[r,hook,"\mathrm{in}"]\ar[dr,"\pi_n"']\ar[rr,dashed,bend left=30,"\xi_z"] & (f\circ x)\times_Y(f\circ z)\ar[r,"\eta_{f\circ z}"]\ar[d] & \tang^*\rr^n\ar[dl]\\
+		& \rr^n
+	\end{tikzcd}
+	\]
+	A plot of $x\times_Xz$ is a pair $(w,v)$ of plots of $\rr^k$ and $\rr^n$ with $x\circ w=z\circ v$, and $\mathrm{in}$ sends it to the same pair, which satisfies $f\circ x\circ w=f\circ z\circ v$; so $\mathrm{in}$ is an inclusion. Since $\mathrm{in}$ commutes with the projections to $\rr^n$, composing with it sends the map $\eta_{f\circ z}$ over $\rr^n$ to a map over $\rr^n$, and the diagram on the right shows $\xi_z=\eta_{f\circ z}\circ\mathrm{in}$.
+	\item Let $g\colon\rr^m\to\rr^n$ be a smooth map, so that $z\circ g$ is a plot of $X$ and $f\circ z\circ g$ a plot of $Y$. The compatibility of $\eta$ at $g\colon(\rr^m,f\circ z\circ g)\to(\rr^n,f\circ z)$ says that at each point $(w,v)$ of $(f\circ x)\times_Y(f\circ z\circ g)$, a pair of $w:\rr^k$ and $v:\rr^m$ with $f(x(w))=f(z(g(v)))$, we have $\eta_{f\circ z\circ g}(w,v)=(\tang_vg)^\top\eta_{f\circ z}(w,g(v))$, by the reparameterization described in the footnote after the motivating diagram \eqref{eqn.cot_plot_motivation}. Restricting both sides to $x\times_X(z\circ g)$ gives $\xi_{z\circ g}(w,v)=(\tang_vg)^\top\xi_z(w,g(v))$, which is the compatibility of $\xi$ at $g$. The family $\xi$ also varies smoothly with $x$: for a smooth $h\colon\rr^{k'}\to\rr^k$, restricting along $h$ and then to $(x\circ h)\times_Xz$ is the same as restricting to $x\times_Xz$ and then along $h$.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+For any map of smooth sets $f$ we write $(\tang_xf)^\top$ for the backward map of $\cot(f)$ at $x$; by \cref{prop.cot}(b) this is the transpose on manifolds.
+
+Since $\cot$ is defined as a colimit over plots, a map out of $\cot(X)$ is read plot by plot. A plot of shape $\rr^n$ contributes a map out of $\cot(\rr^n)$, and these maps assemble into a smooth set.
+\begin{definitionx}[Forms valued in a polynomial]\label{def.formfun}
+For a polynomial $q:\poly(\smooth)$, let $\defineTerm{formfun}(q)\colon\cartsp\op\to\setcat$ send $\rr^n$ to the set of maps of polynomials $\cot(\rr^n)\to q$, and a smooth map $g\colon\rr^m\to\rr^n$ to precomposition with $\cot(g)$. A map of polynomials $\varphi\colon q\to q'$ gives $\formfun(\varphi)\colon\formfun(q)\to\formfun(q')$, postcomposition with $\varphi$.
+\end{definitionx}
+
+\begin{proposition}[The cotangent polynomial has a right adjoint]\label{prop.cot_adjoint}
+For every polynomial $q$, $\formfun(q)$ is a smooth set, and $\formfun\colon\poly(\smooth)\to\smooth$ is right adjoint to $\cot$:
+\begin{equation}\label{eqn.cot_adjunction}
+ \poly(\smooth)\bigl(\cot(X),q\bigr)\cong\smooth\bigl(X,\formfun(q)\bigr),
+\end{equation}
+naturally in $X:\smooth$ and $q:\poly(\smooth)$. At the unit, $\formfun(\yon)=\Omega$.
+\end{proposition}
+\begin{proof}
+Let $\{U_i\}$ be a good open cover of $\rr^n$ and $\varphi_i\colon\cot(U_i)\to q$ maps that agree on overlaps. Their forward maps $U_i\to q(1)$ glue to one map $\rr^n\to q(1)$, since $q(1)$ is a smooth set. Their backward maps are maps over $U_i$ into $\tang^*U_i$, the restriction of $\tang^*\rr^n$; they agree on overlaps, so they glue to one map over $\rr^n$ into $\tang^*\rr^n$. So $\formfun(q)$ satisfies the gluing condition of \cref{def.smoothset}. Every smooth set is the colimit of its plots, so a map $X\to\formfun(q)$ is a plot of $\formfun(q)$ of shape $\rr^n$ for each plot $z\colon\rr^n\to X$, compatible with reparameterization. That is a cocone of maps $\cot(\rr^n)\to q$ over the plots of $X$, which by the colimit \eqref{eqn.cot_colimit} is a map $\cot(X)\to q$. Naturality in $q$ is postcomposition and naturality in $X$ is precomposition. A map $\cot(\rr^n)\to\yon$ picks one covector at each point of $\rr^n$, smoothly, so it is a 1-form on $\rr^n$, and precomposing with $\cot(g)$ pulls it back along $g$. These are the plots and reparameterizations of $\Omega$ (\cref{sec.smooth_sets}, item (c)).
+\end{proof}
+
+So $\cot$ preserves every colimit. Read at $q=\yon$, the bijection \eqref{eqn.cot_adjunction} says that a map of polynomials $\cot(X)\to\yon$ is a map $X\to\Omega$, a 1-form on $X$.
+
+\begin{proposition}[The cotangent polynomial]\label{prop.cot}
+The cotangent polynomials form a strong symmetric monoidal functor
+\[%\label{eqn.cot_functor}
+ \cot\colon(\smooth,1,\times)\longrightarrow\bigl(\poly(\smooth),\yon,\otimes\bigr),
+\]
+that is a section of the positions functor $\poly(\smooth)\to\smooth$, $p\mapsto p(1)$.
+\begin{enumerate}[label=(\alph*)]
+	\item Each fiber $\tang^*_xX$ is a real vector space under pointwise sum and scalar multiple, the operations are smooth, and each backward map and monoidal comparison is linear.
+	\item On a manifold $M$, $\cot(M)$ is the cotangent bundle $\tang^*M\to M$, with maps and monoidal products as in \cref{prop.cot_manifolds,prop.cot_manifolds_monoidal}.
+	\item The maps of polynomials $\cot(X)\to\yon$ are the maps of smooth sets $X\to\Omega$, naturally under pullback along maps $X'\to X$ and compatibly with zero and addition.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Throughout, for plots $x$ of shape $\rr^k$ and $z$ of shape $\rr^n$, the points of $x\times_Xz$ are the pairs $(w,u)$ of $w:\rr^k$ and $u:\rr^n$ with $x(w)=z(u)$.
+
+For (a): a map from $x\times_Xz$ into $\tang^*\rr^n$ is determined by points, so, for a fixed base plot $x$, the family $\xi$ is determined by the covectors $\xi_z(w,u)$, which are added and scaled point by point; the compatibility in the limit \eqref{eqn.cot_plots} is linear, and sums and multiples of smooth maps into $\tang^*\rr^n$ over $\rr^n$ are smooth. The backward map of $\cot(f)$ restricts, so it is linear, and it preserves identities and composites.
+
+For (b): write $C$ for the smooth set of \cref{def.cot_bundle} at $X=M$. It is easy to see that there is a map $\Phi\colon\tang^*M\to C$ over $M$, sending a covector $\sigma$ at $x(w)$ to the family $\xi_z(w,u)\coloneqq(\tang_uz)^\top\sigma$, compatible by the chain rule \eqref{eqn.chain_rule}. Testing on a plot $z$ that is a chart, where $(\tang_uz)^\top$ is invertible, shows that $\Phi$ is an isomorphism, as in the solution of \cref{exc.smoothset_discrete_forms}(b). By the chain rule again, $\Phi$ carries $(\tang_mf)^\top$ to the backward map of $\cot(f)$, and the cotangent space of a product \eqref{eqn.T_products} to the sum in the monoidal comparison below.
+
+For the monoidal structure: $\cot(1)\cong\yon$, since the cotangent space of $\rr^0$ is $1$. For a plot $(x,y)$ of $X\times Y$, the comparison sends covector families $\xi$ over $x$ and $\eta$ over $y$ to $\zeta_{(z,z')}(w,u)\coloneqq\xi_z(w,u)+\eta_{z'}(w,u)$. Its inverse takes $\xi_z$ to be the $\rr^n$ component of $\zeta$ on the plot $(z\circ\mathrm{pr}_2,\,y\circ\mathrm{pr}_1)$ of shape $\rr^k\times\rr^n$, which moves $z$ and holds the second factor at $y$, and $\eta$ symmetrically. They are inverse because $(z,z')$ is the plot $(z\circ\mathrm{pr}_1,z'\circ\mathrm{pr}_2)$ restricted along the diagonal of $\rr^n$, whose transpose adds the two components of a covector, and those components are $\xi_z$ and $\eta_{z'}$ by the compatibility in the limit \eqref{eqn.cot_plots}. Naturality and coherence hold because restriction commutes with these sums.
+
+For (c): this is the adjunction \eqref{eqn.cot_adjunction} at $q=\yon$, since $\formfun(\yon)=\Omega$ (\cref{prop.cot_adjoint}). Naturality under pullback is naturality in $X$, and zero and sums are plotwise on both sides.
+\end{proof}
+
+A 1-form on $Q$ in the sense of \cref{sec.calculus_review}, a choice of covector at each point, is thus a map of polynomials $\cot(Q)\to\yon$: the forward map is the only one there is, and the backward map at $q$ picks the covector $\omega_q$ from the one direction of $\yon$.
+
+\subsection{Coalgebras and internal homs}\label{sec.coalgebras_ihom}
+
+To define coalgebras on a polynomial, we need to be able to read a polynomial as a functor. The functor $p\colon\smooth\to\smooth$ expressed by a polynomial $p$ is that which sends a smooth set $S$ to
+\begin{equation}\label{eqn.poly_functor}
+ p(S)\coloneqq\sum_{i:p(1)}S^{p[i]},
+\end{equation}
+a position together with a map from its directions to $S$. More precisely, if we think of $p$ as the map $E\to B$ of \cref{def.polynomial}, the set of $\rr^k$-plots of $p(S)$ is
+\[
+\sum_{i:\rr^k\to p(1)}\smooth(p[i],S),
+\]
+where for a plot $i$ of $p(1)$ we write $p[i]\coloneqq\rr^k\times_{p(1)}E$ for the pullback of $E$ along $i$; at $k=0$ the plot $i$ is a position and $p[i]$ is its fiber, as in \cref{def.polynomial}. Note that at $S=1$ it gives back the positions $p(1)$. 
+
+A map of polynomials $\varphi\colon p\to p'$ gives a natural transformation $\polyext(\varphi)\colon p(\blank)\to p'(\blank)$, whose component at $S$ sends $(i,f)$ to $\bigl(\varphi_1(i),f\circ\bk{\varphi}{i}\bigr)$. This makes a functor
+\begin{equation}\label{eqn.poly_ext}
+ \defineTerm{polyext}\colon\poly(\smooth)\longrightarrow\End(\smooth),
+ \qquad
+ p\mapsto p(\blank),\quad\varphi\mapsto\polyext(\varphi),
+\end{equation}
+to the category $\End(\smooth)$ of endofunctors of $\smooth$ and their natural transformations~\cite[Def.~3.27, Thm.~3.34]{shapiro2023structures}.
+\begin{definitionx}[Coalgebra]\label{def.coalgebra}
+A \emph{coalgebra} on a polynomial $p$ with \emph{states} $S:\smooth$ is a map of smooth sets $u\colon S\to p(S)$. A \emph{morphism of coalgebras} on $p$ from $(S,u)$ to $(S',u')$ is a map of smooth sets $g\colon S\to S'$ for which the square
+\[%\label{eqn.coalgebra_morphism}
+\begin{tikzcd}
+	S\ar[r,"u"]\ar[d,"g"'] & p(S)\ar[d,"p(g)"]\\
+	S'\ar[r,"u'"'] & p(S')
+\end{tikzcd}
+\]
+commutes. Coalgebras on $p$ and their morphisms form a category, which we denote $p\coalg$.
+\end{definitionx}
+Written out, a coalgebra with states $S$ consists of a smooth \emph{readout} map $r\colon S\to p(1)$ and, varying smoothly in $s:S$ a smooth \emph{update} map $u_s\colon p[r(s)]\to S$; that is, the maps $u_s$ together form one map of smooth sets $S\times_{p(1)}E\to S$, from the pullback of $E$ along $r$. A morphism $g$ of coalgebras is then a map of states that keeps the readout, $r'\circ g=r$, and commutes with the updates, $g(u_s(d))=u'_{g(s)}(d)$ for every state $s$ and direction $d:p[r(s)]$.
+
+A map of polynomials $\varphi\colon p\to p'$ \emph{pushes forward} a coalgebra $(S,u)$ on $p$ to the coalgebra $S\to p(S)\to p'(S)$. It also acts on morphisms because $\varphi$ is natural in $S$; this makes $p\mapsto p\coalg$ a functor $\poly(\smooth)\to\catcat$.
+
+The polynomial $\defineTerm{Store}(S)\coloneqq S\yon^S$ is the \emph{store} on a smooth set $S$: its positions are the states, and its directions at each state are again the states.
+\begin{proposition}[Coalgebras are maps out of the store]\label{prop.coalgebra_store}
+For a smooth set $S$, the functor $\poly(\smooth)\to\setcat$ that sends a polynomial $p$ to the set of coalgebras on $p$ with states $S$, and a map of polynomials to pushforward, is represented by $\Store(S)$. The coalgebra with readout $r$ and updates $u_s$ corresponds to the map $\Store(S)\to p$ with forward map $r$ and backward map $u_s$ at $s$.
+\end{proposition}
+\begin{proof}
+Both sides are a map $r\colon S\to p(1)$ together with a map $S\times_{p(1)}E\to S$ from the pullback of $E$ along $r$. For a map of polynomials $\Store(S)\to p$ this is \cref{def.poly_map}: $\Store(S)$ is the first projection $S\times S\to S$, so its backward map is a map $S\times_{p(1)}E\to S\times S$ over $S$, which is its second component. For a coalgebra $u\colon S\to p(S)$, by the plots of $p(S)$ described after the formula for $p(S)$ \eqref{eqn.poly_functor}, $u$ sends each plot $s$ of $S$ to the plot $r\circ s$ of $p(1)$ together with a map to $S$ from the pullback of $E$ along $r\circ s$, compatibly with reparametrization; since a smooth set is the colimit of its plots and pulling back preserves colimits, these maps are one map $S\times_{p(1)}E\to S$. Pushforward along $\varphi$ has readout $\varphi_1\circ r$ and updates $u_s\circ\bk{\varphi}{r(s)}$, by the components of the natural transformation $\polyext(\varphi)$ \eqref{eqn.poly_ext}, and these are the forward and backward maps that \cref{def.poly_map} gives the composite $\Store(S)\to p\to p'$. Over sets this is~\cite[Def.~4.18]{niu2025polynomial}.
+\end{proof}
+
+The two descriptions of a coalgebra are used interchangeably below. A morphism of coalgebras is not a map between stores, since $\Store$ is not a functor of $S$; rather, a map $g\colon S\to S'$ is a morphism of coalgebras exactly when the maps $\hat u\colon\Store(S)\to p$ and $\hat u'\colon\Store(S')\to p$ that \cref{prop.coalgebra_store} gives them make the square
+\[
+\begin{tikzcd}
+	S\yon^{S'}\ar[r,"g\yon^{S'}"]\ar[d,"S\yon^{g}"'] & S'\yon^{S'}\ar[d,"\hat u'"]\\
+	S\yon^S\ar[r,"\hat u"'] & p
+\end{tikzcd}
+\]
+commute, where $g\yon^{S'}$ is $g$ on positions and the identity on directions, and $S\yon^g$ is the identity on positions and $g$ on directions.%
+\footnote{
+This is completely analogous to something that may be more familiar to algebraists. An $R$-module structure on an abelian group $A$ is a ring map $\rho\colon R\to\End(A)$, but a map of $R$-modules $g\colon A\to A'$ is not related to any sort of map $\End(A)\to\End(A')$, since $\End$ is not a functor. Instead, it is a $g\colon A\to A'$ for which $r\mapsto g\circ\rho(r)$ and $r\mapsto\rho'(r)\circ g$ agree as maps $R\to\mathrm{Hom}(A,A')$.
+}
+The one-step box of \cref{sec.boxes} is a coalgebra on $\cot(Q)$ with states $S\coloneqq Q$, readout the identity, and update $u_q(\xi)\coloneqq q+\sharpR_q(\xi)$, which is the step \eqref{eqn.one_step} when the covector it is told is the total inclination; what this chapter adds to it is the duration (\cref{sec.duration_coalgebras}).
+
+The last piece of structure is the internal hom, which packages the maps $p\to p'$ as the positions of one polynomial.
+\begin{definitionx}[Internal hom]\label{def.poly_ihom}
+For polynomials $p$ and $p'$, the \emph{internal hom} $\ihom{p,p'}$ is the polynomial whose positions are the maps $\varphi\colon p\to p'$ and whose directions at $\varphi$ are the pairs $(i,d')$ of a position $i:p(1)$ and a direction $d':p'[\varphi_1(i)]$:
+\[%\label{eqn.poly_ihom}
+ \ihom{p,p'}\coloneqq\sum_{\varphi\colon p\to p'}\yon^{\sum_{i:p(1)}p'[\varphi_1(i)]}.
+\]
+\end{definitionx}
+It satisfies
+\begin{equation}\label{eqn.dirichlet_adjunction}
+ \poly(\smooth)(p\otimes p',p'')\cong\poly(\smooth)(p,\ihom{p',p''}),
+\end{equation}
+naturally in all three~\cite[Thm.~4.11]{shapiro2023structures}, which over sets is \cite[\S4.5]{niu2025polynomial}: a map out of two boxes side by side is a map out of the first into ``maps out of the second.'' So $\poly(\smooth)$ is symmetric monoidal closed; we write $\ev\colon\ihom{p,p'}\otimes p\to p'$ for evaluation and $\coev\colon p'\to\ihom{p,p'\otimes p}$ for coevaluation, the counit and the unit of the adjunction \eqref{eqn.dirichlet_adjunction}, and $\circ\colon\ihom{p,p'}\otimes\ihom{p',p''}\to\ihom{p,p''}$ for internal composition, the transpose of evaluating twice. The chapter uses one instance over and over, $\ihom{\cot(X),\yon}$ for a smooth set $X$: its positions are the maps $\cot(X)\to\yon$, that is, the 1-forms on $X$, and its directions at a 1-form are the pairs $(x,*)$, that is, the points $x:X$. A position of $\ihom{\cot(X),\yon}$ is a way of pushing back on whatever value arrives in $X$, and a direction is the value that arrives. The smooth set of all maps $p\to p'$ is not a manifold even for $p=\cot(\rr)$ and $p'=\yon$, where it is the smooth set of 1-forms on $\rr$.
+
+\medskip
+
+Two things change when a polynomial is taken over smooth sets rather than over sets. Every smooth set $X$ has a set of points $\Gamma(X)\coloneqq X(\rr^0)$, and a map of smooth sets gives a function between the points. This functor $\Gamma\colon\smooth\to\setcat$ preserves finite limits, so it carries a polynomial over smooth sets to one over sets, with the same positions and directions as sets, and a map of polynomials to a map of polynomials~\cite[Prop.~3.35]{shapiro2023structures}; a coalgebra on $p$ goes to a coalgebra on the points of $p$ whose runs are the same runs. What it does not preserve is the exponential: the points of $Y^X$ are the maps of smooth sets $X\to Y$, while $\Gamma(Y)^{\Gamma(X)}$ is all functions between their points, and these differ already for $X=Y=\rr$. So a coalgebra over smooth sets, $u\colon S\to p(S)$, carries a condition that its image over sets does not: its update is smooth in the direction it is told. For the one-step box this says that the new state $q+\sharpR_q(\xi)$ varies smoothly with the covector $\xi$. Over sets only the runs survive, each a sequence of states; over smooth sets a run can also be differentiated with respect to what the box was told, which is what \cref{sec.differential_equations} does.
+
+\begin{exercise}\label{exc.poly_cot_line}
+Let $Q\coloneqq\rr$, and let $f\colon\rr\to\rr$ be given by $f(q)\coloneqq q^2$.
+\begin{enumerate}[label=(\alph*)]
+	\item What are the positions of $\cot(\rr)$, and what are its directions at a position $q$?
+	\item Find the forward and backward maps of $\cot(f)\colon\cot(\rr)\to\cot(\rr)$.
+	\item Show that $\cot(\rr)\otimes\cot(\rr)$ and $\cot(\rr^2)$ have the same positions and the same directions at each position.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The positions are the points $q:\rr$, and the directions at $q$ are the covectors $\tang^*_q\rr\cong\rr$, each a number $\xi$.
+	\item The forward map sends $q$ to $q^2$. The backward map at $q$ sends a covector $\xi$ at $q^2$ to $(\tang_qf)^\top(\xi)=2q\,\xi$ at $q$, since $\tang_qf$ is multiplication by $f'(q)=2q$.
+	\item A position of the tensor is a pair $(q_1,q_2)$ of points of $\rr$, which is a point of $\rr^2$, and a direction at it is a pair $(\xi_1,\xi_2)$ of numbers, which is a covector at $(q_1,q_2)$ in $\rr^2$ by the cotangent space of a product \eqref{eqn.T_products}.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\begin{exercise}\label{exc.poly_discrete}
+Let $L$ be a finite set of letters, regarded as the discrete smooth set of \cref{sec.smooth_sets}, item (b), which is a manifold of dimension $0$.
+\begin{enumerate}[label=(\alph*)]
+	\item Show that $\cot(L)\cong L\yon$: a position is a letter and there is one direction at each.
+	\item Show that $\ihom{L\yon,\yon}\cong\yon^L$, and that $L\yon\otimes\yon^L\cong L\yon^L$.
+	\item Describe a coalgebra on $L\yon$, a coalgebra on $\yon^L$, and a coalgebra on $L\yon^L$, each with a set of states $S$, in words.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item At a point of a manifold of dimension $0$ the tangent and cotangent spaces are $1$, so $\tang^*_\ell L=1$ has one element and $\cot(L)=\sum_{\ell:L}\yon^{1}\cong L\yon$.
+	\item A map $L\yon\to\yon$ has only one possible forward map and, at each letter, only one possible backward map $1\to1$, so $\ihom{L\yon,\yon}$ has one position; its directions there are the pairs $(\ell,*)$, that is, the letters, so it is $\yon^L$. The tensor $L\yon\otimes\yon^L$ has positions $L\times1=L$ and directions $1\times L=L$ at each, so it is $L\yon^L$.
+	\item A coalgebra on $L\yon$ is a set of states with a readout $S\to L$ and an update $u_s\colon1\to S$: it shows a letter and then moves to a next state without being told anything. A coalgebra on $\yon^L$ has one position, so it shows nothing, and an update $u_s\colon L\to S$: it is told a letter and moves. A coalgebra on $L\yon^L$ is a readout $S\to L$ and an update $S\times L\to S$: it shows a letter, is told a letter, and moves; it is a Moore machine with inputs and outputs in $L$~\cite[Def.~4.1]{niu2025polynomial}.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\subsection{A polynomial monad for random variables}\label{sec.random_variable_monad}
+
+Suppose a fair coin is tossed. On heads, draw a point uniformly from the unit interval and return it. On tails, return zero. The whole draw has sample space $[0,1]\sqcup 1$. Each component has mass one half, with the uniform law conditional on heads. The return map is the identity on the interval and takes the point to zero. The two components record which way the coin landed.
+
+\begin{definitionx}[Random variables on finite unions of cubes]\label{def.cube_random_variable}
+Write $I=[0,1]$ with its subspace smooth structure. For a finite ordered list $\mathbf d=(d_1,\ldots,d_n)$ of natural numbers, let $E_{\mathbf d}=\coprod_{i=1}^n I^{d_i}$, with $I^0=1$.
+Write $\mathcal P(E)$ for the Borel probability measures on such a space $E$. A family $(\nu_w)_{w:W}$ is a plot of $\mathcal P(E)$ if for every smooth reparametrization $g\colon V\to W$ of test spaces and every smooth $h\colon V\times E\to\rr$, the function
+\[%\label{eqn.cube_measure_plots}
+ v\longmapsto\int_E h(v,-)\,d\nu_{g(v)}
+\]
+is smooth. This condition is local in the parameter and stable under reparametrization, so it defines a smooth set. Constant families satisfy it by differentiation under the integral on the compact cubes.
+
+In $\poly(\smooth)$ define the polynomial
+\begin{equation}\label{eqn.cube_random_variable}
+ R\coloneqq\sum_{\mathbf d:\List(\nn)}\ \sum_{\nu:\mathcal P(E_{\mathbf d})}\yon^{E_{\mathbf d}},
+\end{equation}
+where the lists form a discrete smooth set. A position specifies the probability space $(E_{\mathbf d},\nu)$, and a direction there is a sample in $E_{\mathbf d}$. An element of $R(X)$ consists of this position and a smooth return map $f\colon E_{\mathbf d}\to X$. On a smooth map $k\colon X\to Y$, $R(k)$ sends $f$ to $k\circ f$ at the same position.
+\end{definitionx}
+
+\begin{proposition}\label{prop.cube_random_monad}
+$R$ is a monad for the composition product in $\poly(\smooth)$. The finite random-variable polynomial $\defineTerm{rand}=\sum_{n:\nn}\sum_{P:\Delta_n}\yon^{\underline n}$ includes as a submonad. Expectation makes $\rr$ an algebra for $R$.
+\end{proposition}
+\begin{proof}
+For the composition product $\tri$ of \cref{def.poly_composition}, a position of $R\tri R$ specifies a first draw and a second draw depending on the first sample. Suppose the first has measure $\nu$ and cubes $I^{d_i}$. On the $i$th cube the list for the second draw is constant, since a cube is connected. Write this list $(e_{i1},\ldots,e_{ik_i})$, its space $F_i$, and its measure at $x:I^{d_i}$ as $K_x$. Multiplication $R\tri R\to R$ gives the list with entries $d_i+e_{ij}$ in lexicographic order on $(i,j)$. A sample on its $(i,j)$th cube splits into the first $d_i$ coordinates and the remaining $e_{ij}$ coordinates. This is the backward map on directions.
+
+The measure $J$ at the resulting position is the joint law. For a smooth real function $h$ on the resulting cubes, its integral is
+\begin{equation}\label{eqn.cube_joint_expectation}
+ \int h\,dJ=\sum_i\int_{I^{d_i}}\left(\int_{F_i}h(x,-)\,dK_x\right)d\nu_i,
+\end{equation}
+where $\nu_i$ is the restriction of $\nu$ to the $i$th cube. The right side defines a positive linear functional taking the constant one to one, bounded by the uniform norm. Smooth functions are uniformly dense in the continuous functions on these cubes by polynomial approximation, so the Riesz representation theorem gives $J$ uniquely. To check smoothness on positions, let the measures and $h$ vary in a plot. The integral over $F_i$ is smooth jointly in the plot parameter and $x$ by the plot condition on $K$. These functions on the first cubes form a smooth test function for $\nu$. The outer integral is therefore smooth too, including after every reparametrization.
+
+The unit $\yon\to R$ selects the point seed $I^0$ with its unique probability measure. Substituting this seed on either side gives the original list, measure, and directions. Three successive draws give the same lexicographically ordered triples of cubes under either bracketing. Both backward maps split the coordinates into the same three blocks, and applying \eqref{eqn.cube_joint_expectation} twice gives the same three nested integrals. This proves associativity.
+
+For the list of $n$ zeros, the seed space is the ordered set $\underline n$ of $n$ points. Testing a measure against the indicator of each point shows that its plots are exactly the smooth families of weights in the simplex $\Delta_n$. The inclusion keeps the weights and is the identity on directions. Under substitution the weight of ticket $(i,j)$ is the weight of $i$ times the weight of $j$ conditional on $i$, exactly the multiplication of finite lotteries.
+
+Finally the algebra map $R(\rr)\to\rr$ sends $(\mathbf d,\nu,f)$ to $\int f\,d\nu$. Compactness makes the integral finite, and the plot condition makes the map smooth. Evaluation on the point seed gives its return value. The joint expectation formula \eqref{eqn.cube_joint_expectation} is the multiplication law for this algebra.
+\end{proof}
+
+For the coin and interval, the expectation is $\tfrac12\cdot\tfrac12+\tfrac12\cdot0=\tfrac14$. One can also keep the sample and use it to update a state. A coalgebra $S\to R(S)$ specifies at each state a measured seed space and a return map from its samples to the next state. The multiplication of \cref{prop.cube_random_monad} composes two such steps even when the second draw depends on the state reached by the first.
+
+%------------------------------------------------------------------------------------%
+\section{Stateless arrangements over smooth sets}\label{sec.stateless_smooth}
+%------------------------------------------------------------------------------------%
+
+The pipe of \cref{sec.pipe} had no state. What it had was a pushback: at each pair of pressures it received, it returned a covector, minus the differential of its cost function along the arriving values. So the pipe is a 1-form on the space $\rr^2$ of pairs of pressures, and nothing more; the waterfall of \cref{sec.waterfall} is a 1-form on the same space that is not minus the differential of any cost function. In the language of \cref{ch.inclined_material_coupling} both are stateless arrangements, and the polynomial semantics begins with them.
+
+A \emph{stateless arrangement} $\varphi\colon\lensob c\to\lensob{c'}$ between interfaces of smooth sets is an arrangement of $\smoothimc$ whose integrator is the trivial integrator $(1,1,!,!)$: an out-transfer $\outp\varphi\colon\outp c\to\outp{c'}$, an in-transfer $\inpt\varphi\colon\outp c\times\inpt{c'}\to\inpt c$, and an inclination field $\effort_\varphi$, a 1-form on $\outp c\times\inpt{c'}$. They compose and tensor by the formulas for stateless arrangements \eqref{eqn.stateless_structure}, the inclination fields pulled back and added, and the trivial integrator tensored with itself is again trivial up to the unitor $1\times1\cong1$. So they form a symmetric monoidal subcategory $\termtarget{Lcokl}{\Cat{Lens}_{\smooth}^{\Omega}}$ of $\smoothimc$, the same on isomorphism classes as the arrangements with trivial integrator; its full subcategory on manifold interfaces is $\statelesscat$ of \cref{prop.stateless_category}. A 1-form on a smooth set pulls back along any map and adds pointwise (\cref{sec.smooth_sets}), so the proof of \cref{prop.stateless_category} applies verbatim.
+
+%--------------------------------------------------------------------%
+\section{Lens internalization}\label{sec.lens_internalization}
+%--------------------------------------------------------------------%
+
+Set the state of the box of \cref{sec.boxes} aside for a moment and look at how the box presents itself to its wires. It does so in two moves. First it shows: a value $y$ at its output and, on its input side, how it will push back on whatever arrives, a 1-form $x\mapsto\alpha_x$ on its inputs. Then it is told: a load $\xi$ at $y$, and the value $x$ that did arrive. What a box can show and what it can then be told is a polynomial. This section builds that polynomial from the interface alone and says how a stateless arrangement acts on it.
+
+\begin{definitionx}[The polynomial of an interface]\label{def.box_polynomial}
+The \emph{polynomial} of an interface $\lensob c$ of smooth sets is
+\[%\label{eqn.box_polynomial}
+ p_c\coloneqq\cot(\outp c)\otimes\ihom{\cot(\inpt c),\yon}.
+\]
+\end{definitionx}
+By the tensor and the internal hom of polynomials, \cref{def.poly_tensor,def.poly_ihom}, a position of $p_c$ is a value $y:\outp c$ together with a 1-form $\alpha$ on $\inpt c$, and a direction at $(y,\alpha)$ is a covector $\xi:\tang^*_y\outp c$ together with a value $x:\inpt c$: what the box shows, then what it is told. For the frictionless mass $\binom1\rr$ the polynomial is $\cot(\rr)$, which shows a position and is told a load; for the spring $\binom{\rr^2}1$ it is $\ihom{\cot(\rr^2),\yon}$, which shows a pushback and is told the two positions; for the closed interface it is $\yon$, which shows nothing and is told nothing.
+
+A stateless arrangement $\varphi\colon\lensob c\to\lensob{c'}$ gives a map of polynomials $p_c\to p_{c'}$, and the way it does so is the general form of every load computation in \cref{ch.classical_physics_learning}. The construction has two steps. The first turns stateless arrangements into lenses whose sides are polynomials; the second, which works in any symmetric monoidal closed category, turns a lens into a single map.
+
+For the second step, let $(\cat C,\monunit,\otimes,\ihom{-,-})$ be a symmetric monoidal closed category, with evaluation $\ev\colon\ihom{a,b}\otimes a\to b$ and coevaluation $\coev\colon b\to\ihom{a,b\otimes a}$. An \emph{interface} in $\cat C$ is a pair $\lensob c$ of objects together with a comonoid structure $(\varepsilon,\delta)$ on $\outp c$, a way to delete and to copy an output; a \emph{lens} $f\colon\lensob c\to\lensob d$ is a comonoid map $\outp f\colon\outp c\to\outp d$ and any map $\inpt f\colon\outp c\otimes\inpt d\to\inpt c$. These form a symmetric monoidal category $\Lens{\cat C}$ by the forward-then-backward rule of \cref{sec.loads}, with $\delta$ copying the output to feed both $\outp f$ and $\inpt f$~\cite[Def.~2.9]{spivak2019generalized}: the identity has $\outp{\id}=\id$ and $\inpt{\id}=\varepsilon\otimes\inpt c$, and the composite of $f$ and $g\colon\lensob d\to\lensob e$ has $\outp{(g\circ f)}=\outp g\circ\outp f$ and
+\begin{equation}\label{eqn.lens_composite_backward}
+ \inpt{(g\circ f)}\coloneqq\inpt f\circ\bigl(\outp c\otimes\inpt g\bigr)\circ\bigl(\outp c\otimes\outp f\otimes\inpt e\bigr)\circ\bigl(\delta\otimes\inpt e\bigr).
+\end{equation}
+When $\cat C$ is cartesian every object is a comonoid in one way, by its diagonal, and this is the category of \cref{prop.stateless_category} without the inclination fields.
+
+\begin{theorem}[Lens internalization]\label{thm.lens_internalization}
+Let $\cat C$ be a symmetric monoidal closed category. The assignment
+\[%\label{eqn.lens_internalization}
+ \defineTerm{lensinternal}\colon\Lens{\cat C}\longrightarrow\cat C,
+ \qquad
+ \lensob c\longmapsto\ihom{\inpt c,\monunit}\otimes\outp c,
+\]
+sending a lens $f\colon\lensob c\to\lensob d$ to the composite
+\begin{equation}\label{eqn.lens_internalization_map}
+\begin{aligned}
+ \ihom{\inpt c,\monunit}\otimes\outp c
+ &\xrightarrow{\ \id\otimes\delta\ }
+ \ihom{\inpt c,\monunit}\otimes\outp c\otimes\outp c
+ \xrightarrow{\ \coev\otimes\outp f\ }
+ \ihom[\big]{\inpt d,\ \ihom{\inpt c,\monunit}\otimes\outp c\otimes\inpt d}\otimes\outp d\\
+ &\xrightarrow{\ \ihom{\inpt d,\ \ev\circ(\id\otimes\inpt f)}\otimes\id\ }
+ \ihom{\inpt d,\monunit}\otimes\outp d,
+\end{aligned}
+\end{equation}
+is a lax symmetric monoidal functor, and it carries the unit interface to $\monunit$.
+\end{theorem}
+\begin{proof}
+Write $H_c\coloneqq\ihom{\inpt c,\monunit}$, and for a lens $f\colon\lensob c\to\lensob d$ write
+\[%\label{eqn.psi_f}
+ \psi_f\coloneqq\ev\circ(H_c\otimes\inpt f)\colon H_c\otimes\outp c\otimes\inpt d\to\monunit
+\]
+and $\hat\psi_f\colon H_c\otimes\outp c\to H_d$ for its transpose. The first two arrows of the composite \eqref{eqn.lens_internalization_map} followed by the third on the first factor are this transpose, so
+\[%\label{eqn.theta_factored}
+ \lensinternal(f)=\bigl(\hat\psi_f\otimes\outp f\bigr)\circ\bigl(H_c\otimes\delta\bigr):
+\]
+the output is copied, one copy goes forward along $\outp f$, and the other is curried into the new first factor.
+
+\emph{Identities.} For the identity lens, $\inpt{\id}=\varepsilon\otimes\inpt c$, so $\psi_{\id}=\ev\circ(H_c\otimes\varepsilon\otimes\inpt c)$ and, by naturality of transposition and the triangle identity, $\hat\psi_{\id}=H_c\otimes\varepsilon$. Then $\lensinternal(\id)=(H_c\otimes\varepsilon\otimes\outp c)\circ(H_c\otimes\delta)=\id$ by the counit law of $\delta$.
+
+\emph{Composites.} Let $g\colon\lensob d\to\lensob e$ be another lens. Since $\outp f$ is a comonoid map, $\delta\circ\outp f=(\outp f\otimes\outp f)\circ\delta$, so
+\[%\label{eqn.theta_composite_expand}
+ \lensinternal(g)\circ\lensinternal(f)
+ =\bigl(\chi\otimes(\outp g\circ\outp f)\bigr)\circ\bigl(H_c\otimes(\delta\otimes\outp c)\circ\delta\bigr),
+ \qquad
+ \chi\coloneqq\hat\psi_g\circ(\hat\psi_f\otimes\outp f),
+\]
+where we used coassociativity to write the triple copy as $(\delta\otimes\outp c)\circ\delta$, with the first two copies going to $\chi$. Comparing with $\lensinternal(g\circ f)=(\hat\psi_{g\circ f}\otimes\outp{(g\circ f)})\circ(H_c\otimes\delta)$, it suffices that $\chi\circ(H_c\otimes\delta)=\hat\psi_{g\circ f}$, and, transposing, that $\ev\circ\bigl(\chi\circ(H_c\otimes\delta)\otimes\inpt e\bigr)=\psi_{g\circ f}$. By the definition of the transpose, $\ev\circ(\hat\psi_g\otimes\inpt e)=\psi_g=\ev\circ(H_d\otimes\inpt g)$, so the left side is
+\begin{align*}
+ &\ev\circ(H_d\otimes\inpt g)\circ(\hat\psi_f\otimes\outp f\otimes\inpt e)\circ(H_c\otimes\delta\otimes\inpt e)\\
+ &\quad=\ev\circ(\hat\psi_f\otimes\inpt d)\circ\bigl(H_c\otimes\outp c\otimes\inpt g\circ(\outp f\otimes\inpt e)\bigr)\circ(H_c\otimes\delta\otimes\inpt e)\\
+ &\quad=\ev\circ\Bigl(H_c\otimes\inpt f\circ(\outp c\otimes\inpt g)\circ(\outp c\otimes\outp f\otimes\inpt e)\circ(\delta\otimes\inpt e)\Bigr),
+\end{align*}
+the first equality by functoriality of $\otimes$ and the second by $\ev\circ(\hat\psi_f\otimes\inpt d)=\psi_f$. By the composite lens's in-transfer \eqref{eqn.lens_composite_backward}, the last line is $\ev\circ(H_c\otimes\inpt{(g\circ f)})=\psi_{g\circ f}$.
+
+\emph{Monoidal structure.} The functor $\ihom{-,\monunit}\colon\cat C\op\to\cat C$ is lax symmetric monoidal, with unit $\monunit\cong\ihom{\monunit,\monunit}$ and with $m\colon\ihom{a,\monunit}\otimes\ihom{b,\monunit}\to\ihom{a\otimes b,\monunit}$ the transpose of $\ev\otimes\ev$ after the symmetry. The lax structure of $\lensinternal$ is the unit $\monunit\cong\ihom{\monunit,\monunit}\otimes\monunit=\lensinternal\lensunit[\monunit]$ and, after the symmetry that brings the two $H$ factors together, $m\otimes\id_{\outp c\otimes\outp d}$. Its naturality in two lenses $f$ and $f'$ reduces, after transposing as above, to the formula $\delta_{\outp c\otimes\outp{c'}}=(\outp c\otimes\sigma\otimes\outp{c'})\circ(\delta\otimes\delta)$ for the comonoid structure of a tensor and to naturality of $\ev$; its associativity, unit and symmetry laws are those of $m$.
+\end{proof}
+
+For the first step we take $\cat C\coloneqq\poly(\smooth)$, which is symmetric monoidal closed under $\otimes$ by the adjunction \eqref{eqn.dirichlet_adjunction}. Its interfaces include $\binom{\cot(\inpt c)}{\cot(\outp c)}$ for every interface $\lensob c$ of smooth sets: since $\cot$ is strong monoidal, the diagonal $\Delta\colon\outp c\to\outp c\times\outp c$ gives a comonoid $\cot(\Delta)\colon\cot(\outp c)\to\cot(\outp c)\otimes\cot(\outp c)$, which copies the position $y$ forward and, backward, sends a pair of covectors at $y$ to their sum, being the transpose of a diagonal. That is the dot of \cref{sec.springs}, where a value is copied and the loads that come back add.
+
+\begin{proposition}[Stateless arrangements as lenses of polynomials]\label{prop.stateless_to_poly_lens}
+Sending an interface $\lensob c$ to $\binom{\cot(\inpt c)}{\cot(\outp c)}$, and a stateless arrangement $\varphi\colon\lensob c\to\lensob{c'}$ to the lens with out-transfer $\cot(\outp\varphi)$ and in-transfer the map of polynomials
+\[%\label{eqn.stateless_poly_in}
+ \cot(\outp c)\otimes\cot(\inpt{c'})\cong\cot(\outp c\times\inpt{c'})\longrightarrow\cot(\inpt c)
+\]
+whose forward map is $\inpt\varphi$ and whose backward map at $(y,x')$ sends a covector $\eta$ at $\inpt\varphi(y,x')$ to
+\[%\label{eqn.stateless_poly_backward}
+ \bigl(\tang_{(y,x')}\inpt\varphi\bigr)^\top(\eta)+(\effort_\varphi)_{(y,x')},
+\]
+defines a strong symmetric monoidal functor $\omegalens\to\Lens{\poly(\smooth)}$.
+\end{proposition}
+\begin{proof}
+The backward map is the backward map of $\cot(\inpt\varphi)$ plus the inclination field: a map of polynomials that is affine, rather than linear, on each direction space, which a map of polynomials may be. The out-transfer $\cot(\outp\varphi)$ is a comonoid map because $\cot$ is a strong monoidal functor and $\outp\varphi$ commutes with diagonals and deletion.
+
+\emph{Identities.} The identity stateless arrangement has in-transfer the projection $\outp c\times\inpt c\to\inpt c$ and inclination field $0$; the backward map of $\cot$ of a projection is the inclusion of a factor, $\eta\mapsto(0,\eta)$, which is the backward map of $\inpt{\id}=\varepsilon\otimes\cot(\inpt c)$ in $\Lens{\poly(\smooth)}$, since $\cot(\outp c\to1)$ sends the one direction of $\yon$ to the zero covector.
+
+\emph{Composites.} Let $\psi\colon\lensob{c'}\to\lensob{c''}$ be another. On positions both lenses for $\psi\circ\varphi$ send $(y,x'')$ to $\inpt\varphi(y,\inpt\psi(\outp\varphi(y),x''))$, by the composite lens's in-transfer \eqref{eqn.lens_composite_backward} and by the composite of stateless arrangements \eqref{eqn.stateless_structure}. On directions, the composite in $\Lens{\poly(\smooth)}$ takes a covector $\eta$ back through $\varphi$'s in-transfer, giving $(\tang\inpt\varphi)^\top\eta+\effort_\varphi$, a covector at $(y,x')$ with $x'\coloneqq\inpt\psi(\outp\varphi(y),x'')$; takes its component at $x'$ back through $\psi$'s in-transfer, adding $\effort_\psi$ at $(\outp\varphi(y),x'')$; takes the component of that at $\outp\varphi(y)$ back through $\cot(\outp\varphi)$; and adds the two covectors that arrive at the copied $y$. The terms in $\eta$ are the transpose of the composite in-transfer, by the chain rule \eqref{eqn.chain_rule}. The terms in $\effort_\varphi$ are $\effort_\varphi$ pulled back along $h_\varphi(y,x'')\coloneqq(y,x')$, and the terms in $\effort_\psi$ are $\effort_\psi$ pulled back along $(y,x'')\mapsto(\outp\varphi(y),x'')$, again by the chain rule; their sum is the composite inclination field \eqref{eqn.stateless_composite_effort}.
+
+\emph{Tensor.} Strong monoidality is that of $\cot$, with inclination fields on separate factors adding as in the tensor of stateless arrangements \eqref{eqn.stateless_structure}.
+\end{proof}
+
+\begin{definitionx}[The polynomial interpretation of stateless arrangements]\label{def.poly_interpretation}
+With notation as above, the \emph{polynomial interpretation} of stateless arrangements is the composite
+\[%\label{eqn.poly_interpretation}
+ \defineTerm{polyinterp}\colon\omegalens\longrightarrow\Lens{\poly(\smooth)}\xrightarrow{\ \lensinternal\ }\poly(\smooth),
+\]
+of the functor of \cref{prop.stateless_to_poly_lens} with lens internalization. It is lax symmetric monoidal, and it sends an interface $\lensob c$ to its polynomial $p_c$.
+\end{definitionx}
+
+Unwinding the two steps gives the map $\polyinterp(\varphi)\colon p_c\to p_{c'}$ of a stateless arrangement $\varphi\colon\lensob c\to\lensob{c'}$ in the terms of \cref{ch.classical_physics_learning}. On positions it sends $(y,\alpha)$, the internal boxes' values and pushback, to $(\outp\varphi(y),\alpha')$, where the external pushback at an arriving value $x'$ is
+\begin{equation}\label{eqn.internalized_pushback}
+ \alpha'_{x'}\coloneqq\bigl(\partial_{x'}\inpt\varphi\bigr)^\top\bigl(\alpha_{\inpt\varphi(y,x')}\bigr)+(\effort_\varphi)_{x'}\colon \tang^*_{x'}\inpt{c'},
+\end{equation}
+the internal pushbacks carried back through the wiring plus the wiring's own. On directions it sends $(\xi',x')$, the load at the external output and the value at the external input, to $(\xi,x)$ with $x\coloneqq\inpt\varphi(y,x')$ the value transferred into the internal inputs and
+\begin{equation}\label{eqn.internalized_load}
+ \xi\coloneqq\bigl(\tang_y\outp\varphi\bigr)^\top(\xi')+\bigl(\partial_y\inpt\varphi\bigr)^\top\bigl(\alpha_x\bigr)+(\effort_\varphi)_y\colon \tang^*_y\outp c
+\end{equation}
+the load transferred into the internal outputs: the external load carried back through the out-transfer, the internal pushbacks carried back through the dependence of the wiring on $y$, and the wiring's own load. Every ``pullback and sum'' of \cref{ch.classical_physics_learning} is an instance. For a smooth map $g\colon A_1\times\cdots\times A_n\to B$ regarded as the static arrangement $\binom1{A_1}\ltens\cdots\ltens\binom1{A_n}\to\binom1B$ with out-transfer $g$, the interpretation is $\cot(g)$: a load at the output comes back as $(\tang_ag)^\top$ of itself, the load-induced inclination of \cref{sec.boxes}. For a spring regarded as the stateless arrangement $s\colon\lensunit\to\binom{\rr^2}1$ of \cref{exc.chain_lens}, the interpretation $\yon\to\ihom{\cot(\rr^2),\yon}$ picks out the position $\effort_s$: the spring is its pushback.
+
+\begin{exercise}[The total inclination, by internalization]\label{exc.internalize_box}
+Consider the box of \cref{sec.boxes}, with states $S$, input values $X$, output values $Q$, readout $r\colon S\to Q$, and 1-form $\omega$ on $S\times X$ with components $(\omega_s,\omega_x)$. Regard its state as a box $\binom1S$ of its own, and the rest as the stateless arrangement $\varphi\colon\binom1S\to\binom XQ$ with out-transfer $r$, in-transfer the only map $S\times X\to1$, and inclination field $\omega$.
+\begin{enumerate}[label=(\alph*)]
+	\item Show that $p_{\binom1S}\cong\cot(S)$.
+	\item Find the position of $p_{\binom XQ}$ that $\polyinterp(\varphi)$ assigns to a state $s:S$.
+	\item Find the covector at $s$ that $\polyinterp(\varphi)$ returns when the box is told a load $\xi:\tang^*_{r(s)}Q$ and a value $x:X$, and compare it with the total inclination of \cref{sec.boxes}.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item By \cref{def.box_polynomial}, $p_{\binom1S}=\cot(S)\otimes\ihom{\cot(1),\yon}$, and $\cot(1)\cong\yon$ by the strong monoidality of $\cot$, so $\ihom{\cot(1),\yon}\cong\ihom{\yon,\yon}\cong\yon$, which has one position and one direction; tensoring with it changes nothing.
+	\item The position is $(r(s),\alpha')$ where, by the external pushback \eqref{eqn.internalized_pushback} with $\alpha$ the only 1-form on $1$ and $\inpt\varphi$ constant, $\alpha'_x=(\omega_x)_{(s,x)}$: the value the box shows, and its pushback at each value that might arrive.
+	\item By the transferred load \eqref{eqn.internalized_load} the covector is $(\tang_sr)^\top(\xi)+(\omega_s)_{(s,x)}$, the term in $\alpha$ vanishing since $\inpt c=1$. This is the total inclination of \cref{sec.boxes}, the load-induced inclination plus its internal inclination, the covector that the step \eqref{eqn.one_step} feeds to the response function.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+%-------------------------------------------------------------------%
+\section{Coalgebras told a duration}\label{sec.duration_coalgebras}
+%-------------------------------------------------------------------%
+
+What fills a box is a coalgebra on its polynomial, and every such coalgebra gets one more input: a duration. In \cref{ch.classical_physics_learning} every step held what a box received for one unit of time. Here the unit is handed to the coalgebra along with the direction, as the integrators of \cref{sec.integrators} are handed it, so that the same coalgebra can take a long step or a short one, and \cref{sec.differential_equations} can let the step shrink to nothing. The duration object is $\durations\coloneqq[0,\infty)$, the smooth set of \cref{sec.smooth_sets}, item (d), whose plots of shape $\rr^n$ are the smooth maps $\rr^n\to\rr$ with values in $[0,\infty)$. A map of smooth sets $M\times\durations\to N$ between manifolds is a function that extends, near each of its points, to a smooth map on an open subset of $M\times\rr$, which is the sense of smooth in \cref{sec.integrators}: for a half-space with the plots of $\rr^n$ that land in it, the smooth functions are exactly the restrictions of smooth functions on open neighborhoods~\cite[\S25, first theorem]{iglesias2020introduction}, and $M\times\durations$ is locally such a half-space.
+
+Being told a duration and then acting as a coalgebra on $p$ is one polynomial, the composite of two.
+\begin{definitionx}[Composition product]\label{def.poly_composition}
+For polynomials $p$ and $q$, the \emph{composition product} is the polynomial
+\[%\label{eqn.poly_composition}
+ p\mathbin{\defineTerm{tri}}q\coloneqq\sum_{i:p(1)}\ \sum_{f\colon p[i]\to q(1)}\yon^{\sum_{d:p[i]}q[f(d)]}.
+\]
+\end{definitionx}
+A position of $p\tri q$ is a position $i$ of $p$ together with a position $f(d)$ of $q$ for each direction $d$ at $i$, and a direction at $(i,f)$ is a direction $d$ at $i$ together with a direction of $q$ at $f(d)$: show $i$, take a direction $d$, show $f(d)$, take a direction of $q$ at $f(d)$. The name is what it does to functors: $(p\tri q)(S)\cong p(q(S))$, naturally in $S$, since $\bigl(\sum_jS^{q[j]}\bigr)^{p[i]}\cong\sum_{f\colon p[i]\to q(1)}S^{\sum_dq[f(d)]}$. With unit $\yon$, the product $\tri$ makes $\poly(\smooth)$ a monoidal category, not a symmetric one, and the functor $\polyext$ \eqref{eqn.poly_ext} carries it to composition of endofunctors~\cite[Def.~3.18, Thm.~3.26, Thm.~3.34]{shapiro2023structures}.
+
+A coalgebra that is told a duration may show something that depends on it, as the frictionless mass of \cref{sec.duration} reads out where it is headed. For $p:\poly(\smooth)$, the composite $\durpoly\tri p$ is told a duration, shows a position of $p$, and is then told a direction there:
+\begin{equation}\label{eqn.durpoly_composite}
+ \durpoly\tri p\cong\sum_{r\colon\durations\to p(1)}\yon^{E_r},
+ \qquad
+ E_r\coloneqq\sum_{\duration:\durations}p[r(\duration)].
+\end{equation}
+A position is a \emph{look-ahead} $r$, the position shown for each duration, and a direction at $r$ is a duration $\duration$ together with a direction of $p$ at $r(\duration)$. As a functor, $(\durpoly\tri p)(S)\cong p(S)^{\durations}$, so a coalgebra on $\durpoly\tri p$ is a map $S\times\durations\to p(S)$: a coalgebra on $p$ for each duration, varying smoothly with it. A map $\varphi\colon p\to p'$ gives $\durpoly\tri\varphi$, which composes look-aheads with $\varphi_1$ and acts by $\varphi$'s backward maps at the same duration, so $\durpoly\tri-$ is an endofunctor of $\poly(\smooth)$.
+
+\begin{definitionx}[Duration responses]\label{def.duration_responses}
+The category of \emph{duration responses} at $p$ is
+\[%\label{eqn.duration_responses}
+  \defineTerm{duralg}(p)\coloneqq(\durpoly\tri p)\coalg.
+\]
+\end{definitionx}
+
+An object consists of a smooth set $S$ of states, a look-ahead $r\colon S\times\durations\to p(1)$, and an update $u_s(d,\duration):S$ for each state $s$, duration $\duration$, and direction $d:p[r_{s,\duration}]$.
+Thus it is told a duration, presents a position, receives a direction, and returns a state.
+A morphism is a smooth state map $g\colon S\to S'$ such that $r'_{g(s)}=r_s$ and
+\[%\label{eqn.duration_response_morphism}
+  g\bigl(u_s(d,\duration)\bigr)=u'_{g(s)}(d,\duration).
+\]
+A map $\varphi\colon p\to p'$ acts by pushing coalgebras forward along $\durpoly\tri\varphi$, so $\duralg$ is a functor $\poly(\smooth)\to\catcat$.
+A duration response whose look-ahead does not depend on the duration is a coalgebra of $p\otimes\durpoly$, through the map $p\otimes\durpoly\to\durpoly\tri p$ that sends a position to the constant look-ahead.
+
+\begin{proposition}[Shared duration]\label{prop.duration_algebra}
+The functor $\duralg\colon\poly(\smooth)\to\catcat$ is lax symmetric monoidal.
+Its tensor multiplies state spaces, pairs look-aheads, and uses the same duration in both updates,
+\begin{equation}\label{eqn.duration_tensor}
+ (u\otimes u')_{(s,s')}((d,d'),\duration)
+ =\bigl(u_s(d,\duration),u'_{s'}(d',\duration)\bigr),
+\end{equation}
+and its unit is the response with one state at $\yon$.
+\end{proposition}
+\begin{proof}
+The map $(\durpoly\tri p)\otimes(\durpoly\tri p')\to\durpoly\tri(p\otimes p')$ pairs two look-aheads and sends an incoming $(\duration,d,d')$ backward to $\bigl((\duration,d),(\duration,d')\bigr)$; the map $\yon\to\durpoly\tri\yon=\durpoly$ is the only one. Both are natural in $p$ and $p'$, and their associativity, symmetry and unit laws are those of the diagonal and the terminal map of $\durations$, which is a commutative comonoid. So $\durpoly\tri-$ is a lax symmetric monoidal endofunctor of $\poly(\smooth)$. Coalgebras tensor: a coalgebra $S\to(\durpoly\tri p)(S)$ and one $S'\to(\durpoly\tri p')(S')$ give $\Store(S\times S')\cong\Store(S)\otimes\Store(S')\to(\durpoly\tri p)\otimes(\durpoly\tri p')$, and pushing forward along the pairing map gives the tensor \eqref{eqn.duration_tensor}; state morphisms are preserved componentwise. Composing the lax structure of $\durpoly\tri-$ with this tensor of coalgebras, which is natural in the polynomials and coherent because $\Store$ is strong monoidal, gives the lax structure of $\duralg$.
+\end{proof}
+
+A duration response at the polynomial $p_c$ of an interface is what can fill the box $c$: told a duration, it shows a value and a pushback, is told a load and a value, and moves to a new state. A stateless arrangement $\varphi\colon\lensob c\to\lensob{c'}$ rewires a duration response at $p_c$ into one at $p_{c'}$ along $\polyinterp(\varphi)$: the new response shows what $\varphi$ makes of what the old one shows, by the external pushback \eqref{eqn.internalized_pushback}, and hands the old one what $\varphi$ makes of what the new one is told, by the transferred load \eqref{eqn.internalized_load}, with the same duration.
+
+\begin{proposition}[Duration responses form an algebra of the stateless arrangements]\label{prop.machines_algebra}
+The assignment $\lensob c\mapsto\duralg(p_c)$, with a stateless arrangement $\varphi$ acting by pushforward along $\durpoly\tri\polyinterp(\varphi)$, is a lax symmetric monoidal functor $\omegalens\to\catcat$. In particular, filling the internal boxes of a stateless arrangement with duration responses, tensoring them so that they share a duration, and pushing forward along the lens gives a duration response at the polynomial of the external box, compatibly with nesting lenses and with setting them side by side.
+\end{proposition}
+\begin{proof}
+It is the composite of the lax symmetric monoidal functors $\polyinterp$ of \cref{def.poly_interpretation} and $\duralg$ of \cref{prop.duration_algebra}.
+\end{proof}
+
+This algebra is wide. A duration response may do anything with what it is told, including letting an arriving value set its state outright. The integrators of \cref{sec.integrators} are of a narrower kind, told only a covector and a duration; they are the duration responses at the polynomials of the boxes $\binom1Q$. These categories of responses, one for each configuration space, assemble into one category by a standard construction.
+
+\begin{definitionx}[Grothendieck construction]\label{def.grothendieck}
+For a functor $F\colon\cat B\to\catcat$, the \emph{Grothendieck construction} of $F$ is the category whose objects are pairs $(b,e)$ with $b:\cat B$ and $e:F(b)$, and whose morphisms $(b,e)\to(b',e')$ are pairs $(f,g)$ with $f\colon b\to b'$ in $\cat B$ and $g\colon F(f)(e)\to e'$ in $F(b')$. The composite of $(f,g)$ and $(f',g')\colon(b',e')\to(b'',e'')$ is $\bigl(f'\circ f,\ g'\circ F(f')(g)\bigr)$, and the identity on $(b,e)$ is $(\id_b,\id_e)$.
+\end{definitionx}
+
+Its \emph{projection} to $\cat B$ sends $(b,e)$ to $b$ and $(f,g)$ to $f$. When $(\cat B,I,\otimes)$ is symmetric monoidal and $F$ is lax symmetric monoidal, with comparisons $\mu_{b,b'}\colon F(b)\times F(b')\to F(b\otimes b')$ and a unit object $e_I:F(I)$, the Grothendieck construction is symmetric monoidal, with tensor $(b,e)\otimes(b',e')\coloneqq\bigl(b\otimes b',\mu_{b,b'}(e,e')\bigr)$ and unit $(I,e_I)$, and its projection preserves the tensor and the unit on the nose~\cite[Thm.~3.10 and eq.~(36)]{moeller2018monoidal}.
+
+\begin{proposition}[Integrators form a Grothendieck construction]\label{prop.integrators_machines}
+Restricted to the duration responses whose states form a manifold, the composite
+\begin{equation}\label{eqn.integrator_functor}
+ \mfd\hookrightarrow\smooth\xrightarrow{\ \cot\ }\poly(\smooth)\xrightarrow{\ \duralg\ }\catcat
+\end{equation}
+is a lax symmetric monoidal functor, and $\intcat$ is its Grothendieck construction, as symmetric monoidal categories. An integrator $(Q,S,r,u)$ is the pair of $Q$ and the duration response at $\cot(Q)$ with states $S$, look-ahead $r$ and update $u$; a morphism of integrators $(f,g)$ is the morphism $(f,g)$ of the Grothendieck construction; and the configuration functor $\intcat\to\mfd$, sending $(Q,S,r,u)$ to $Q$ and $(f,g)$ to $f$, is its projection.
+\end{proposition}
+\begin{proof}
+The composite \eqref{eqn.integrator_functor} is lax symmetric monoidal because $\cot$ is strong symmetric monoidal (\cref{prop.cot}), $\duralg$ is lax symmetric monoidal (\cref{prop.duration_algebra}), and manifolds are closed under finite products in $\smooth$. The restriction is a subfunctor closed under this structure: pushing forward along $\durpoly\tri\cot(f)$ keeps the states, the tensor \eqref{eqn.duration_tensor} multiplies them, and the unit has one. Its comparison at $Q$ and $Q'$ is the tensor \eqref{eqn.duration_tensor} of duration responses followed by pushforward along $\cot(Q)\otimes\cot(Q')\cong\cot(Q\times Q')$.
+
+By the composite \eqref{eqn.durpoly_composite} with $p=\cot(Q)$,
+\[%\label{eqn.integrator_as_coalgebra}
+ \bigl(\durpoly\tri\cot(Q)\bigr)(S)
+ =\Bigl(\sum_{q:Q}S^{\tang_q^*Q}\Bigr)^{\durations},
+\]
+so a map $S\to(\durpoly\tri\cot(Q))(S)$ is a look-ahead $r\colon S\times\durations\to Q$ and an update $u\colon r^*(\tang^*Q)\to S$, maps of smooth sets, which for manifolds $Q$ and $S$ are the smooth maps of \cref{def.duration_integrator}, by the sense of smooth recalled above. The pushforward along $\durpoly\tri\cot(f)$ has look-ahead $f\circ r$ and, told a covector $\load'$ at $f(r_{s,\duration})$, updates by $u_{s,\duration}\bigl((\tang_{r_{s,\duration}}f)^\top\load'\bigr)$. A morphism of duration responses $g$ from it to $(S',r',u')$ is then exactly the two squares of a morphism of integrators \eqref{eqn.integrator_morphism}: the look-ahead square $f\circ r=r'\circ(g\times\durations)$, and the update square in the form \eqref{eqn.integrator_morphism_update}. Pushforward leaves a state map as it is, so the composite of \cref{def.grothendieck} is $(f'\circ f,g'\circ g)$, the composite of integrator morphisms. Finally, the comparison above pairs the look-aheads and hands both updates one duration, which after the identification of $\tang^*_{(q,q')}(Q\times Q')$ with pairs of covectors \eqref{eqn.T_products} is the tensor of integrators \eqref{eqn.integrator_tensor}, and the unit, one state at $\cot(1)\cong\yon$, is the trivial integrator.
+\end{proof}
+
+%------------------------------------------------------------%
+\section{The dynamics functor}\label{sec.dynamics_functor}
+%------------------------------------------------------------%
+
+We now run every arrangement, as a 1-cell between the polynomials of its interfaces in a bicategory of duration responses, and show that this respects composition and tensor. The proof is short because arrangements are an instance of a standard construction, Para, and each step of the semantics is an instance of it too: the polynomial interpretation transports Para of stateless arrangements to Para of polynomials (\cref{prop.para_functor}), and an integrator, being a duration response at the cotangent polynomial of its configuration space (\cref{prop.integrators_machines}), turns a parameterized map of polynomials into such a 1-cell (\cref{thm.dynamics_functor}).
+
+\subsection{Arrangements as a Para construction}\label{sec.arr_para}
+
+Recall that a \emph{right action} of a symmetric monoidal category $(\cat A,I,\otimes)$ on a category $\cat D$ is a functor $(\cdot)\colon\cat D\times\cat A\to\cat D$ equipped with coherent natural isomorphisms $d\cdot I\cong d$ and $d\cdot(a\otimes b)\cong(d\cdot a)\cdot b$. When $\cat D$ too is symmetric monoidal, the action functor is strong monoidal, and these coherence isomorphisms are monoidal, $\cat D$ is called a \emph{monoidal $\cat A$-actegory}.
+
+If $\cat A$ acts on $\cat D$, the bicategory $\defineTerm{Para}_{\cat A}(\cat D)$ has the same objects as $\cat D$, and a 1-cell $d_1\to d_2$ is a pair $(a,f)$ with $a:\cat A$ and $f\colon d_1\cdot a\to d_2$ in $\cat D$. The identity on $d_1$ has parameter $I$ and map the unitor $d_1\cdot I\cong d_1$. The composite of $(a,f)\colon d_1\to d_2$ and $(b,g)\colon d_2\to d_3$ has parameter $a\otimes b$ and map
+\begin{equation}\label{eqn.para_composite}
+ d_1\cdot(a\otimes b)\cong(d_1\cdot a)\cdot b\To{f\cdot b}d_2\cdot b\To{g}d_3.
+\end{equation}
+A 2-cell $(a,f)\Rightarrow(a',f')$ is a morphism $h\colon a\to a'$ in $\cat A$ such that $f'\circ(d_1\cdot h)=f$.
+
+\begin{lemma}[Para of a monoidal actegory]\label{lem.para_monoidal}
+When $\cat D$ is a monoidal $\cat A$-actegory, $\para{\cat A}{\cat D}$ is a symmetric monoidal bicategory: on objects, $d_1\otimes d_2$ is the $\cat D$-tensor, and the tensor of 1-cells $(a,f)\colon d_1\to d_2$ and $(a',f')\colon d_1'\to d_2'$ has parameter $a\otimes a'$ and map
+\[%\label{eqn.para_tensor}
+(d_1\otimes d_1')\cdot(a\otimes a')\To{\cong}(d_1\cdot a)\otimes(d_1'\cdot a')\To{f\otimes f'}d_2\otimes d_2',
+\]
+the first isomorphism coming from $\cat D$ being a monoidal $\cat A$-actegory.
+\end{lemma}
+\begin{proof}
+The action's associator and unitor supply associativity and unitality of composition, up to the invertible 2-cells given by the associator and unitors of $\cat A$. The monoidal-action comparison supplies tensor on 1-cells, and the actegory and $\cat D$ coherence maps supply the associators, unitors, and symmetry. The remaining bicategory and monoidal coherence follows from the coherence of the actegory and of $\cat D$. The 2-cells compose by composing their parameter maps.
+\end{proof}
+
+\begin{proposition}[Arrangements as a Para construction]\label{prop.arr_para}
+With morphisms of arrangements (\cref{def.arr_morphism}) as 2-cells, the manifold-interface arrangements form $\para{\intcat}{\statelesscat}$ and the smooth-interface arrangements form $\para{\intcat}{\omegalens}$. In both, an integrator $(Q,S,r,u)$ acts on an interface $\lensob X$ by $\lensob X\ltens\binom1Q$. Passing to isomorphism classes of 1-cells gives $\imc$ and $\smoothimc$, respectively.
+\end{proposition}
+\begin{proof}
+The configuration functor, sending $(Q,S,r,u)$ to $Q$ and an integrator morphism $(f,g)$ to $f$, is the projection of a Grothendieck construction (\cref{prop.integrators_machines}), so it is strict symmetric monoidal. Composed with $Q\mapsto\binom1Q$ and $f\mapsto\binom1f$, the static map with out-transfer $f$, it gives a strong symmetric monoidal functor from $\intcat$ to $\statelesscat$, and $\intcat$ acts on $\statelesscat$ through it by the tensor of $\statelesscat$: an interface goes to $\lensob X\ltens\binom1Q$, a stateless arrangement $\varphi$ to $\varphi\ltens\binom1f$. The associativity and unit isomorphisms of $\ltens$ supply those of the action, and its symmetry supplies the monoidal-action comparison $(\lensob X\ltens\lensob X')\ltens\binom1{Q\times Q'}\cong(\lensob X\ltens\binom1Q)\ltens(\lensob X'\ltens\binom1{Q'})$; the same holds for $\omegalens$. A parameterized map is precisely the integrator and inclined coupling of \cref{def.arrangement}; its composite \eqref{eqn.para_composite} is the composite of arrangements \eqref{eqn.arr_compose}, and its 2-cell equation is that of a morphism of arrangements \eqref{eqn.arr_morphism}. Thus \cref{lem.para_monoidal} applies.
+\end{proof}
+
+\subsection{Para of the polynomial interpretation}\label{sec.para_interpretation}
+
+A functor between actegories that respects the actions induces a functor between their Para constructions, by keeping the parameter and applying the functor to the map.
+
+\begin{proposition}[Para of an equivariant functor]\label{prop.para_functor}
+Let $\cat A$ act on monoidal $\cat A$-actegories $\cat D$ and $\cat D'$, and let $F\colon\cat D\to\cat D'$ be lax symmetric monoidal with a natural isomorphism $\kappa_{d,a}\colon F(d)\cdot a\cong F(d\cdot a)$ that is compatible with the unitors, the associators and the monoidal-action comparisons. Then
+\[%\label{eqn.para_functor}
+ \para{\cat A}{F}\colon\para{\cat A}{\cat D}\to\para{\cat A}{\cat D'},\qquad
+ (a,f)\longmapsto\bigl(a,\ F(f)\circ\kappa_{d_1,a}\bigr),\qquad h\longmapsto h,
+\]
+is a lax symmetric monoidal functor of bicategories, the identity on parameters and 2-cells.
+\end{proposition}
+\begin{proof}
+On a 2-cell $h\colon(a,f)\Rightarrow(a',f')$, naturality of $\kappa$ in $a$ gives $F(f')\circ\kappa_{d_1,a'}\circ(F(d_1)\cdot h)=F(f')\circ F(d_1\cdot h)\circ\kappa_{d_1,a}=F(f)\circ\kappa_{d_1,a}$, so $h$ is again a 2-cell. For the composite \eqref{eqn.para_composite} of $(a,f)$ and $(b,g)$, apply $F$ to $g\circ(f\cdot b)\circ\cong$ and precompose with $\kappa_{d_1,a\otimes b}$; by compatibility of $\kappa$ with the associators and naturality of $\kappa$ in $d$, this equals $F(g)\circ\kappa_{d_2,b}\circ\bigl((F(f)\circ\kappa_{d_1,a})\cdot b\bigr)\circ\cong$, the composite of the images. Identities go to identities by compatibility with the unitors. The lax structure is that of $F$, which is a 1-cell with parameter $I$; its naturality with respect to the tensor of \cref{lem.para_monoidal} is the compatibility of $\kappa$ with the monoidal-action comparisons.
+\end{proof}
+
+The integrators act on $\poly(\smooth)$ through their configurations: $p\cdot(Q,S,r,u)\coloneqq p\otimes\cot(Q)$, and $p\cdot(f,g)\coloneqq p\otimes\cot(f)$. Since $\cot$ is strong symmetric monoidal (\cref{prop.cot}), this makes $\poly(\smooth)$ a monoidal $\intcat$-actegory, and a 1-cell of $\para{\intcat}{\poly(\smooth)}$ from $p$ to $p'$ is an integrator together with a map of polynomials $p\otimes\cot(Q)\to p'$.
+
+\begin{corollary}[The polynomial interpretation of arrangements]\label{cor.para_interpretation}
+The polynomial interpretation $\polyinterp$ induces a lax symmetric monoidal functor
+\[%\label{eqn.para_interpretation}
+ \para{\intcat}{\polyinterp}\colon\para{\intcat}{\omegalens}\longrightarrow\para{\intcat}{\poly(\smooth)},
+\]
+sending an interface $\lensob c$ to $p_c$, and an arrangement with integrator $(Q,S,r,u)$ and inclined coupling $\stateless\varphi$ to the same integrator with the map of polynomials $\polyinterp(\stateless\varphi)\circ\kappa\colon p_c\otimes\cot(Q)\to p_{c'}$, where $\kappa\colon p_c\otimes\cot(Q)\to p_{\lensob c\ltens\binom1Q}$ is the lax comparison of $\polyinterp$ at $\lensob c$ and $\binom1Q$, an isomorphism.
+\end{corollary}
+\begin{proof}
+By \cref{prop.para_functor}, it suffices to give $\kappa$. The box $\binom1Q$ has polynomial $p_{\binom1Q}\cong\cot(Q)$, as in \cref{exc.internalize_box}(a), and the lax comparison of $\polyinterp$ at $\lensob c$ and $\binom1Q$,
+\begin{equation}\label{eqn.interp_kappa}
+ \kappa\colon p_c\otimes\cot(Q)\cong\cot(\outp c)\otimes\cot(Q)\otimes\ihom{\cot(\inpt c),\yon}\longrightarrow\cot(\outp c\times Q)\otimes\ihom{\cot(\inpt c\times1),\yon}=p_{\lensob c\ltens\binom1Q},
+\end{equation}
+is an isomorphism, since the comparison $\ihom{a,\yon}\otimes\ihom{\yon,\yon}\to\ihom{a\otimes\yon,\yon}$ of \cref{thm.lens_internalization} is invertible when one factor is the unit, and $\cot$ is strong monoidal. It is natural in $\lensob c$ by naturality of the lax structure of $\polyinterp$, and in integrator morphisms because the static map $\binom1f$ is interpreted as $\cot(f)$, as unwound after \cref{def.poly_interpretation}. Its compatibility with the unitors, associators and monoidal-action comparisons is the coherence of the lax structure of $\polyinterp$.
+\end{proof}
+
+\subsection{Running every arrangement}\label{sec.running_general}
+
+The target of the dynamics is a bicategory whose 1-cells are duration responses at internal homs.
+
+\begin{definitionx}[Duration dynamics]\label{def.duration_dynamics}
+The bicategory $\defineTerm{durpc}$ has polynomials as objects and hom-categories
+\[%\label{eqn.durpc_hom}
+ \durpc(p,p')\coloneqq\duralg(\ihom{p,p'}).
+\]
+The composite of $(S,u)$ in $\durpc(p,p')$ and $(S',u')$ in $\durpc(p',p'')$ is the pushforward of their tensor \eqref{eqn.duration_tensor} along $\durpoly\tri\circ$, where $\circ\colon\ihom{p,p'}\otimes\ihom{p',p''}\to\ihom{p,p''}$ is internal composition, and the identity on $p$ is the pushforward of the one-state response at $\yon$ along the map $\yon\to\ihom{p,p}$ that names the identity. The tensor of $\poly(\smooth)$, with $\ihom{p,p'}\otimes\ihom{p'',p'''}\to\ihom{p\otimes p'',p'\otimes p'''}$, makes it symmetric monoidal.
+\end{definitionx}
+
+A 1-cell of $\durpc$ from $p$ to $p'$ is a duration response at $\ihom{p,p'}$: told a duration, it shows a map of polynomials $p\to p'$, and is then told a position of $p$ and a direction of $p'$ at its image. Composed after a duration response at $p\cong\ihom{\yon,p}$, a 1-cell from $\yon$ to $p$, it gives a duration response at $p'$. As with arrangements, composition is associative only up to the isomorphism $(S\times S')\times S''\cong S\times(S'\times S'')$ of state spaces, and we pass to isomorphism classes of 1-cells, as we did for arrangements in \cref{def.imc}; we write $\durpc$ for the resulting symmetric monoidal category too.
+
+\begin{theorem}[The dynamics functor]\label{thm.dynamics_functor}
+There is a lax symmetric monoidal functor
+\[%\label{eqn.dynamics_functor}
+ \Phi\colon\smoothimc\longrightarrow\durpc,
+\]
+the \emph{dynamics functor}, given on objects by $\lensob c\mapsto p_c$. On an arrangement $\varphi\colon\lensob c\to\lensob{c'}$ with integrator $(Q,S,r,u)$ and inclined coupling $\stateless\varphi$, let $\hat\varphi\colon\cot(Q)\to\ihom{p_c,p_{c'}}$ be the transpose of $\polyinterp(\stateless\varphi)\circ\kappa\colon p_c\otimes\cot(Q)\to p_{c'}$, with $\kappa$ the comparison isomorphism \eqref{eqn.interp_kappa} of \cref{cor.para_interpretation}; then $\Phi(\varphi)$ is the class of the pushforward of $(S,r,u)$, a duration response at $\cot(Q)$ by \cref{prop.integrators_machines}, along $\durpoly\tri\hat\varphi$. Its lax comparison at $\lensob c$ and $\lensob c''$ is the one-state response naming the lax comparison $p_c\otimes p_{c''}\to p_{\lensob c\ltens\lensob c''}$ of $\polyinterp$. It restricts along $\imc\to\smoothimc$ to a functor on $\imc$.
+\end{theorem}
+\begin{proof}
+By \cref{prop.arr_para,cor.para_interpretation}, it suffices to give a strong symmetric monoidal functor of bicategories $\Psi\colon\para{\intcat}{\poly(\smooth)}\to\durpc$, identity on objects, sending a 1-cell $\bigl((Q,S,r,u),\phi\colon p\otimes\cot(Q)\to p'\bigr)$ to the pushforward of $(S,r,u)$ along $\durpoly\tri\hat\phi$, where $\hat\phi\colon\cot(Q)\to\ihom{p,p'}$ is the transpose of $\phi$; then $\Phi$ is $\Psi\circ\para{\intcat}{\polyinterp}$, on isomorphism classes.
+
+\emph{2-cells.} Let $(f,g)$ be a 2-cell from $((Q,S,r,u),\phi)$ to $((Q',S',r',u'),\phi')$, so $\phi=\phi'\circ(p\otimes\cot(f))$, and hence $\hat\phi=\hat\phi'\circ\cot(f)$ by naturality of transposition. By \cref{prop.integrators_machines}, $g$ is a morphism of duration responses from the pushforward of $(S,r,u)$ along $\durpoly\tri\cot(f)$ to $(S',r',u')$, so pushing it forward along $\durpoly\tri\hat\phi'$ gives a morphism from $\Psi$ of the first to $\Psi$ of the second. This is functorial in 2-cells, so $\Psi$ preserves invertible 2-cells and descends to isomorphism classes.
+
+\emph{Composites.} Let $((Q,S,r,u),\phi)\colon p\to p'$ and $((Q',S',r',u'),\phi')\colon p'\to p''$. Their composite \eqref{eqn.para_composite} has the tensor integrator and the map $\phi'\circ(\phi\otimes\cot(Q'))\circ\cong$ from $p\otimes\cot(Q\times Q')$. Its transpose is
+\[%\label{eqn.transpose_composite}
+ \cot(Q\times Q')\cong\cot(Q)\otimes\cot(Q')\To{\hat\phi\otimes\hat\phi'}\ihom{p,p'}\otimes\ihom{p',p''}\To{\circ}\ihom{p,p''},
+\]
+since both transpose to the map that evaluates $\hat\phi$ at the position of $p$ and then $\hat\phi'$ at the result, by naturality of $\ev$ and the definition of internal composition. By \cref{prop.integrators_machines}, the tensor integrator is the tensor \eqref{eqn.duration_tensor} of the two responses pushed forward along $\cot(Q)\otimes\cot(Q')\cong\cot(Q\times Q')$. So $\Psi$ of the composite is the pushforward of $(S,r,u)\otimes(S',r',u')$ along $\durpoly\tri\bigl(\circ\circ(\hat\phi\otimes\hat\phi')\bigr)$, which by naturality of the lax structure of $\duralg$ (\cref{prop.duration_algebra}) is the pushforward along $\durpoly\tri\circ$ of the tensor of the pushforwards along $\durpoly\tri\hat\phi$ and $\durpoly\tri\hat\phi'$: the composite in $\durpc$ of the two images, by \cref{def.duration_dynamics}.
+
+\emph{Identities.} The identity of $\para{\intcat}{\poly(\smooth)}$ on $p$ has the trivial integrator, the one-state response at $\cot(1)\cong\yon$, and the unitor $p\otimes\yon\cong p$, whose transpose names the identity; so $\Psi$ of it is the identity of $\durpc$.
+
+\emph{Tensor.} The tensor of \cref{lem.para_monoidal} of two 1-cells has the tensor integrator and the map $(\phi\otimes\phi'')\circ\cong$, whose transpose is $\hat\phi\otimes\hat\phi''$ followed by $\ihom{p,p'}\otimes\ihom{p'',p'''}\to\ihom{p\otimes p'',p'\otimes p'''}$; the same naturality argument identifies $\Psi$ of it with the tensor in $\durpc$ of the images, and $\Psi$ is strong. The lax comparisons of $\Phi$ are then those of $\para{\intcat}{\polyinterp}$, 1-cells with the trivial integrator, which $\Psi$ sends to one-state responses naming them.
+
+Finally, $\imc\to\smoothimc$ is a strong symmetric monoidal functor (\cref{sec.smooth_sets}), so $\Phi$ restricts.
+\end{proof}
+
+For a closed system $\varphi\colon\lensunit\to\lensunit$, the dynamics functor gives a duration response at $\ihom{\yon,\yon}\cong\yon$: told a duration, it shows nothing, is told nothing, and moves. From a state $s$ of the integrator $(Q,S,r,u)$ of $\varphi$, told a duration $\duration$, that move is the step $s'=u_{s,\duration}\bigl((\effort_\varphi)_{r_{s,\duration}}\bigr)$ of running a closed system \eqref{eqn.running_step}, by the transferred load \eqref{eqn.internalized_load} with no external load and no inputs. For an open arrangement, filling its internal boxes with duration responses and composing in $\durpc$ is the open arrangement's step \eqref{eqn.open_step}: every value read out first, each pushback shown at the value that arrived, and the loads carried back and added. That this agrees with nesting the arrangements first and running the result is the functoriality of $\Phi$.
+
+The target can be simplified by fixing a duration. We write $\defineTerm{pc}$ for the category whose objects are polynomials and whose morphisms $p\to p'$ are isomorphism classes of coalgebras on $\ihom{p,p'}$, composed as in \cref{def.duration_dynamics} with $\durpoly\tri-$ left out.
+
+\begin{proposition}[Fixing a duration]\label{prop.duration_evaluation}
+For each $\duration_0:\durations$, evaluation $\ev_{\duration_0}\colon\duralg\Rightarrow(-)\coalg$ is monoidal-natural.
+The extension with constant look-ahead that ignores the duration is a monoidal-natural section of $\ev_{\duration_0}$.
+Consequently evaluation induces a symmetric monoidal functor $\durpc\to\pc$, and evaluating at duration one recovers ordinary coalgebra dynamics.
+\end{proposition}
+\begin{proof}
+The polynomial map $\durpoly\tri p\to p$ sends a look-ahead $r$ forward to $r(\duration_0)$ and an incoming direction $d$ at $r(\duration_0)$ backward to $(\duration_0,d)$.
+Its section $p\to\durpoly\tri p$ sends a position to the constant look-ahead and forgets the duration on directions.
+They are natural in $p$ and compatible with tensor because the same $\duration_0$ is used in each component.
+Coalgebra pushforward gives the stated transformations; their composite on ordinary coalgebras is the identity.
+\end{proof}
+
+%------------------------------------------%
+\section{Exercise solutions}\label{sec.polynomial_semantics_solutions}
+%------------------------------------------%
+
+\Closesolutionfile{solutions}
+{\footnotesize\input{solutions-5}}
+
+\end{document}

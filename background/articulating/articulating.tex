@@ -1,0 +1,1503 @@
+\documentclass[11pt, oneside, book]{memoir}
+
+\linespread{1.15}\selectfont % set leading before the layout, so it is computed on the real \baselineskip
+\setlength{\lineskip}{4pt} % least gap between lines that tall inline math (a stacked interface) pushes apart; TeX's default 1pt reads as touching
+\settrims{0pt}{0pt} % page and stock same size
+\settypeblocksize{*}{35.4pc}{*} % {height}{width}{ratio}
+\setlrmargins{*}{*}{1} % {spine}{edge}{ratio}
+\setulmarginsandblock{0.85in}{0.85in}{*} % top fixed; [lines] grows the bottom margin
+\setheadfoot{\onelineskip}{2.66\onelineskip} % {headheight}{footskip}
+\setheaderspaces{*}{1.5\onelineskip}{*} % {headdrop}{headsep}{ratio}
+\checkandfixthelayout[lines] % round textheight to a whole number of lines
+
+%======================%
+\chapterstyle{verville}
+%======================%
+%
+\renewcommand*{\chaptitlefont}{\normalfont\Huge\bfseries}
+\pretitle{\begin{center}\normalfont\Huge\bfseries}
+\renewcommand{\chaptermark}[1]{%
+  \ifnum \value{chapter}=0
+    \markboth{\MakeUppercase{#1}}{} % No number for chapter 0 (e.g., Preface)
+  \else
+    \markboth{\MakeUppercase{\thechapter\quad #1}}{} % Normal numbered chapters
+  \fi
+}
+
+% Running headers: chapter on left, section on right
+\makepagestyle{dap}
+\makeevenhead{dap}{\small\slshape\leftmark}{}{\small\slshape\rightmark}
+\makeoddhead{dap}{\small\slshape\leftmark}{}{\small\slshape\rightmark}
+\makeevenfoot{dap}{}{\thepage}{}
+\makeoddfoot{dap}{}{\thepage}{}
+\makeheadrule{dap}{\textwidth}{\normalrulethickness}
+\makepsmarks{dap}{%
+  \nouppercaseheads
+  \createmark{chapter}{left}{shownumber}{}{.\enspace}%
+  \createmark{section}{right}{shownumber}{}{.\enspace}%
+}
+\pagestyle{dap}
+
+\usepackage{amsthm}
+\usepackage{etoolbox}
+\AtBeginEnvironment{proof}{\small\color{proofcolor}} % proofs one size down and in proofcolor: there to check a result, skippable on a first reading (said in Ch 1, sec.check_claims)
+\usepackage{mathtools}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{answers} % exercise solutions, written to a per-chapter file and read back at the chapter's end
+\usepackage{currfile} % the chapter file's name, written above each generated solution
+\usepackage{longtable} % multipage glossary table
+
+\usepackage[inline]{enumitem}
+\usepackage{calc}
+\usepackage{ifthen}
+\usepackage[utf8]{inputenc} %allows non-ascii in bib file
+\usepackage{xcolor}
+
+\usepackage[backend=biber, backref=true, maxbibnames = 10, style = alphabetic]{biblatex}
+\usepackage[bookmarks=true, colorlinks=true, linkcolor=blue!50!black,
+citecolor=orange!50!black, urlcolor=orange!50!black, pdfencoding=unicode]{hyperref}
+\usepackage{xurl} % break URLs at any character; avoids biblatex's stretched-out URL spacing
+\setlength{\emergencystretch}{3em} % a paragraph that would otherwise overrun the margin may stretch its spaces a little more
+\usepackage[capitalize]{cleveref}
+
+\usepackage{tikz}
+\usepackage{trimclip}
+\usepackage{pdflscape}
+\usepackage{afterpage}
+
+\usepackage{amssymb}
+\usepackage{newpxtext}
+\usepackage[varg,bigdelims]{newpxmath}
+\usepackage{mathrsfs}
+\usepackage{dutchcal}
+\usepackage[scaled=0.95]{helvet}
+\DeclareMathAlphabet{\mathsf}{T1}{phv}{m}{n}
+\usepackage{fontawesome}
+\usepackage{ebproof}
+\usepackage{stmaryrd}
+
+% cleveref %
+  \newcommand{\creflastconjunction}{, and\nobreakspace} % serial comma
+  \crefformat{enumi}{\card#2#1#3}
+  % A reference into a chapter the book leaves out prints "a later chapter", not "??" (David, 2026-10-21, b9ac1567: "sure").
+  % later-labels.tex, written by scripts/later-labels.py, lists those labels; \laterlabel defines one only if the .aux has
+  % not, so a chapter switched back on prints its real numbers, and a label defined nowhere still prints "??".
+  \crefformat{laterchapter}{a later chapter}
+  \Crefformat{laterchapter}{A later chapter}
+  \crefmultiformat{laterchapter}{later chapters}{}{}{}
+  \Crefmultiformat{laterchapter}{Later chapters}{}{}{}
+  \crefrangeformat{laterchapter}{later chapters}
+  \Crefrangeformat{laterchapter}{Later chapters}
+  \makeatletter
+  \def\laterlabel#1{\@ifundefined{r@#1}{\laterl@bel{#1}}{}}
+  \def\laterl@bel#1{\@newl@bel r{#1}{{a later chapter}{}{}{}{}}\@newl@bel r{#1@cref}{{[laterchapter][1][]x}{[1][1][]1}{}{}{}}}
+  \makeatother
+  \AtBeginDocument{\InputIfFileExists{later-labels}{}{}}
+  % \crefalias{chapter}{section}% CDLM's, where a \chapter was a paper section; in the book it made \cref{ch.*} print "Section 2" for Chapter 2 (removed at the Ch 3 reorder, 2026-10-08)
+
+% biblatex %
+  \addbibresource{Library20260915.bib}
+
+% hyperref %
+  \hypersetup{final}
+
+% enumitem %
+  \setlist{nosep}
+  \setlistdepth{6}
+
+% captions %
+% A caption under a picture that stays where it is written, not a float (David, 2026-10-15: "without using the figure
+% package … something looking like a caption, even though it's not a floating figure"). memoir's \newfixedcaption
+% numbers it with the figure counter, so \label and \cref work ("Figure 1.1"). Usage:
+%   \begin{center}
+%   \begin{tikzpicture} ... \end{tikzpicture}
+%   \figcaption{What the picture shows.}\label{fig.name}
+%   \end{center}
+  \newfixedcaption{\figcaption}{figure}
+
+% tikz %
+
+  \usepackage[american]{circuitikz} % circuits drawn in the usual style (Ch 2 sec.kcl)
+  \usepackage{pgfplots} % graphs of states over time (Ch 2 sec.heat_waves)
+  \pgfplotsset{compat=1.18}
+
+  \usetikzlibrary{
+  	cd,
+  	math,
+  	decorations.markings,
+		decorations.pathreplacing,
+		decorations.pathmorphing,
+  	positioning,
+  	arrows.meta,
+  	shapes,
+		shadows,
+		shadings,
+  	calc,
+  	fit,
+  	quotes,
+  	intersections,
+  	circuits.logic.US,
+  	backgrounds,
+  }
+
+  \tikzset{
+biml/.tip={Glyph[glyph math command=triangleleft, glyph length=.95ex]},
+bimr/.tip={Glyph[glyph math command=triangleright, glyph length=.95ex]},
+}
+
+\tikzset{
+	tick/.style={postaction={
+  	decorate,
+    decoration={markings, mark=at position 0.5 with
+    	{\draw[-] (0,.4ex) -- (0,-.4ex);}}}
+  }
+}
+\tikzset{
+	slash/.style={postaction={
+  	decorate,
+    decoration={markings, mark=at position 0.5 with
+    	{\draw[-] (.3ex,.3ex) -- (-.3ex,-.3ex);}}}
+  }
+}
+% load={label}: on a wire drawn with ar, a short red arrow just under its arrowhead, pointing back
+% along the wire, with the load's label below it; it follows the wire's slope.
+% In a picture that draws loads, what goes back is red and the values going forward are blue, so the
+% eye does not read one for the other (David, 2026-10-11: "I tend to look at the wrong numbers"): the
+% load mark is loadcolor, and each value on a wire is a [value label]. A type or a name on a wire,
+% in a picture with no loads, stays a black [wire label].
+% The rule, in every picture that shows anything coming back (a load mark, a covector, or a 1-form in
+% a caption or a box): each symbol naming a value is blue, each covector or 1-form red; box names, maps
+% (the gray circles), types, and states stay black (David, 2026-10-14: "make the labels blue when they're values,
+% and let's put the forms in red just like we do for covectors"; then, after a run colored captions by
+% hand and left their values black: "wouldn't there just be a style for it?"). On a wire, a value is a
+% [value label] and a load a load={...}; anywhere else in a picture, a value is \val{...} and a
+% covector or 1-form \frc{...}, as in "\frc{$\omega_\varphi$} at \val{$(l,n)$}". A state is left
+% plain, and a state written \xi, a momentum, is \state{...}, so the script below knows it is not a
+% covector coming back (David, 2026-10-14: "state is not value ... value is read out from state"). Such a picture takes
+% [value arrows], which makes its forward arrowheads blue. scripts/picture-colors.py, run by
+% scripts/compile.sh, lists each \omega or \xi in a picture that is not so marked, and each such picture
+% without [value arrows].
+\colorlet{loadcolor}{red!80!black}
+\colorlet{valuecolor}{blue!75!black}
+\newcommand{\val}[1]{\textcolor{valuecolor}{#1}}
+\newcommand{\frc}[1]{\textcolor{loadcolor}{#1}}
+\newcommand{\state}[1]{\textcolor{black}{#1}}
+% A construction's given data, tracked by color through a derivation (Ch 4, the paragraph before
+% eqn.arr_over_functor; David, 2026-11-04, 9f2d2d13: "teal is good. make it a little darker."). Not blue or red,
+% which mean value and load above.
+\colorlet{givencolor}{teal!65!black}
+\newcommand{\given}[1]{\textcolor{givencolor}{#1}}
+% Where two constituents compose, the outer one (the book's \varphi) keeps \given and the inner one (\psi) takes
+% \givenalt, so each piece of the composite shows whose data it reads (David, 2026-11-04, 9f2d2d13: "let's do all those").
+\colorlet{givenaltcolor}{violet!70!black}
+\newcommand{\givenalt}[1]{\textcolor{givenaltcolor}{#1}}
+% A Petri net's input arrows (I) and output arrows (O), colored in Ch 3 ex.reaction_network's diagram, its 1-form and
+% its wiring diagram (David, 2026-11-09: "color I one color and O another, and use it in the example"). Not blue, red,
+% teal or violet, which mean value, load and given data above, and not the footnotes' green (David, 2026-11-09: "the
+% footnote color is clashing with the input color").
+\colorlet{inarrowcolor}{purple!75!black}
+\colorlet{outarrowcolor}{orange!85!black}
+\newcommand{\inarrow}[1]{\textcolor{inarrowcolor}{#1}}
+\newcommand{\outarrow}[1]{\textcolor{outarrowcolor}{#1}}
+\tikzset{
+	load label sep/.store in=\loadlabelsep,
+	load label sep=1.1ex,
+	load arrow y/.store in=\loadarrowy, load arrow y=-.7ex,
+	load label position/.style={below=\loadlabelsep},
+	load above/.style={load arrow y=.7ex, load label position/.style={above=\loadlabelsep}},
+	% reset marks: marks accumulate, so without it the load's postaction also drew the wire's arrowhead, a second
+	% copy on every [ar, load] wire; a wire with a load and an arrow takes ar (3e562f72, 2026-11-17)
+	load/.style={postaction={
+  	decorate,
+    decoration={markings, reset marks, mark=at position \stringdecpos with
+      {\draw[loadcolor, thin, -{Stealth[length=2.5pt]}] (.9ex,\loadarrowy) -- (-.9ex,\loadarrowy);
+      \node[load label position, inner sep=1pt, text=loadcolor] at (0,0) {#1};}}}
+  }
+}
+\tikzset{
+	dot/.style={circle, draw, fill=black, inner sep=0, minimum size=3pt}
+}
+% A map computed in the gray space ($\times$, $+$, $\tanh$) is a round node, never a box: a box is an
+% interface, and nothing that fills one can make its output depend on what enters it (David, 2026-10-11;
+% the string-diagram warning of Ch 3). Like the split dot it is part of the arrangement, so it is gray.
+% Wires meet it at anchors: (m.west) for one input, (m.140) and (m.220) for two, (m.east) out.
+\tikzset{
+  op/.style={circle, draw, fill=arrfillcolor, inner sep=.5pt, minimum size=3.6mm}
+}
+
+% oriented WD style (Schultz--Spivak wiring diagrams)
+\tikzset{
+	oriented WD/.style={
+		every to/.style={out=0,in=180,draw},
+    label/.style={
+    	font=\everymath\expandafter{\the\everymath\scriptstyle},
+      inner sep=0pt,
+      node distance=2pt and -2pt},
+    semithick,
+    node distance=1 and 1,
+    decoration={markings, mark=at position \stringdecpos with \stringdec},
+    ar/.style={postaction={decorate}},
+    % a wire's label sits on the wire in a translucent box, so the wire reads as passing under the letter
+    % (David, 2026-10-08: "put the labels right on the wires, not above ... like the letter is in a translucent box")
+    wire label/.style={fill=white, fill opacity=.8, text opacity=1, inner sep=1pt, rounded corners=1pt},
+    value label/.style={wire label, text=valuecolor, font=\small},
+    % what a map reads: a gray dashed line from a gray dot (or a circle) to the map, with an arrowhead at the map
+    % (David, 2026-11-17: "the dashed line doesn't have an arrow ... make sure it's in the style")
+    rd/.style={gray, densely dashed, line width=.4pt, -{Stealth[length=3pt]}},
+    adot/.style={dot, draw=gray, fill=gray},
+    execute at begin picture={\tikzset{
+    	x=\bbx, y=\bby,
+      every fit/.style={inner xsep=\bbx, inner ysep=\bby}}}
+    },
+    string decoration/.store in=\stringdec,
+    string decoration={\arrow{stealth}},
+    % in a picture that draws loads, each forward arrowhead is the color of the value it carries (David,
+    % 2026-10-14: "the arrows out of a box carrying values should be the color of those values ... blue")
+    value arrows/.style={string decoration={\arrow[valuecolor]{stealth}}},
+    string decoration pos/.store in=\stringdecpos,
+    % the arrowhead, and the load decoration under the wire, sit at .35 along the wire, so a label at the
+    % middle covers neither (David, 2026-10-08: "make sure the labels don't go over the arrows (either direction)")
+    string decoration pos=.35,
+    bbx/.store in=\bbx,
+    bbx = 1.5cm,
+    bby/.store in=\bby,
+    bby = 1.5ex,
+    bb port sep/.store in=\bbportsep,
+    bb port sep=1.5,
+    % margin above the first and below the last port of the fuller side, in port separations;
+    % at 1 the ports sit at i/(n+1) as before, smaller pulls the box in around them;
+    % left unset (-1) it is .5 for a box with two or more ports on a side, at 1/4 and 3/4 for two, and 1 otherwise
+    bb port pad/.store in=\bbportpad,
+    bb port pad=-1,
+    bb port length/.store in=\bbportlen,
+    bb port length=4pt,
+    bb penetrate/.store in=\bbpenetrate,
+    bb penetrate=0,
+    bb min width/.store in=\bbminwidth,
+    bb min width=1cm,
+    bb rounded corners/.store in=\bbcorners,
+    bb rounded corners=2pt,
+    bb small/.style={
+    	bb port sep=1, bb port length=2.5pt, bbx=.4cm, bb min width=.4cm, bby=.7ex},
+    bb/.code 2 args={
+    	\pgfmathsetmacro{\bbpadeff}{\bbportpad<0 ? (max(#1,#2)>=2 ? .5 : 1) : \bbportpad}
+    	\let\bbportpad\bbpadeff
+    	\pgfmathsetlengthmacro{\bbheight}{\bbportsep * (max(#1,#2)-1+2*\bbportpad) * \bby}
+    	% the fuller side's ports sit pad, pad+1, ... port separations from the top; the other side's at i/(k+1)
+    	% (chosen by 0/1 flags, since a pgfmath ifthenelse inside the calc fraction silently takes its else branch)
+    	\pgfmathsetmacro{\bbden}{max(#1,#2)-1+2*\bbportpad}\global\let\bbden\bbden
+    	\pgfmathsetmacro{\bbinfull}{#1>=#2}\global\let\bbinfull\bbinfull
+    	\pgfmathsetmacro{\bboutfull}{#2>=#1}\global\let\bboutfull\bboutfull
+    	\global\let\bbpad\bbportpad
+      \pgfkeysalso{draw,minimum height=\bbheight,minimum
+       width=\bbminwidth,outer sep=0pt,
+         rounded corners=\bbcorners,thick,
+         prefix after command={\pgfextra{\let\fixname\tikzlastnode}},
+         append after command={\pgfextra{\draw
+            \ifnum #1=0{} \else foreach \i in {1,...,#1} {
+            	($(\fixname.north west)!{\bbinfull*(\bbpad+\i-1)/\bbden+(1-\bbinfull)*\i/(#1+1)}!(\fixname.south west)$) +(-\bbportlen,0) coordinate (\fixname_in\i) -- +(\bbpenetrate,0) coordinate (\fixname_in\i')}\fi
+            \ifnum #2=0{} \else foreach \i in {1,...,#2} {
+            	($(\fixname.north east)!{\bboutfull*(\bbpad+\i-1)/\bbden+(1-\bboutfull)*\i/(#2+1)}!(\fixname.south east)$) +(-\bbpenetrate,0) coordinate (\fixname_out\i') -- +(\bbportlen,0) coordinate (\fixname_out\i)}\fi;
+           }}}
+		},
+		bb name/.style={
+     	append after command={
+				\pgfextra{\node[anchor=north] at (\fixname.north) {#1};}
+			}
+		}
+}
+
+% a wiring diagram in a display sits centred on the math axis, the height at which a colon, an equals sign or
+% \coloneqq beside it is centred (David, 2026-10-13: "make sure the baseline of each one is in the center ...
+% there's often like a colon coming out of it"). `wd center' centres the whole picture; `wd center=Y' centres the
+% node Y, for a picture whose caption below would otherwise pull its centre down.
+\tikzset{
+  wd center/.style={baseline={([yshift=-\the\fontdimen22\textfont2]#1.center)}},
+  wd center/.default=current bounding box
+}
+
+% arrangement shading (David 2026-09-27): the space between the internal boxes of an
+% arrangement is light gray, so a system (no internal boxes) is gray throughout; an open
+% slot (internal box, bare interface) stays white. Use [bb={..}{..}, arr fill] on the external box
+% and [bb={..}{..}, fill=white] on each open internal box; a filled internal box takes the tint
+% below (matter fill, effort fill, part fill), no longer arr fill. Darkened from black!6 (David, 2026-10-14),
+% after a reader took Eve's white and gray pictures in Ch 1 for duplicates; Ch 1 sec.part_system
+% tells the reader what the shading means.
+\colorlet{arrfillcolor}{black!12}
+\tikzset{arr fill/.style={fill=arrfillcolor}}
+% A filled internal box is tinted by what fills it (David, 2026-10-23, 427c2e77: "make the style file
+% or the tikzset so that this can be done easily and that colors can be changed easily"): matter, a
+% state and no inclination field, in the value color; a stateless system, an inclination field and no state, in
+% the load color; a whole part, both or not said, in their mix. The gray space and the static maps
+% (circles) keep arr fill. For grayscale, set all three colors to arrfillcolor.
+\colorlet{matterfillcolor}{valuecolor!10}
+\colorlet{effortfillcolor}{loadcolor!10}
+\colorlet{partfillcolor}{violet!10}
+\tikzset{matter fill/.style={fill=matterfillcolor},
+  effort fill/.style={fill=effortfillcolor},
+  part fill/.style={fill=partfillcolor}}
+% Walls at ports (plan P103; the design David approved 2026-11-14, 7ab30507, is
+% notes/runs/load-free-icons-7ab30507/DESIGN.md): a short thick black wall where a box is load-free at an input port,
+% nothing pushed back out of it; a black one too where it is unilateral at an output port, a load arriving and moving
+% nothing (red until David, 2026-11-15, e06f45e7: "both black"; the side of the box says which).
+% Drawn after the box, on its edge at the primed port: \pic at (X_in1') {load-free wall}; \pic at (X_out1')
+% {unilateral wall};. An open slot gets none. An opened box that inherits the property from a part inside is marked
+% at that part only. Where ports sit close, [wall height=...] keeps a wall off its neighbours.
+\tikzset{
+  wall height/.store in=\wallheight, wall height=6.4pt,
+  port wall/.style={line width=2.6pt, line cap=butt},
+  pics/load-free wall/.style={code={\draw[port wall, draw=black] (0pt,-.5*\wallheight) -- (0pt,.5*\wallheight);}},
+  pics/unilateral wall/.style={code={\draw[port wall, draw=black] (0pt,-.5*\wallheight) -- (0pt,.5*\wallheight);}}
+}
+
+% the companion code (David, 2026-09-28: "The book should know about the code, and the code should
+% know about the book"): \arrcode{arrangements/town.py} prints the path and links to that file in
+% the `arrangements` repository at \arrcodeversion. Pin \arrcodeversion to a release tag before
+% publishing; `main' until then (the repository is public since 2026-10-30).
+\newcommand{\arrcodeurl}{https://github.com/dspivak/arrangements/blob}
+\newcommand{\arrcodeversion}{main}
+\newcommand{\arrcode}[1]{\href{\arrcodeurl/\arrcodeversion/#1}{\nolinkurl{#1}}}
+% work in progress (David, 2026-10-30, e35bb0e6: "there should just be some kind of stars or something in the
+% footnote that just explain that we need to fill this in later"): \pending{what is still to come} prints a star
+% and the note; grep the chapters for \pending to list what the book still owes.
+\newcommand{\pending}[1]{\textsuperscript{$\star$}[\emph{Still to come: #1}]}
+% a page that runs in the reader's browser (plan P42 (d), 2026-10-15): \arrpage{pendulum} prints and links
+% \arrsiteurl/pendulum.html once \arrsiteurl holds the site's address; while it is empty it falls back
+% to \arrcode{viewer/pendulum.html}. A page's name is its file name in the library's viewer/. The site is the
+% public library served by GitHub Pages from its main branch (David, 2026-10-30, at the sweep 7d615468's
+% recommendation; pendulum.html and tanks.html checked to answer 200 there, pendulum.html byte-identical).
+\newcommand*{\arrsiteurl}{https://dspivak.net/arrangements/viewer}
+\newcommand{\arrpagelink}[1]{\href{#1}{\nolinkurl{#1}}}
+\newcommand{\arrpage}[1]{\ifx\arrsiteurl\empty\arrcode{viewer/#1.html}\else
+  \edef\arrpageurl{\arrsiteurl/#1.html}\expandafter\arrpagelink\expandafter{\arrpageurl}\fi}
+
+% a single {1}{1} box with an input and an output wire;
+% [#1] = box width (default .4cm, small enough to sit inline; height and wires scale with it),
+% #2 = input-wire label, #3 = output-wire label (either may be empty).
+% E.g. \boxpic{$X$}{$Y$} inline, \boxpic[.8cm]{$X$}{$Y$} in a display.
+\newcommand{\boxpic}[3][.4cm]{%
+  \pgfmathsetmacro{\boxpicratio}{(#1)/(.4cm)}%
+  \pgfmathsetlengthmacro{\boxpicy}{\boxpicratio*.7ex}%
+  \pgfmathsetlengthmacro{\boxpicport}{\boxpicratio*2.5pt}%
+  \begin{tikzpicture}[oriented WD, bb small, bb min width=#1, bby=\boxpicy,
+      bb port length=\boxpicport, baseline=(M.south)]
+    \node[bb={1}{1}] (M) {};
+    \node[left=-1pt] at (M_in1) {\scriptsize #2};
+    \node[right=-1pt] at (M_out1) {\scriptsize #3};
+  \end{tikzpicture}%
+}
+
+% a single {0}{1} box with only an output wire; #1 = output-wire label
+\newcommand{\boxpicout}[1]{%
+  \begin{tikzpicture}[oriented WD, bb small, baseline=(M.south)]
+    \node[bb={0}{1}] (M) {};
+    \node[right=-1pt] at (M_out1) {\scriptsize #1};
+  \end{tikzpicture}%
+}
+
+% two tanks wired to a coupler (Ch 2 sec.two_tanks, Ch 3 sec.running);
+% #1 = the coupler's name (pipe, waterfall, pump), #2, #3 = the pushes it returns to tank 1 and tank 2.
+% Pressures q_i forward, the flow I back (CDLM's ex.tanks_connected); NOTATION.md's tank row.
+\newcommand{\twotankpic}[3]{%
+  \begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+    \node[bb={0}{1}, fill=white, minimum width=1.1cm] (t1) {tank$_1$};
+    \node[bb={0}{1}, fill=white, minimum width=1.1cm, below=5 of t1] (t2) {tank$_2$};
+    \node[bb={0}{0}, fill=white, fit={($(t1.north east)+(7,0)$) ($(t2.south east)+(11.5,0)$)},
+      inner xsep=0pt, inner ysep=0pt] (c) {$\boxname{#1}$};
+    \coordinate (c_in1') at (c.west|-t1_out1); \draw (c_in1') -- ++(-\bbportlen,0) coordinate (c_in1);
+    \coordinate (c_in2') at (c.west|-t2_out1); \draw (c_in2') -- ++(-\bbportlen,0) coordinate (c_in2);
+    \begin{scope}[on background layer]
+      \node[bb={0}{0}, arr fill, fit={(t1) (t2) (c) ($(t1.north)+(0,6)$) ($(t2.south)-(0,4)$)}] (Y) {};
+    \end{scope}
+    \node[below=2pt] at (Y.north) {\small $\boxname{two\_tanks}$};
+    \draw[ar, load={$#2$}] (t1_out1) -- node[value label, pos=.6]{$q_1$} (c_in1);
+    \draw[ar, load={$#3$}] (t2_out1) -- node[value label, pos=.6]{$q_2$} (c_in2);
+  \end{tikzpicture}%
+}
+% three slots in a column wired to two couplers, each coupler fed by its two neighbours, the middle
+% slot's value copied to both at a dot (Ch 2 sec.heat_waves, sec.kcl);
+% #1 = the slots' name (mass, capacitor), #2 = the couplers' name (spring, resistor), #3 = the whole's name.
+\newcommand{\chainpic}[3]{%
+  \begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center]
+    \node[bb={0}{1}, fill=white, minimum width=1.1cm] (m1) {#1};
+    \node[bb={0}{1}, fill=white, minimum width=1.1cm, below=3 of m1] (m2) {#1};
+    \node[bb={0}{1}, fill=white, minimum width=1.1cm, below=3 of m2] (m3) {#1};
+    \node[dot, right=1 of m2_out1] (d2) {};
+    \node[bb={2}{0}, arr fill, minimum width=1.1cm, anchor=west] (s1) at ($(m1_out1)!.5!(m2_out1)+(4.5,.75)$) {#2};
+    \node[bb={2}{0}, arr fill, minimum width=1.1cm, anchor=west] (s2) at ($(m2_out1)!.5!(m3_out1)+(4.5,-.75)$) {#2};
+    \begin{scope}[on background layer]
+      \node[bb={0}{0}, arr fill, fit={(m1) (m3) (s1) (s2) ($(m1.north)+(0,6)$)}] (Y) {};
+    \end{scope}
+    \node[below=2pt] at (Y.north) {\small #3};
+    \draw[ar] (m1_out1) to (s1_in1);
+    \draw (m2_out1) -- (d2);
+    \draw[ar, string decoration pos=.6] (d2) to (s1_in2);
+    \draw[ar, string decoration pos=.6] (d2) to (s2_in1);
+    \draw[ar] (m3_out1) to (s2_in2);
+  \end{tikzpicture}%
+}
+% a team with two members, in integrator normal form: the in-transfer T^- hands member i the share
+% \gamma M_q(a)_i, the outcome y is split at a dot and goes to both members directly, the out-transfer T^+ sends
+% the affect f_q(a) and the prediction; the dashed line T^+ to T^- says the in-transfer reads the proportions the
+% out-transfer hears in (Ch 4's opening and sec.teams_of_experts; P104 (g), Claude Opus 5.5, 16d7fcb5; context wires
+% removed d174492e; y shipped directly, 4d296757; each wire one path, 3e562f72).
+% The second member is drawn with its ports in the other order, so that no wires cross.
+\newcommand{\teampic}{%
+  \begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center=Y]
+  \node[bb port sep=6.5, bb port pad=.5, bb={2}{2}, fill=white, minimum width=.9cm] (X1) {$\teamifc$};
+  \node[bb port sep=6.5, bb port pad=.5, bb={2}{2}, fill=white, minimum width=.9cm, below=5 of X1] (X2) {$\teamifc$};
+  \node[bb={0}{1}, matter fill, minimum width=1.5cm, anchor=north west] (I) at ($(X2.south west)+(0,-3)$) {$(Q,S,r,u)$};
+  \node[op, minimum size=7mm, anchor=center] (To) at ($(X1_out2)!.5!(X2_out1)+(7,0)$) {$\outp T$};
+  \node[adot] (a1) at ($(X1_out1)+(4,0)$) {};
+  \node[adot] (a2) at ($(X2_out2)+(4,0)$) {};
+  \node[adot] (qd) at (a2|-I_out1) {};
+  \node[op, minimum size=7mm, anchor=center] (Ti) at ($(X1.west)+(-12,0)$) {$\inpt T$};
+  \coordinate (ym) at ($(X1_in2)!.5!(X2_in1)$);
+  \node[dot] (yd) at ($(ym)+(-4.5,0)$) {};
+  \coordinate (Pf) at ($(X1_out2-|To.east)+(1.5,0)$);
+  \coordinate (Pw) at ($(X2_out1-|To.east)+(1.5,0)$);
+  \coordinate (Yl) at ($(Ti.west)+(-4,0)$);
+  \coordinate (Yr) at ($(Pw)+(6,0)$);
+  \draw[ar, string decoration pos=.15, load={$\totload\varphi_{v_1}$}] (X1_out2) -- node[value label, pos=.72]{$v_1$} ($(X1_out2-|To.150)+(-3,0)$) to (To.150);
+  \draw[ar, string decoration pos=.15, load={$\totload\varphi_{v_2}$}] (X2_out1) -- node[value label, pos=.72]{$v_2$} ($(X2_out1-|To.210)+(-3,0)$) to (To.210);
+  \draw[ar, string decoration pos=.3, load={$\totload\varphi_{a_1}$}] (X1_out1) -- node[value label, pos=.72]{$a_1$} (a1);
+  \draw[ar, string decoration pos=.3, load={$\totload\varphi_{a_2}$}] (X2_out2) -- node[value label, pos=.72]{$a_2$} (a2);
+  \draw[ar, string decoration pos=.3, load={$\totload\varphi_q$}] (I_out1) -- node[value label, pos=.72]{$q$} (qd);
+  \draw[ar, string decoration pos=-15.4mm, load={$\load_1$}] (Ti.30) to ($(X1_in1)+(-5.5,0)$) -- node[value label, pos=.7]{$\gamma M_1$} (X1_in1);
+  \draw[ar, string decoration pos=-15.4mm, load={$\load_2$}] (Ti.-30) to ($(X2_in2)+(-5.5,0)$) -- node[value label, pos=.7]{$\gamma M_2$} (X2_in2);
+  \draw[ar, string decoration pos=-.6mm, load={$\mu_1$}] (yd) to ($(X1_in2)+(-1.5,0)$) -- (X1_in2);
+  \draw[ar, string decoration pos=-.6mm, load={$\mu_2$}] (yd) to ($(X2_in1)+(-1.5,0)$) -- (X2_in1);
+  \begin{scope}[on background layer]
+    \node[bb={0}{0}, arr fill, fit={(Yl) (Yr) (X1) (I) ($(X1.north)+(0,4)$) (current bounding box.south)}] (Y) {};
+    \foreach \p in {a1,a2,qd} \draw[rd] (\p) -- (To);
+    \draw[rd] let \p1=(To.north), \p2=(Ti.north), \p3=(X1.north), \n1={\y3+3*\bby} in
+      (To.north) -- (\x1,\n1) -- (\x2,\n1) -- (Ti.north);
+  \end{scope}
+  \node[above=2pt, font=\normalsize] at (Y.north) {$\varphi\colon\teamifc\ltens\teamifc\to\teamifc$};
+  \coordinate (Y_in1') at (Y.west|-Ti);
+  \coordinate (Y_in2') at (Y.west|-ym);
+  \coordinate (Y_out1') at (Y.east|-Pf);
+  \coordinate (Y_out2') at (Y.east|-Pw);
+  \draw[ar, load={$\totload\varphi_\gamma$}] (Y_in1') -- node[value label, pos=.6]{$\gamma$} (Ti.west);
+  \draw[ar, load={$\totload\varphi_y$}] (Y_in2') -- node[value label, pos=.6]{$y$} (yd);
+  \draw[ar, string decoration pos=-24.6mm, load={$\load_{a'}$}] (To.30) to (Pf) -- node[value label, pos=.5]{$f_q(a)$} (Y_out1');
+  \draw[ar, string decoration pos=-24.6mm, load={$\load_{v'}$}] (To.-30) to (Pw) -- node[value label, pos=.58]{$\sum_iM_iv_i+\bar v$} (Y_out2');
+  \end{tikzpicture}%
+}
+% two springs joined by a mass, the wire values and loads shown at rest (Ch 5 sec.arrangements_at_rest and ex.springs_rest)
+\newcommand{\twospringspic}{%
+  \begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center=Y]
+    \node[bb port sep=5.2, bb port pad=.5, bb={2}{0}, effort fill, align=center, minimum width=1.15cm] (sp1) {$\boxname{spring}$\\[-1pt]{\tiny $\kappa_1$}};
+    \node[bb port sep=5.2, bb port pad=.5, bb={2}{0}, effort fill, align=center, minimum width=1.15cm, below=6.5 of sp1] (sp2) {$\boxname{spring}$\\[-1pt]{\tiny $\kappa_2$}};
+    \coordinate (mid) at ($(sp1_in2)!.5!(sp2_in1)$);
+    \node[bb={0}{1}, matter fill, align=center, minimum width=1cm, left=8 of mid] (mass) {$\boxname{mass}$\\[-1pt]{\tiny $m$}};
+    \node[dot, right=\wdlabelgap of mass_out1] (d) {};
+    \begin{scope}[on background layer]
+      \node[bb={0}{0}, arr fill, fit={(mass) (sp1) (sp2) ($(sp1.north)+(0,1.5)$) ($(sp2.south)-(0,2.5)$)}] (Y) {};
+    \end{scope}
+    \coordinate (Yi1) at (Y.west|-sp1_in1);
+    \coordinate (Yi2) at (Y.west|-sp2_in2);
+    \draw[ar, string decoration pos=.25, load={$\kappa_1(q-x_1)$}] (Yi1) -- node[value label, pos=.5]{$x_1$} (sp1_in1);
+    \draw[ar, string decoration pos=.25, load={$\kappa_2(q-x_2)$}] (Yi2) -- node[value label, pos=.5]{$x_2$} (sp2_in2);
+    \draw[ar, string decoration pos=.3, load={$0$}] (mass_out1) -- node[value label, pos=.7]{$q$} (d);
+    \draw[ar, string decoration pos=-6.8mm, load={$\kappa_1(x_1-q)$}] (d) to ($(sp1_in2)-(3.4,0)$) -- (sp1_in2);
+    \draw[ar, string decoration pos=-6.8mm, load={$\kappa_2(x_2-q)$}] (d) to ($(sp2_in1)-(3.4,0)$) -- (sp2_in1);
+  \end{tikzpicture}%
+}
+% the search for what feeds each input of W, for psi: W -> X and phi: X -> Y with one box each (Ch 3, after
+% eqn.wd_compose_in): w_1 is fed inside X, w_2 from the input of Y, w_3 around phi's loop; #1 = the caption,
+% #2 = the markers, placed at the named ports: w1, w2, w3 the inputs of W, wo1, wo2 its outputs, xi1, xi2
+% the inputs of X, xo its output, yi the input of Y.
+\newcommand{\searchpic}[2]{%
+  \begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center=Y,
+      seek/.style={draw=##1!70!black, fill=##1!50, rounded corners=2pt, inner sep=.7pt, font=\tiny},
+      seek0/.style={seek=red}, seek1/.style={seek=orange}, seek2/.style={seek=yellow}, home/.style={seek=green}]
+    \node[bb port sep=5, bb port pad=.5, bb={3}{2}, fill=white, minimum width=.8cm] (W) {$W$};
+    \node[fit={(W) ($(W.west)-(1.5,0)$) ($(W.east)+(1.5,0)$) ($(W.north)+(0,7.5)$) ($(W.south)-(0,.5)$)}, inner sep=0pt] (Xf) {};
+    \node[dot] (d) at ($(Xf.east|-W_out2)+(1,0)$) {};
+    \begin{scope}[on background layer]
+      \node[bb={0}{0}, arr fill, fit={(Xf) ($(Xf.west)-(2,0)$) ($(d)+(1.5,0)$) ($(Xf.north)+(0,6)$) ($(Xf.south)-(0,6)$)}] (Y) {};
+      \node[bb={0}{0}, arr fill, dashed, fit=(Xf), inner xsep=0pt, inner ysep=0pt] (X) {};
+    \end{scope}
+    \node[below=2pt] at (Y.north) {\small $\phi\circ\psi$};
+    \node[below=2pt] at (Y.south) {#1};
+    \node[below=1pt] at (X.north) {\scriptsize $\psi$};
+    \coordinate (Y_in1') at (Y.west|-W_in2);
+    \coordinate (Y_out1') at (Y.east|-W_out2);
+    \coordinate (X_in1') at (X.west|-W_in2);
+    \coordinate (X_in2') at (X.west|-W_in3);
+    \coordinate (X_out1') at (X.east|-W_out2);
+    % inside X: psi feeds w_1 from W's first output, w_2 and w_3 from X's inputs, X's output from W's second
+    \draw[ar, string decoration pos=.5] let \p1=(W_out1), \p2=(W_in1), \p3=(W.north), \n1={\y3+2*\bby}, \n3={max(\bbx,(\n1-\y1)/3)} in
+      (W_out1) .. controls +(\n3,0) and +(\n3,0) .. (\x1,\n1) -- (\x2,\n1) .. controls +(-\n3,0) and +(-\n3,0) .. (W_in1);
+    \draw[ar] (X_in1') to (W_in2);
+    \draw[ar] (X_in2') to (W_in3);
+    \draw[ar] (W_out2) to (X_out1');
+    % outside X: phi feeds X's first input from Y's input, its second from its own output
+    \draw[ar] (Y_in1') to (X_in1');
+    \draw (X_out1') -- (d);
+    \draw[ar, string decoration pos=.6] (d) to (Y_out1');
+    \draw[ar, string decoration pos=.5] let \p1=(d), \p2=(X_in2'), \p3=(X.south), \n1={\y3-2.5*\bby}, \n2={\x2-2*\bbportlen}, \n3={max(\bbx,(\y1-\n1)/3)}, \n4={max(\bbx,(\y2-\n1)/3)} in
+      (d.center) .. controls +(\n3,0) and +(\n3,0) .. (\x1,\n1) -- (\n2,\n1) .. controls +(-\n4,0) and +(-\n4,0) .. (\n2,\y2) -- (X_in2');
+    \coordinate (w1) at (W_in1); \coordinate (w2) at (W_in2); \coordinate (w3) at (W_in3);
+    \coordinate (wo1) at (W_out1); \coordinate (wo2) at (W_out2);
+    \coordinate (xi1) at (X_in1'); \coordinate (xi2) at (X_in2'); \coordinate (xo) at (X_out1');
+    \coordinate (yi) at (Y_in1');
+    #2
+  \end{tikzpicture}%
+}
+% the four frames of the search, start and steps 1-3, in two rows joined by wavy arrows in reading order (David, 2026-10-21: "draw a snake from start to step 1 and from step 1 to step 2 and step 2 to
+% step 3"); each frame is placed by its right edge, since a marker on Y's input sticks out on the left;
+% #1-#4 = each frame's markers, as for \searchpic
+\newsavebox{\searchboxa}\newsavebox{\searchboxb}\newsavebox{\searchboxc}\newsavebox{\searchboxd}
+\newcommand{\searchframes}[4]{%
+  \sbox{\searchboxa}{\searchpic{start}{#1}}%
+  \sbox{\searchboxb}{\searchpic{step 1: $\inpt\psi$}{#2}}%
+  \sbox{\searchboxc}{\searchpic{step 2: $\inpt\phi$}{#3}}%
+  \sbox{\searchboxd}{\searchpic{step 3: $\outp\psi$}{#4}}%
+  \begin{tikzpicture}[baseline=(current bounding box.center),
+      snake/.style={draw=black!45, very thick, -{Stealth[length=2.5mm]},
+        decorate, decoration={snake, amplitude=1.6pt, segment length=7pt, post length=2.5mm}}]
+    \node[inner sep=0pt] (f0) {\usebox{\searchboxa}};
+    \node[inner sep=0pt, anchor=north west] (f1) at ($(f0.north east)+(1.6cm,0)$) {\usebox{\searchboxb}};
+    \node[inner sep=0pt, anchor=north east] (f2) at ($(f0.south east)-(0,1cm)$) {\usebox{\searchboxc}};
+    \node[inner sep=0pt, anchor=north east] (f3) at (f1.east|-f2.north) {\usebox{\searchboxd}};
+    \draw[snake] ($(f0.east)+(.2,0)$) -- ($(f1.west|-f0.east)-(.2,0)$);
+    \draw[snake] ($(f1.south west)+(.1,-.1)$) -- ($(f2.north east)+(.15,.15)$);
+    \draw[snake] ($(f2.east)+(.2,0)$) -- ($(f3.west|-f2.east)-(.2,0)$);
+  \end{tikzpicture}%
+}
+% physical sketches of tanks (Ch 2 sec.two_tanks)
+\tikzset{water/.style={fill=blue!12}, wall/.style={thick, line join=round, line cap=round}}
+% The uniform horizontal spacing of the book's wiring diagrams (David, 2026-10-11; Claude Opus 5.5, 54028ffd;
+% .claude/skills/wiring-diagrams/SKILL.md §1a). In steps of the picture's x unit (\bbx: .4cm under bb small).
+\newcommand{\wdgap}{1.5}       % from an output's tip to the next box's edge, plain wire
+\newcommand{\wdlabelgap}{2.5}  % the same for a labeled wire: one step more, label at pos=.6
+\newcommand{\wdbend}{1.25}     % a bending wire runs at least this many times its drop
+
+  % amsthm + aliascnt (so cleveref prints the correct environment name) %
+\usepackage{aliascnt}
+
+% Semantic colors from Niu--Spivak, Polynomial Functors
+\colorlet{theoremcolor}{white!52!blue}
+\colorlet{definitioncolor}{white!52!purple}
+\colorlet{examplecolor}{green!35!black!55} % a muted sage (David, 2026-10-19: the bright green was "too bright … neon green")
+\colorlet{remarkcolor}{white!60!black}
+\colorlet{warningcolor}{white!40!orange}
+\colorlet{exercisecolor}{green!30!black!7} % a pale sage fill (David, 2026-09-29: the green outline "is not pretty")
+\colorlet{proofcolor}{red!40!orange!42!black} % a dark rust, darkened at "darker please" for proof text, redder and darker than the citation links' orange!50!black (David, 2026-10-28, 8fd82f97: "can you make them dark dark orange too or some other reasonable colr (dark)?")
+% Footnote marks in a color of their own, so that a lettered mark inside a box is not read as a variable
+% (David, 2026-10-19, of the superscript a in ex.gas_pipe, an example about A and B: "a dark orange or something"; then "like dark green or something").
+% The mark in the text (\@makefnmark, also used inside framed boxes) and the mark at the note (memoir's \footmarkstyle).
+\colorlet{footnotecolor}{green!50!black}
+\makeatletter
+% A note's mark links back to its call (David, 2026-11-05: "just the mark", of "maybe the footnotemark itself or maybe at
+% the end a little "return" arrow, that takes you back in the text to where you were"): \@makefnmark drops an anchor at the
+% call, named after the note's own hyperref anchor (Hfootnote.N, which never restarts, unlike the printed number), and
+% \footmarkstyle, which sets the mark of a page-foot note and of a note in a box alike, links to it.
+\renewcommand*{\@makefnmark}{\Hy@raisedlink{\hyper@anchorstart{fnback.\Hy@footnote@currentHref}\hyper@anchorend}\hbox{\@textsuperscript{\normalfont\color{footnotecolor}\@thefnmark}}}
+\footmarkstyle{\hyperlink{fnback.\Hy@footnote@currentHref}{\textsuperscript{\color{footnotecolor}#1}}}
+\makeatother
+% A \footnote inside a boxed environment (an example, a proposition, ...) prints inside the frame, at the end of the box
+% on its last page, lettered a, b, ... in the box's own sequence, its mark in footnotecolor: mdframed's own default,
+% which sets the box's contents as a minipage and puts its notes after them before splitting the box across pages
+% (David, 2026-10-21, plan P66: "it should go in the end of the box on its last page"; checked on a box that breaks
+% across a page with a note on each side, f267f981). From 2026-10-20 to 2026-10-21 they went to the page foot instead.
+% mdframed keeps those notes in LaTeX's minipage box \@mpfootins, and every minipage that ends dumps that box into
+% itself: a TikZ node with text alignment (the book's bb boxes) is such a minipage, so a note made before a wiring
+% diagram in the same box printed inside the diagram (David, 2026-11-09, ex.reaction_network: "the footnote … is
+% appearing inside the tikz"; reproduced in a test file with and without the background layer, not with a plain
+% tikzpicture or a display). So a box's notes go in a box of their own, which no inner minipage touches, and are
+% printed from it at the box's end (Claude Fable 5.1, 3b43234e).
+\makeatletter
+\newbox\afm@mdfootins
+\AtBeginDocument{%
+  \let\afm@orig@mpfootnotetext\@mpfootnotetext
+  \long\def\afm@mdfootnotetext#1{\begingroup\let\@mpfootins\afm@mdfootins\afm@orig@mpfootnotetext{#1}\endgroup}%
+  \renewrobustcmd*\mdf@footnoteinput{%
+    \def\@mpfn{mpfootnote}%
+    \def\thempfn{\thempfootnote}%
+    \c@mpfootnote\z@
+    \let\@footnotetext\afm@mdfootnotetext}%
+  \renewrobustcmd*\mdf@footnoteoutput{%
+    \ifvoid\afm@mdfootins\else
+      \nobreak
+      \vskip\mdf@footenotedistance@length
+      \normalcolor
+      \mdf@footnoterule
+      \unvbox\afm@mdfootins
+    \fi}}
+\makeatother
+
+\mdfdefinestyle{theoremframe}{
+  linewidth=2pt,
+  linecolor=theoremcolor,
+  backgroundcolor=white,
+  roundcorner=6pt,
+  leftmargin=0,
+  innerleftmargin=.5em,
+  rightmargin=0,
+  innerrightmargin=.5em,
+}
+
+\mdfdefinestyle{definitionframe}{
+  linewidth=2pt,
+  linecolor=definitioncolor,
+  backgroundcolor=white,
+  roundcorner=6pt,
+  leftmargin=0,
+  innerleftmargin=.5em,
+  rightmargin=0,
+  innerrightmargin=.5em,
+}
+
+\mdfdefinestyle{exampleframe}{
+  linewidth=2pt,
+  linecolor=examplecolor,
+  backgroundcolor=white,
+  leftmargin=0,
+  innerleftmargin=.5em,
+  rightmargin=0,
+  innerrightmargin=.5em,
+}
+
+\mdfdefinestyle{remarkframe}{
+  linewidth=2pt,
+  linecolor=remarkcolor,
+  backgroundcolor=white,
+  leftmargin=0,
+  innerleftmargin=.5em,
+  rightmargin=0,
+  innerrightmargin=.5em,
+}
+
+\mdfdefinestyle{warningframe}{
+  linewidth=2pt,
+  linecolor=warningcolor,
+  backgroundcolor=white,
+  roundcorner=6pt,
+  leftmargin=0,
+  innerleftmargin=.5em,
+  rightmargin=0,
+  innerrightmargin=.5em,
+}
+
+\mdfdefinestyle{exerciseframe}{
+  linewidth=0pt,
+  backgroundcolor=exercisecolor,
+  roundcorner=4pt,
+  leftmargin=0,
+  innerleftmargin=6pt,
+  rightmargin=0,
+  innerrightmargin=6pt,
+}
+
+\theoremstyle{definition}
+\newtheorem{definitionx}{Definition}[section]
+\crefname{definitionx}{Definition}{Definitions}
+
+\newaliascnt{examplex}{definitionx}
+\newtheorem{examplex}[examplex]{Example}
+\aliascntresetthe{examplex}
+\crefname{examplex}{Example}{Examples}
+
+\newaliascnt{warning}{definitionx}
+\newtheorem{warning}[warning]{Warning}
+\aliascntresetthe{warning}
+\crefname{warning}{Warning}{Warnings}
+
+\newaliascnt{remarkx}{definitionx}
+\newtheorem{remarkx}[remarkx]{Remark}
+\aliascntresetthe{remarkx}
+\crefname{remarkx}{Remark}{Remarks}
+
+\newaliascnt{notation}{definitionx}
+\newtheorem{notation}[notation]{Notation}
+\aliascntresetthe{notation}
+\crefname{notation}{Notation}{Notations}
+
+\newaliascnt{conventionx}{definitionx}
+\newtheorem{conventionx}[conventionx]{Convention}
+\aliascntresetthe{conventionx}
+\crefname{conventionx}{Convention}{Conventions}
+
+\newaliascnt{question}{definitionx}
+\newtheorem{question}[question]{Question}
+\aliascntresetthe{question}
+\crefname{question}{Question}{Questions}
+
+\theoremstyle{plain}
+
+\newaliascnt{theorem}{definitionx}
+\newtheorem{theorem}[theorem]{Theorem}
+\aliascntresetthe{theorem}
+\crefname{theorem}{Theorem}{Theorems}
+
+\newaliascnt{proposition}{definitionx}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\crefname{proposition}{Proposition}{Propositions}
+
+\newaliascnt{corollary}{definitionx}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+\crefname{corollary}{Corollary}{Corollaries}
+
+\newaliascnt{lemma}{definitionx}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\crefname{lemma}{Lemma}{Lemmas}
+
+\newaliascnt{fact}{definitionx}
+\newtheorem{fact}[fact]{Fact}
+\aliascntresetthe{fact}
+\crefname{fact}{Fact}{Facts}
+
+\newaliascnt{conjecture}{definitionx}
+\newtheorem{conjecture}[conjecture]{Conjecture}
+\aliascntresetthe{conjecture}
+\crefname{conjecture}{Conjecture}{Conjectures}
+
+\newtheorem*{theorem*}{Theorem}
+\newtheorem*{proposition*}{Proposition}
+\newtheorem*{corollary*}{Corollary}
+\newtheorem*{lemma*}{Lemma}
+\newtheorem*{warning*}{Warning}
+
+\newenvironment{example}{\examplex}{\endexamplex}
+\newenvironment{remark}{\remarkx}{\endremarkx}
+\newenvironment{definition}{\definitionx}{\enddefinitionx}
+\newenvironment{convention}{\conventionx}{\endconventionx}
+
+% Every numbered environment is boxed (David, 2026-10-12: "i think all the environments should be").
+% Both the wrappers above and their inner environments (definitionx, examplex, ...) are framed, so a
+% box appears whether the tex writes \begin{definition} or \begin{definitionx}; a wrapper calls
+% \definitionx directly, not through \begin, so it gets one frame, not two. Proofs and solutions stay unboxed.
+\surroundwithmdframed[style=definitionframe]{definition}
+\surroundwithmdframed[style=definitionframe]{definitionx}
+\surroundwithmdframed[style=definitionframe]{notation}
+\surroundwithmdframed[style=definitionframe]{convention}
+\surroundwithmdframed[style=definitionframe]{conventionx}
+\surroundwithmdframed[style=exampleframe]{example}
+\surroundwithmdframed[style=exampleframe]{examplex}
+\surroundwithmdframed[style=remarkframe]{remark}
+\surroundwithmdframed[style=remarkframe]{remarkx}
+\surroundwithmdframed[style=warningframe]{warning}
+\surroundwithmdframed[style=warningframe]{warning*}
+
+\surroundwithmdframed[style=theoremframe]{theorem}
+\surroundwithmdframed[style=theoremframe]{proposition}
+\surroundwithmdframed[style=theoremframe]{corollary}
+\surroundwithmdframed[style=theoremframe]{lemma}
+\surroundwithmdframed[style=theoremframe]{fact}
+\surroundwithmdframed[style=theoremframe]{conjecture}
+\surroundwithmdframed[style=theoremframe]{theorem*}
+\surroundwithmdframed[style=theoremframe]{proposition*}
+\surroundwithmdframed[style=theoremframe]{corollary*}
+\surroundwithmdframed[style=theoremframe]{lemma*}
+
+% Exercises and solutions (mechanism from Niu--Spivak, Polynomial Functors).
+% An exercise is numbered with everything else and holds one nested solution; the answers
+% package writes the solution to the chapter's solution file and the chapter's closing
+% section reads it back. Hyperlinks run both ways. Each chapter file carries
+%   \Opensolutionfile{solutions}[solutions-N]                 right after \begin{document}
+%   \section{Exercise solutions}\Closesolutionfile{solutions}{\footnotesize\input{solutions-N}}
+% at its end, with N the chapter number. Usage:
+%   \begin{exercise}[optional note]\label{exc.foo} ... \begin{solution} ... \end{solution}\end{exercise}
+\theoremstyle{definition} % upright body, as for definitions and examples
+\newaliascnt{exercisex}{definitionx}
+\newtheorem{exercisex}[exercisex]{Exercise}
+\aliascntresetthe{exercisex}
+\crefname{exercisex}{Exercise}{Exercises}
+
+\newenvironment{exercise}[1][]{%
+  \begin{exercisex}[#1\ifthenelse{\equal{#1}{}}{\hyperlink{sol:\theexercisex}{Solution here}}{; \hyperlink{sol:\theexercisex}{solution here}}]%
+  \hypertarget{ex:\theexercisex}{}%
+}{%
+  \end{exercisex}%
+}
+\surroundwithmdframed[style=exerciseframe]{exercise}
+
+\Newassociation{solution}{Sol}{solutions}
+\renewenvironment{Sol}[1]{%
+  \hypertarget{sol:#1}{}%
+  \noindent\emph{Solution to} \hyperlink{ex:#1}{Exercise #1}.\nopagebreak
+  \begin{description}[leftmargin=2.5ex,itemindent=0pt,topsep=0ex,nosep]\item\nopagebreak
+}{%
+  \end{description}\bigskip
+}
+% The generated file says so at its head, and above each solution names the chapter file and line it comes from,
+% since an edit made in solutions-N.tex is overwritten at the next typeset (one of David's was, 2026-10-04).
+\makeatletter
+\newcommand{\Opensolutionshook}[1]{\Writetofile{#1}{\@percentchar\space GENERATED at every typeset from the solution
+  environments in the chapter file; an edit made here is lost. Each solution's first line names the file and line to edit.}}
+\newcommand{\presolution}{\Writetofile{solutions}{\@percentchar\space Edit this solution in \currfilename, line
+  \the\inputlineno.}}
+\makeatother
+
+%--------Single symbols--------%
+
+\DeclareSymbolFont{stmry}{U}{stmry}{m}{n}
+\DeclareMathSymbol\fatsemi\mathop{stmry}{"23}
+
+\DeclareFontFamily{U}{mathx}{\hyphenchar\font45}
+\DeclareFontShape{U}{mathx}{m}{n}{
+      <5> <6> <7> <8> <9> <10>
+      <10.95> <12> <14.4> <17.28> <20.74> <24.88>
+      mathx10
+      }{}
+\DeclareSymbolFont{mathx}{U}{mathx}{m}{n}
+\DeclareFontSubstitution{U}{mathx}{m}{n}
+\DeclareMathAccent{\widecheck}{0}{mathx}{"71}
+
+%--------Renewed commands--------%
+
+\renewcommand{\ss}{\subseteq}
+
+%--------Other Macros--------%
+
+\DeclarePairedDelimiter{\present}{\langle}{\rangle}
+\DeclarePairedDelimiter{\pairing}{\langle}{\rangle}
+\DeclarePairedDelimiter{\copair}{[}{]}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\DeclarePairedDelimiter{\corners}{\ulcorner}{\urcorner}
+\DeclarePairedDelimiter{\ihom}{[}{]}
+\DeclarePairedDelimiter{\absval}{\lvert}{\rvert}
+
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Iso}{Iso}
+\DeclareMathOperator{\Mor}{Mor}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\cod}{cod}
+\DeclareMathOperator{\idy}{idy}
+\DeclareMathOperator*{\colim}{colim}
+\DeclareMathOperator*{\argmin}{argmin}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\ob}{Ob}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\el}{El}
+
+\newcommand{\cat}[1]{\mathcal{#1}}%a generic category
+\newcommand{\Cat}[1]{\mathsf{#1}}%a named category
+\newcommand{\boxname}[1]{\mathtt{#1}}%the name of a box or lens, a thing drawn (NOTATION.md rule 5)
+\newcommand{\funname}[1]{\mathit{#1}}%a function the book defines, spelled out (NOTATION.md rule 5)
+\newcommand{\fun}[1]{\boxname{#1}}%older name for \boxname, kept so text written before 2026-10-15 compiles; write \boxname
+\newcommand{\flowfrom}{\funname{from}}%the stock a flow drains (Ch 4 def.stock_flow)
+\newcommand{\flowto}{\funname{to}}%the stock a flow fills (Ch 4 def.stock_flow)
+\newcommand{\Fun}[1]{\text{\normalfont\textsf{#1}}}%a named functor
+%\imc is registered via \trackTerm below (after the term-tracking machinery is defined)
+\providecommand{\Data}{\Cat{Data}}%category of adaptive-arrangement data (with integrator)
+\providecommand{\SMC}{\Cat{SMC}}%symmetric monoidal categories (codomain slice)
+
+\newcommand{\notsafe}[1]{{#1}}
+\makeatletter
+\NewDocumentCommand{\trackTermSymbol}{m m}{%
+  \expandafter\newcommand\csname termraw@#1\endcsname{\notsafe{#2}}%
+}
+\NewDocumentCommand{\termraw}{m}{%
+  \@ifundefined{termraw@#1}%
+    {\PackageError{termraw}{Term '#1' not registered}{Use \string\trackTermSymbol{#1}{...} first.}}%
+    {\@nameuse{termraw@#1}}%
+}
+% Inside a term's link a term it is built from does not link again: \imctan's Arr carried a second link stacked on the first, to \imc's definition, which in a one-chapter typeset does not exist, so pdfTeX sent the click to page 1 (David's mark, Ch 5, 2026-11-05: "it took me to the begining of ch5").
+% A link with no target in this typeset prints as plain text, since pdfTeX sends such a click to page 1, and the log says "Term link with no target: KEY" once per key; the sweep reads those lines (David, 2026-11-07, 9a5d9ffe, clicking \voicefun: "it took me to the beginning of ch4"; "ask the sweep to check on every term having a target. but between sweeps, i agree with your rec"). A target records its key in the .aux, so a new target's links appear on the next typeset.
+\newcommand{\termhastarget}[1]{\expandafter\gdef\csname termhas@#1\endcsname{}}
+\newcommand{\term@nolink}[1]{\@ifundefined{termnolink@#1}{\expandafter\global\expandafter\let\csname termnolink@#1\endcsname\@empty\wlog{Term link with no target: #1}}{}}
+\DeclareRobustCommand{\termref}[2]{\notsafe{\@ifundefined{termhas@#1}{\term@nolink{#1}\begingroup\let\termref\@secondoftwo #2\endgroup}{\hypersetup{linkcolor=black}\hyperlink{term.#1}{\begingroup\let\termref\@secondoftwo #2\endgroup}}}}
+% A term whose symbol ends in a subscript, A_b, links only A and leaves _b outside the link's group, so a following ^c stacks over the b: \imclin^{\mathrm c} (David, 2026-11-04, 2c167d52: "let the c be over arrlin ... usually it can go right over it"). To set a superscript after the subscript instead, write {\imclin}^{\mathrm c}. Such a term takes no further subscript: a term that does, as \sharpEuc_\vals, is written by hand with \trackTermSymbol.
+\NewDocumentCommand{\trackTerm}{m m m}{%
+  \trackTermSymbol{#2}{#3}%
+  \in@{_}{#3}%
+  \ifin@\trackTerm@split{#1}{#2}#3\@nil\else\newcommand{#1}{\termref{#2}{\termraw{#2}}}\fi
+}
+\def\trackTerm@split#1#2#3_#4\@nil{\newcommand{#1}{\termref{#2}{#3}_{#4}}}
+% \termtarget{KEY}{what prints} is a target whose print is not the bare symbol: \stateless takes an argument. "Rerun to get" is the phrase editors and latexmk look for.
+\NewDocumentCommand{\termtarget}{m m}{\notsafe{\@ifundefined{termhas@#1}{\@latex@warning@no@line{New term target #1. Rerun to get its links right}}{}\protected@write\@auxout{}{\string\termhastarget{#1}}\hypertarget{term.#1}{#2}}}
+\NewDocumentCommand{\defineTerm}{m}{\termtarget{#1}{\termraw{#1}}}
+\makeatother
+% To disable semantic notation links, replace the \termref line above with:
+% \DeclareRobustCommand{\termref}[2]{\notsafe{#2}}
+
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\then}{\mathbin{\fatsemi}}
+
+\newcommand{\adj}[5][30pt]{% an adjunction: \adj[column separation]{left adjoint}{its domain}{its codomain}{right adjoint}; the double arrow between the two functors points the way the left adjoint goes, and stands for the unit and the counit (David, 2026-10-22, a060a6ab); the optional separation, any tikzcd column sep, widens the arrows to fit a long label (David, 2026-11-05)
+\begin{tikzcd}[ampersand replacement=\&, column sep=#1]
+  #3\ar[r, shift left=1.3ex, "#2"]\ar[r, Rightarrow, shorten <=10pt, shorten >=10pt]\&
+  #4\ar[l, shift left=1.3ex, "#5"]
+\end{tikzcd}}
+\newcommand{\too}{\longrightarrow}
+\newcommand{\To}[2][]{\xrightarrow[#1]{#2}}
+\renewcommand{\Mapsto}[1]{\xmapsto{#1}}
+\newcommand{\from}{\leftarrow}
+\newcommand{\From}[1]{\xleftarrow{#1}}
+\newcommand{\inj}{\hookrightarrow}
+\newcommand{\surj}{\twoheadrightarrow}
+\newcommand{\tto}{\rightrightarrows}
+\renewcommand{\iff}{\Leftrightarrow}
+\newcommand{\card}{\,^{\#}}
+\makeatletter
+\newcommand{\leftvec}[1]{\mathpalette\leftvec@{#1}}
+\newcommand{\leftvec@}[2]{\reflectbox{$\m@th#1\vec{\reflectbox{$\m@th#1#2$}}$}}
+\makeatother
+\newcommand{\bk}[2]{#1[#2]}
+
+\newcommand{\inv}{^{-1}}
+\newcommand{\op}{^\tn{op}}
+
+\newcommand{\tn}[1]{\textnormal{#1}}
+
+\newcommand{\nn}{\mathbb{N}}
+\newcommand{\rr}{\mathbb{R}}
+\newcommand{\rrpos}{\rr_{>0}}% the positive reals (David, 2026-10-22, a060a6ab: "use everywhere")
+\newcommand{\rrnn}{\rr_{\ge 0}}% the nonnegative reals
+\newcommand{\zz}{\mathbb{Z}}
+\newcommand{\cc}{\mathbb{C}}% the complex numbers (Ch 5 sec.modes)
+\newcommand{\repart}{\operatorname{Re}}% the real part of a complex number (Ch 5 sec.modes); not \realpart, the bare position-carrier
+\newcommand{\circlemfd}{S^1}% the circle, a manifold: the reals with x and x+2\pi one point (Ch 3 ex.oscillator)
+\renewcommand{\tt}{\mathbb{T}}% the set of types (Ch 3 sec.wiring_diagrams); overrides LaTeX's old typewriter switch, which the book never uses
+
+\trackTerm{\finset}{finset}{\Cat{Fin}}
+\trackTerm{\heightfn}{heightfn}{\funname{height}}%a point's height, its second coordinate, \heightfn\colon\rr^2\to\rr (Ch 3 eqn.link); not \height, which LaTeX's boxes use
+\trackTerm{\porttype}{porttype}{\funname{type}}%a port's type, \porttype\colon P\to\tt (Ch 3 sec.wiring_diagrams)
+\trackTerm{\portrank}{portrank}{\funname{rank}}%a port's rank in the precedence poset (Ch 4 sec.precedence)
+\trackTerm{\rankposet}{rankposet}{\mathbb{O}}% the poset of ranks, as \tt is the set of types (Ch 4 def.precedence_category)
+\trackTerm{\mutefun}{mutefun}{\Fun{Mute}}% the inclusion (\finset_{/\tt})_\distmonad\op\to\vnetcat of voiceless networks, adding the voice 0 (Ch 4, after prop.voiced_networks); sans, a named functor (NOTATION.md rule 5; David, 2026-11-13: "yes as rec'd"); K until then
+\trackTerm{\rankup}{rankup}{\Fun{up}}% \rankup_o(c)\colon\rankposet\op\to\cat C, c at ranks >= o and 1 elsewhere; the functor \rankup_o\colon\cat C\to\cat C^{\rankposet\op} is right adjoint to evaluation at o (Ch 4 eqn.rank_up_adjunction); sans, a named functor (NOTATION.md rule 5; David, 2026-11-13, asked where its italic came from)
+\trackTerm{\preccat}{preccat}{\Cat{Prec}}% precedence category \preccat_\rankposet(\cat C): ports ranked in \rankposet, each port of rank o computed from those of rank at most o (Ch 4 def.precedence_category)
+\trackTerm{\setcat}{setcat}{\Cat{Set}}
+\trackTerm{\setiso}{setiso}{\Cat{Set}_\cong}
+\newcommand{\catcat}{\Cat{Cat}}% the standard category of categories: the book never defines it, so it carries no link (a link with no target goes to page 1)
+\trackTerm{\symmonlax}{symmonlax}{\Cat{SymMon}_{\mathrm{lax}}}% symmetric monoidal categories and lax symmetric monoidal functors (Ch 3 sec.wiring_diagrams)
+\trackTerm{\opd}{opd}{\Cat{Opd}}% operads and their maps (Ch 3 sec.wiring_diagrams)
+\trackTerm{\vect}{vect}{\Cat{Vect}}
+\trackTerm{\vectiso}{vectiso}{\Cat{Vect}_\cong}
+% Unused since 2026-11-16 (P104 (e) cut Ch 4 sec.prediction_learning, where \ipvect was defined); kept for its design. The tensor of inner product spaces: the book's \times with its crossing white, a reminder that it is not the product there (David, 2026-11-06, 8e744718: "let's use 0.1"; 0.1 is the disc's radius in em).
+% He may go back ("it's quite possible i'll want to go back to \oplus at some piont"): to do so, replace the \iptens line below with \newcommand{\iptens}{\oplus}, and nothing else changes but Ch 4's sentence that says why the symbol has a gap.
+\newcommand{\iptensin}[2]{\ooalign{$#1\times$\cr\hidewidth$#1\vcenter{\hbox{\tikz\fill[white] (0,0) circle ({0.1*#2 em});}}$\hidewidth\cr}}
+\newcommand{\iptens}{\mathbin{\mathchoice{\iptensin{\displaystyle}{1}}{\iptensin{\textstyle}{1}}{\iptensin{\scriptstyle}{0.7}}{\iptensin{\scriptscriptstyle}{0.5}}}}
+\trackTerm{\aff}{aff}{\vect_{\mathrm{aff}}}% vector spaces with affine maps (David, 2026-10-26)
+\trackTerm{\subdistmonad}{subdistmonad}{\distmonad_{\leq1}}% finite-subdistribution monad on Set, and sortwise on sets over \tt: finite support and total mass at most 1, pushforward, point unit, flattened mixtures; equivalently \distmonad(X+1); Ch 4 sec.voiced_networks
+\trackTermSymbol{vnetcat}{\Cat{Net}^{\mathrm{voice}}_{\vals}}
+\newcommand{\vnetcat}{\termref{vnetcat}{\Cat{Net}}^{\mathrm{voice}}_{\vals}}% voiced communication networks on fixed typed finite sets; arrows (M,b), row deficits delta_j, affine composition; Ch 4 def.voiced_network; voice a superscript since David's yes, 2026-11-17, 54a8645e (written by hand, not \trackTerm, whose split at _ would put the superscript inside the link and print the scripts unevenly)
+\trackTerm{\valfun}{valfun}{\Fun{Val}}% the value functor of an arrangement-production datum, \valfun\colon\cat C\to\mfd, the case \ifcfun=\Lens\valfun (Ch 4 def.arr_over_functor); sans because the book names it and refers back to it (NOTATION.md rule 5); \valfun(I)=\vals^I in the network instances, the alignment David wanted (2026-11-07, e41d4360: "it means it's very well aligned"); italic V until then
+\trackTerm{\conffun}{conffun}{\Fun{Q}}% the configuration functor of an arrangement-production datum, \conffun\colon\cat I\to\mfd, \conffun_I its value at I; on \intcat it sends (Q,S,r,u) to the italic manifold Q (Ch 4 def.arr_over_functor; David's yes, 2026-11-07, e41d4360); italic Q until then
+\trackTerm{\ifcfun}{ifcfun}{\Fun{Ifc}}% the interface functor of an arrangement-production datum, Ch 4 def.arr_over_functor (one definition since P104 (d), 14ba5dc8), \ifcfun\colon\cat D\to\Lens\mfd, strong symmetric monoidal: an object goes to an interface, a morphism to a static arrangement; \Lens\valfun is one (Claude Fable 5.2, 8010607a, 2026-11-16, proposed; W, the plan's letter, is the walled ports of def.walled)
+\trackTerm{\commvalfun}{commvalfun}{\vals^\blank}% typed communication value functor; Ch 4 eqn.value_action
+\trackTerm{\intconffun}{intconffun}{\conffun}% integrator configuration functor; Ch 4 before def.arr_over_functor
+\trackTermSymbol{voicefun}{\valfun^{\mathrm{voice}}_{\vals}}
+\newcommand{\voicefun}{\termref{voicefun}{\valfun}^{\mathrm{voice}}_{\vals}}% written like \vnetcat (2026-11-17, 54a8645e); smooth product-preserving value functor from voiced affine networks to Mfd, I maps to Val^I and (M,b) to v maps to Val^M v+b; Ch 4 prop.voiced_networks
+\trackTerm{\distmonad}{distmonad}{\Delta}% prints \Delta, shorter than \Fun{Dist} (David, 2026-11-07: "let's have it currently print \Delta"); finite-distribution monad on Set: finite probability distributions, pushforward, point unit, weighted-average multiplication. \finset_\distmonad is its Kleisli category on finite sets, Fritz 2009 Def. 2.1 (his FinStoMap), with coproducts the disjoint unions, Lem. 2.2; a morphism I\to J of \finset_\distmonad\op, a communication network, is a row-stochastic J\times I matrix. This notation replaced \netcat, \finstoch and \kleislicat (David, 2026-11-07, 7976ecc4; Ch 4 def.communication_network)
+\trackTerm{\conecat}{conecat}{\Cat{Cone}}% cones (subsets of vector spaces closed under addition and nonnegative scaling) and maps preserving both (Ch 4 prop.message_cone; same)
+\trackTerm{\conevoicecat}{conevoicecat}{\Cat{Cone}_{\voice}}% cones and the maps of cones that also read the matter's message, \conefun(\vals_\voice)\times K\to K': the coKleisli category of the comonad \conefun(\vals_\voice)\times\blank on \conecat; its functor \spanfun_\voice to \mfd (Ch 4, before prop.attention_operad; P84, f7f8505b)
+\trackTerm{\freetens}{freetens}{\Cat{Tens}}% free tensoring by the objects of a monoidal category of weights (Ch 4 def.free_tensoring)
+\trackTerm{\addrnet}{addrnet}{\Cat{AddrNet}_{\vals}}% subscript \vals since it is built from \vnetcat (David, 2026-11-14, 8c3526d9: "i totally agree"); addressed networks, \freetens_{\cat M}(\vnetcat): objects (A,I), an address space and typed messaging ports; morphisms (f,g), a smooth map of address spaces and a smooth family of voiced networks (Ch 4 sec.addressed_arrangements, named at its first use at David's 2026-11-16 mark "name this category when we first use it and recall it once per section", f2e722ae; used through sec.addressing and sec.softmax_masks; David, 2026-11-13: "use a named cat with something memberable, even if long, for this subsection")
+\newcommand{\cmon}{\Cat{CMon}}% commutative monoids and monoid homomorphisms, standard: the book never defines it, so it carries no link (Ch 5 sec.potential_of_cost; first Ch 4 cor.attenuation_suboperads; Claude Opus 5.5, 3b82a9a3, 2026-10-29, at David's "is it a subfunctor of Mfd(-,[0,\infty)):Mfd^op->Mon?")
+
+\newcommand{\List}{\Fun{List}}
+
+\trackTerm{\yon}{yon}{\mathcal{y}}
+\trackTerm{\poly}{poly}{\Cat{Poly}}
+
+% lenses
+\newcommand{\biglens}[2]{
+     \begin{bmatrix}{\vphantom{f_f^f}#2} \\ {\vphantom{f_f^f}#1} \end{bmatrix}
+}
+\newcommand{\littlelens}[2]{
+     \begin{bsmallmatrix}{\vphantom{f}#2} \\ {\vphantom{f}#1} \end{bsmallmatrix}
+}
+\newcommand{\lens}[2]{
+  \relax\if@display
+     \biglens{#1}{#2}
+  \else
+     \littlelens{#1}{#2}
+  \fi
+}
+
+\newcommand{\qand}{\quad\text{and}\quad}
+\newcommand{\qqand}{\qquad\text{and}\qquad}
+\newcommand{\qqwhere}{,\quad\textit{where}\qquad}
+\newcommand{\qqthus}{\qquad\text{thus}\qquad}
+\newcommand{\qqwhen}{\qquad\text{when}\qquad}
+
+\newcommand{\coalg}{\tn{-}\Cat{Coalg}}
+\newcommand{\alg}{\tn{-}\Cat{Alg}}
+\newcommand{\Coalg}{\Fun{Coalg}}
+\newcommand{\enrcat}[1]{#1\tn{-}\catcat}% category of #1-enriched categories
+
+\trackTerm{\pc}{pc}{\mathbb{P}\Cat{C}}
+\trackTerm{\pciso}{pciso}{\mathbb{P}\Cat{C}_{\cong}}
+\trackTerm{\imc}{imc}{\Cat{IMC}}% inclined material coupling; its operations are IMC arrangements (David, 2026-11-10, 32341c2e). Macro spelling follows the printed IMC name.
+
+\trackTermSymbol{limset}{\operatorname{Lim}}\newcommand{\limset}{\mathop{\termref{limset}{\termraw{limset}}}\nolimits}% limit set of an open set under a step map (Ch 5 def.attractor_lattice)
+\trackTermSymbol{attr}{\operatorname{Attr}}\newcommand{\attr}{\mathop{\termref{attr}{\termraw{attr}}}\nolimits}% attractor lattice of a step map (Ch 5 def.attractor_lattice)
+\trackTerm{\skewcat}{skewcat}{\Cat{Skew}}% skew-product step systems (Ch 5 def.skew_reflection_categories)
+\trackTerm{\reflcat}{reflcat}{\Cat{Refl}_{\mathrm{lax}}}% reflections of lattices and their lax squares (Ch 5 def.skew_reflection_categories)
+\trackTerm{\attrfun}{attrfun}{\Fun{Attr}}% projection adjunctions on skew-product systems (Ch 5 prop.projection_adjunction_functor)
+\newcommand{\shad}{\mathrm{Sh}}% a relation standing in for the projection, and its shadow on attractors (Ch 5 sec.available_forms)
+\newcommand{\basin}{\operatorname{Basin}}% basin of an attractor of a step (Ch 5 sec.available_forms)
+\trackTerm{\shadcat}{shadcat}{\Cat{Shad}}% steps with a relation between them (Ch 5 def.shadows)
+\trackTerm{\shadfun}{shadfun}{\Fun{Attr}^{\mathrm{Sh}}}% the shadow functor extending attrfun (Ch 5 prop.shadow_functor)
+\trackTerm{\smooth}{smooth}{\Cat{Smooth}}
+\newcommand{\cartsp}{\Cat{CartSp}}
+\newcommand{\mfdproper}{\mfd_{\mathrm{Ppr}}}
+\newcommand{\csfun}{\Fun{CS}}
+\trackTerm{\radon}{radon}{\Fun{Radon}}% positive Radon measures with pushforward (Ch 4 ex.radon_measures)
+\newcommand{\repel}{\funname{repel}}
+% Use the font's multiplication sign, clipping out its middle in each math style.
+\newcommand{\weirdtimes}{\mathbin{\mathpalette\opencentertimes{}}}
+\newcommand{\opencentertimes}[2]{\hbox{%
+  \rlap{\clipbox{0pt 0pt {.59\width} 0pt}{$#1\times$}}%
+  \phantom{$#1\times$}%
+  \llap{\clipbox{{.59\width} 0pt 0pt 0pt}{$#1\times$}}}}
+\trackTerm{\cotcoalg}{cotcoalg}{\Cat{CotCoalg}}
+
+% Duration-input responses and their infinitesimal comparison (Chapter 3).
+\trackTerm{\durations}{durations}{\mathcal T}
+\newcommand{\duration}{\tau}
+% One macro per sort of covector, so each letter is chosen in one place (P48; David, 2026-10-14, "should we pick macros
+% now for all the pieces … and then we can choose variables for them all later?"). A bare \xi is a covector in general and a
+% bare \omega a 1-form in general (Ch 2 sec.calculus_review); components keep their subscripts, \load_i, \effort_x.
+\newcommand{\load}{\xi}% a load: the covector a wire carries back to a port
+\newcommand{\mom}{p}% a momentum: the second half of a phase state, a covector at the position
+\newcommand{\effort}{\omega}% an inclination field: the 1-form of a box or stateless arrangement
+\trackTerm{\incl}{incl}{\funname{incl}}% an inclination field's evaluated contribution at a port (Ch 4 sec.loads_rearrange_material, l.784)
+\newcommand{\Wqry}{W_{\mathrm{Qry}}}% a head's query matrix (David, 2026-11-07: W_{Qry},W_{Key}, "since Q is conflicted")
+\newcommand{\Wkey}{W_{\mathrm{Key}}}% a head's key matrix
+\newcommand{\polyp}{\Fun{p}}% a polynomial in general, \polyp', \polyp''; sans-serif as a functor is (\Fun)
+\newcommand{\durpoly}{\yon^{\durations}}
+\newcommand{\durmonad}{\Fun{L}_{\durations}}
+\trackTerm{\polyext}{polyext}{\Fun{Ext}}% the extension functor Poly(Smooth) -> End(Smooth), p |-> p(-) (Ch 5 eqn.poly_ext; David's name, 0ff7bfbe, 2026-11-18)
+\trackTerm{\duralg}{duralg}{\mathcal A_{\durations}}% duration responses at a polynomial (Ch 5 def.duration_responses)
+\trackTerm{\durpc}{durpc}{\pc_{\durations}}% duration responses at internal homs of polynomials (Ch 5 def.duration_dynamics)
+\newcommand{\steppoly}{\Fun{Step}}% look-aheads with an open set of allowed steps (P59 (d)); its coalgebras are cautious
+\newcommand{\cautduralg}{\duralg^{\mathrm{caut}}}% cautious duration responses, \steppoly(p)-coalgebras
+\newcommand{\cautcoalg}{\cotcoalg^{\mathrm{caut}}}% cautious integrators as coalgebras
+\trackTerm{\tang}{tang}{\Fun{T}}% the tangent functor \mfd\to\mfd: TM, T_mM, T^*M, T_mf, (T_mf)^\top (Ch 2 sec.calculus_review); sans, so it is not the transfer maps T_{ij} (David, 2026-10-29, 68614c00: "i think macro sounds good. sans is fine.")
+\trackTerm{\tanpoly}{tanpoly}{\Fun{tan}}% the tangent polynomial \sum_s\yon^{T_sS} of a manifold (Ch 6 eqn.tangent_polynomial)
+\trackTerm{\basedpoly}{basedpoly}{\Fun{based}}% curves of states starting at each state (Ch 6 eqn.based_polynomial; David's name, 395a6dfc, 2026-12-01)
+\trackTerm{\velomap}{velomap}{\Fun{velo}}% a based curve to its velocity at its start, \tanpoly(S)\to\basedpoly(S) (Ch 6 sec.derivative_composite)
+\newcommand{\tanalg}{\mathcal A_{\mathrm{tan}}}
+\newcommand{\normduralg}{\duralg^{0,\mathrm{mfd}}}
+\newcommand{\affduralg}{\duralg^{0,\mathrm{aff}}}
+\newcommand{\afftanalg}{\tanalg^{\mathrm{aff}}}
+\newcommand{\durationderivative}{\Fun{D}_0}
+\trackTerm{\imcu}{imcu}{\imc_{\mathrm{u}}}% arrangements whose integrator is unital (Ch 5 def.unital_integrator; renamed from "differentiable" 2026-11-02, 7f90add0)
+
+\trackTerm{\imctan}{imctan}{\imc_{\mathrm{tan}}}% tangent arrangements (Ch 5 def.tangent_arrangement)
+\trackTerm{\imcsteptan}{imcsteptan}{\imctan^{\mathrm{step}}}% stepped tangent arrangements (Ch 5 def.stepped_tangent_arrangements)
+
+\trackTerm{\imclin}{imclin}{\imc_{\mathrm{lin}}}% linear arrangements on vector-space interfaces, to \imc by forgetting (Ch 3 def.imclin, Ch 4 prop.arrlin)
+\trackTerm{\imcmass}{imcmass}{\imc_{\mathrm{mass}}}% linear exact-inclination arrangements whose integrator is a tensor of masses (Ch 5 sec.energy_ports); \imclin^{\mathrm m} until David's mark, 2026-11-05: "make this a macro, and m is not identifying enough"
+
+\newcommand{\eulerfamily}{\Fun{E}}
+\trackTerm{\rbar}{rbar}{\bar r}% an integrand's readout S\to Q; a derivative's is \rbar(s)\coloneqq r_{s,0} (Ch 5 def.integrand, def.derivative; David, 2026-11-03, 9d299b63: "name \bar r, track it so it's clickable")
+\trackTerm{\psdfun}{psdfun}{\Fun{Psd}}% positive semidefinite symmetric bilinear forms under +, pulled back: \vect\op\to\cmon (Ch 4 prop.stiffness_kernels_sums)
+\trackTerm{\subfun}{subfun}{\Fun{Sub}}% subspaces under intersection, with preimage: \vect\op\to\cmon (Ch 4 prop.stiffness_kernels_sums)
+\trackTerm{\intcat}{intcat}{\Cat{Intg}}% integrators and their morphisms (Ch 3 def.integrator_morphism)
+\newcommand{\unitalint}{\intcat_{\mathrm{u}}}% full subcategory of unital integrators
+\trackTerm{\cautint}{cautint}{\intcat_{\mathrm{caut}}}% cautious integrators and their morphisms, containing \intcat as the ones allowing every step (Ch 3 def.cautious_morphism; named 2026-11-12, 1f6a8ab2, at David's "i agree")
+\trackTerm{\imccaut}{imccaut}{\imc_{\mathrm{caut}}}% arrangements whose integrator is cautious; \imc is its subcategory allowing every step (Ch 4 eqn.imccaut, the instance \imc_{\id}^{\conffun} for \cautint, after cor.arr_over_functor_classes, moved from Ch 3 2026-11-16, 69ec89fd; named 2026-11-12, 1f6a8ab2)
+\newcommand{\tanint}{\intcat_{\mathrm{tan}}}% integrands and their morphisms
+\trackTerm{\storint}{storint}{\tanint^{\mathrm{st}}}% integrands with storage and the morphisms that keep it (Ch 6 def.storage; Claude Opus 5.5, 02abbb69, 2026-11-18, proposed)
+\newcommand{\storage}{H}% a storage of an integrand, a function on its state space (Ch 6 def.storage; H as in the Hamiltonian it is for a frictionless mass)
+\trackTerm{\imcpass}{imcpass}{\imc_{\mathrm{pas}}}% passive arrangements, with storage and cost function (Ch 6 def.passive_arrangement; Claude Opus 5.5, 02abbb69, 2026-11-18, proposed)
+\trackTerm{\portpower}{portpower}{\mathcal P}% the power of a curve of port data, inward loads against the velocities of values (Ch 6 eqn.port_power), the continuous \portwork
+\trackTerm{\stepmap}{stepmap}{e}% stepping structure (Ch 5 def.stepping_structure)
+\newcommand{\steptanint}{\tanint^{\mathrm{step}}}% integrands equipped with stepping structures
+\trackTerm{\zeroloadresponse}{zeroloadresponse}{v^{0}}% the zero-load vector field (Ch 5 exc.coast_push)
+% Splitting a duration (Chapter 3, thm.duration_splitting).
+\trackTermSymbol{tri}{\triangleleft}
+\newcommand{\tri}{\mathbin{\termref{tri}{\termraw{tri}}}}% composition product of polynomials (Ch 5 def.poly_composition); the link sits inside \mathbin so the operator keeps its spacing
+\newcommand{\unroll}[2]{#1^{[#2]}}% N-round unrolling of a coalgebra
+\newcommand{\durscale}[1]{\Fun{sc}_{1/#1}}% rescaling of the duration polynomial: an incoming duration goes backward to its #1th part
+\newcommand{\dursplit}{\Fun{split}}
+\newcommand{\holdmap}{\Fun{potential}}
+\newcommand{\heldsplit}{\widehat{\Fun{split}}}
+\newcommand{\rounddur}[1]{\duralg^{[#1]}}% N-round duration responses
+\newcommand{\rounddurpc}[1]{\durpc^{[#1]}}
+\newcommand{\tripow}[1]{{\blank}^{\tri #1}}% the functor p |-> p^{\tri n} on polynomials, lax symmetric monoidal for \otimes (Ch 7 sec.runge_kutta; David, 2026-11-03, c3660a80)
+\newcommand{\roundint}[1]{\intcat^{[#1]}}% N-round integrators (Ch 7 def.round_integrator); \roundint{1} is \intcat
+\newcommand{\triroundpc}[1]{\durpc^{\tri #1}}% change of base of \poly's self-enrichment along \duralg\circ\tripow{N}: hom-categories \duralg([p,p']^{\tri N}) (Ch 7 sec.runge_kutta)
+\newcommand{\durcollapse}{\Fun{col}}% (\durpoly\tri p)^{\tri m}\to\durpoly\tri p^{\tri m}: hands all m rounds one duration (Ch 7 sec.runge_kutta; from David's distributive law, 2026-11-04)
+\newcommand{\durweight}[1]{\Fun{sc}_{#1}}% rescaling of the duration polynomial by a number: an incoming duration goes backward to #1 times it; \durscale{n} is \durweight{1/n}
+\newcommand{\weightlift}[1]{\Fun{lift}_{#1}}% the lift of a multi-round response by a list of weights (Ch 7 def.weighted_lift)
+\newcommand{\afftanint}{\tanint^{\mathrm{aff}}}% integrands with vector-space states, morphisms with an affine state map (Ch 7 sec.runge_kutta)
+\newcommand{\rkfun}{\Fun{RK}}% the Runge--Kutta functor \afftanint\to\roundint{4} (Ch 7 prop.runge_kutta)
+\trackTerm{\subdivide}{subdivide}{\Fun{sub}}% subdivision of a family indexed by positive reals: f |-> (x |-> f(x/N)^N)
+
+%--------Paper-specific macros--------%
+
+\trackTerm{\mfd}{mfd}{\Cat{Mfd}}
+\trackTerm{\etaLR}{etaLR}{\eta_{\mathrm{LR}}}% learning rate
+\trackTerm{\expect}{expect}{\mathbb{E}}% the expected value under a belief, \expect_\beta[z] (sec.bayes_rule; cut from Ch 2 sec.bayes)
+\trackTerm{\normaldist}{normaldist}{\mathcal{N}}% the bell curve \normaldist(mean,variance) (sec.bayes_rule; cut from Ch 2 sec.bayes)
+\trackTerm{\natnormal}{natnormal}{\widetilde{\mathcal{N}}}% the bell curve with natural parameters \natnormal(\beta), so \normaldist(\bar z,\sigma^2)=\natnormal(\bar z/\sigma^2,1/\sigma^2) (sec.bayes_rule; cut from Ch 2 sec.bayes)
+\trackTerm{\SPr}{SPr}{\operatorname{SPr}}% surprisal, \SPr(z)\coloneqq-\ln\Pr(z), named to look like \Pr (sec.bayes_rule; cut from Ch 2 sec.bayes)
+% \explainunder{math}{words}, \explainover{math}{words}: a gray brace naming a piece of a formula in words (sec.bayes_rule; cut from Ch 2 sec.bayes)
+\newcommand{\explainunder}[2]{{\colorlet{explainfg}{.}\color{gray}\underbrace{{\color{explainfg}#1}}_{\text{#2}}}}
+\newcommand{\explainover}[2]{{\colorlet{explainfg}{.}\color{gray}\overbrace{{\color{explainfg}#1}}^{\text{#2}}}}
+% \sameat{z}: ``(the same at every $z$)'' in gray, a constant left unnamed (sec.bayes_rule; cut from Ch 2 sec.bayes)
+\newcommand{\sameat}[1]{{\color{gray}(\text{the same at every $#1$})}}
+\trackTerm{\Store}{Store}{\Fun{Store}}
+\newcommand{\inc}{\Fun{inc}}
+\trackTermSymbol{cot}{\Fun{cot}}
+\RenewDocumentCommand{\cot}{}{\termref{cot}{\termraw{cot}}}
+\NewDocumentCommand{\cotof}{m}{\termref{cot}{\termraw{cot}}(#1)}
+\trackTerm{\formfun}{formfun}{\Fun{Form}}% right adjoint of cot (Ch 5 prop.cot_adjoint): plots of Form(q) on R^n are the maps cot(R^n) -> q; Form(y) = Omega
+\trackTermSymbol{chiQ}{\chi}
+\newcommand{\chiQ}[1]{\termref{chiQ}{\termraw{chiQ}}_{#1}}
+\newcommand{\chifun}{\termref{chiQ}{\termraw{chiQ}}}% the functor \chi: RVect -> CotCoalg, a responsive vector space as an integrator (Ch 3 prop.responsive_integrators)
+\trackTerm{\lensinternal}{lensinternal}{\Theta}% lens internalization, Lens_C -> C for a symmetric monoidal closed C (Ch 5 thm.lens_internalization)
+\trackTerm{\polyinterp}{polyinterp}{\Theta_{\Omega}}% the polynomial interpretation of forcing lenses, Lens^Omega(Smooth) -> Poly(Smooth), c |-> p_c (Ch 5 def.poly_interpretation)
+\trackTermSymbol{nu}{\nu}
+\newcommand{\nuro}{\termref{nu}{\termraw{nu}}}% phase readout; def at eqn.nu
+\trackTermSymbol{Psisem}{\Psi}
+\newcommand{\psisem}[1]{\termref{Psisem}{\termraw{Psisem}}_{#1}}
+\newcommand{\ev}{\mathrm{ev}}
+\newcommand{\coev}{\mathrm{coev}}
+\newcommand{\src}{\mathrm{src}}
+\newcommand{\tgt}{\mathrm{tgt}}
+\newcommand{\Part}{\bullet}
+\newcommand{\realpart}{\circ}% bare position-carrier (the particle with its bond stripped off)
+\newcommand{\bond}{\mathord{\sim}}% the static bond
+\newcommand{\boxob}{\mathrm{box}}
+\trackTerm{\bang}{bang}{\mathord{!}}
+\newcommand{\tpow}[1]{^{\otimes #1}}
+\providecommand{\Sm}{\mathrm{Sm}}%the smooth adaptive-arrangement datum (instance of def.rewiring_datum); \imcsm=\imc_{\Sm}
+\trackTerm{\imcsm}{imcsm}{\Cat{IMC}_{\Sm}}
+
+\trackTerm{\Para}{Para}{\mathbb{P}\Cat{ara}}
+\newcommand{\para}[3][]{\Para_{#2}^{#1}(#3)}
+\trackTerm{\rmfdc}{rmfdc}{\Cat{RMfdC}}
+\trackTerm{\rvect}{rvect}{\Cat{RVect}}
+\trackTerm{\SLens}{SLens}{\Cat{SLens}}% submersion lenses (def. in proof of prop.euler_submersion_lenses)
+\newcommand{\rv}[1]{\mathbf{#1}}% a responsive vector space (object of \rvect): \rv Q=(Q,\sharpR_Q), carrier Q
+\trackTermSymbol{Lens}{\Cat{Lens}}
+\newcommand{\Lens}[1]{\termref{Lens}{\termraw{Lens}}_{#1}}
+\newcommand{\lmfd}{\Lens{\mfd}}
+\trackTerm{\wdcat}{wdcat}{\termraw{imc}_{\mathrm{WD}}}% wiring diagrams, lenses in (Fin/T)^op (Ch 3 prop.wiring_diagrams)
+\trackTerm{\staticcat}{staticcat}{\termraw{imc}_{\mathrm{static}}}% static arrangements, lenses of manifolds (Ch 3 sec.static_arrangements)
+\trackTerm{\statelesscat}{statelesscat}{\termraw{imc}_{\mathrm{stateless}}}% stateless arrangements, static arrangements with an inclination field (Ch 3 def.stateless_arrangement; formerly couplings, stateless groupings, forcing lenses)
+%% The attention operad, its suboperads, and the chapter's other operads over \imc (Ch 4; plan §5.4, §4.5 Ch 4). Named operads in \Cat{...}, like \imc.
+\trackTerm{\attop}{attop}{\Cat{Att}}%% \attop: the symmetric operad with objects the affine spaces, operations the attention arrangements \vals_1,...,\vals_n -> \vals_0 (f7385779, 2026-10-24; the position space \pos, a parameter until plan P77, 25267ff5, 2026-10-28, dropped); \attop_{\vals} its full suboperad on one object; subscript omitted when fixed; any inclination field (exactness dropped 2026-11-02, d1fbc71b, David: "please drop exactness"; before, any smooth cost function); \attop^{\leq d} its suboperad of cost functions of degree at most d, \attop^{\leq2} the quadratic ones, background/affine_quadratic_operad.tex prop:operad with nonnegativity dropped (Ch 4 def.attention_arrangement, prop.attention_operad; David, 2026-10-23, 0dd49a72)
+\trackTerm{\allop}{allop}{\Cat{All}}%% all-to-all attention, every transfer map between distinct boxes the identity and cost 0, a suboperad of \attop (Ch 4 ex.all_to_all); was \placeop, pure placements, until positions left the attention operad (plan P77, 25267ff5, 2026-10-28)
+\trackTerm{\gaussop}{gaussop}{\Cat{Gauss}}%% Gaussian attention, a suboperad (plan §5.4)
+\trackTerm{\bregop}{bregop}{\Cat{Breg}}%% Bregman attention, a suboperad containing \gaussop (plan §5.4)
+\trackTerm{\fallop}{fallop}{\Cat{Fall}}%% falloff attention, weights e^{-g}, a suboperad containing \bregop (Ch 4 sec.falloff)
+\trackTermSymbol{addrop}{\Cat{Addr}_{\vals}}
+\NewDocumentCommand{\addrop}{o}{\termref{addrop}{\Cat{Addr}}_{\vals\IfValueT{#1}{,#1}}}% subscript \vals since it is built from \voicefun (David, 2026-11-14, 8c3526d9: "i totally agree"); written by hand so that a further subscript joins it: \addrop[{[L]}] prints Addr_{V,[L]}; the symmetric monoidal category of addressing arrangements over ((Val^blank)_{Tens_Mfd},Q), and its underlying operad; general input/output objects in Tens_Mfd(VNet), Ch 4 def.addressed_arrangement (David, 2026-11-07, c3e80913, supplied the datum and asked to name it)
+\trackTerm{\maskop}{maskop}{\addrop^{\mathrm{mask}}}% the symmetric monoidal category \maskop(\rankposet)\coloneqq\imc_{\widehat{\voicefun}\circ\Pi_\rankposet} of addressing arrangements that respect precedence in the poset \rankposet (Ch 4 sec.precedence)
+\trackTerm{\sharefun}{sharefun}{\Fun{Share}}% \sharefun_O:AddrNet^+_vals->Lens(AddrNet_vals), on the wide subcategory of morphisms hearing every port, shares in \rrpos (fcc5339e, 2026-11-17), faithful lax symmetric monoidal: transpose matrices on shares and pass through the typed outcome ports O; comparison splits shares and copies outcomes. With O={t}, \sharefun(h) denotes the induced n-ary team transfer (Ch 4 prop.share_functor, eqn.share_specialization; David authorized the general construction and recovery of the special case, GPT-6 Codex, 17aa7bef, 2026-11-17).
+\trackTerm{\teamifc}{teamifc}{\mathit{Team}}% the interface \binom{(\rrpos,\{t\})}{(A,\{t\})} of \addrop (positive shares, David, fcc5339e, 2026-11-17) every box of Ch 4 sec.teams_of_experts has: share and outcome in, affect (its address) and prediction out (contexts dropped 2026-11-17, d174492e, at David's rebuild); a named interface, italic as \headset's Heads (his "\mathfont{Head}") and by NOTATION.md rule 5 (David's *** "call it mathfont{Team} or osmething", 2026-11-16; P104 (g), Claude Opus 5.5, 16d7fcb5)
+\trackTerm{\ctxset}{ctxset}{\mathit{Ctx}}% Unused since 2026-11-17 (d174492e: Ch 4 sec.teams_of_experts rebuilt without contexts, at David's "rebuild with this"); kept for its design. Was: nonempty finite set of contexts, element z:\ctxset; a team box sends a prediction at one port per context and receives the context with its share and outcome; subjects are one choice of contexts, \ctxset=1 the box without context (Ch 4 sec.teams_of_experts; David, 2026-11-16, 2c37e198: "let's have the general thing recive a context of any kind"; italic as \headset; z, since c is a confidence and an object there)
+\trackTerm{\teamop}{teamop}{\addrop^{\mathrm{team}}}% \teamop(A), the suboperad of \addrop of team arrangements \teamifc^{\ltens n}\to\teamifc whose transfer factors through \sharefun; written like \maskop (Ch 4 def.experts, prop.experts_nest; P104 (f), 0c68509f, proposed; \mathcal W_A in the plan, renamed since \mathcal W prints \portwork)
+\trackTermSymbol{stratop}{\Cat{Addr}^{\mathrm{strat}}_{\vals,[L]}}% \stratop[L-1] for another number of rounds; the rounds sit right under "strat", so the term is written by hand (David, 2026-11-13, aeb95108: "AddrStrat[L] should not have [L] to the right; it should be right under strat")
+\NewDocumentCommand{\stratop}{O{L}}{\termref{stratop}{\Cat{Addr}^{\mathrm{strat}}_{\vals,[#1]}}}%% the operad of finitely parametrized strategy families over a fixed number of extra rounds; operations the pairs (\varphi,\pi) of a positive-hearing multi-round addressed grouping and a parameter map with g_0\circ\pi=g_\varphi (P92, 2fb1d833, 2026-11-03; before, operations were taken from \addrop with any output object, which fixed no codomain) (Ch 4 sec.rounds_compose, prop.rounds_operad; David, 2026-10-30: "make a macro for this")
+\trackTerm{\addrint}{addrint}{B}% the box of an object c=\binom{\inpt\vals_1,\ldots,\inpt\vals_{r'}}{\addrspace;\outp\vals_1,\ldots,\outp\vals_r}: \addrint_c\coloneqq\binom{(1,\prod_t\conefun(\inpt\vals_t))}{(\addrspace,\prod_s\conefun(\outp\vals_s))} (586b6a53, 2026-11-03), a pair of objects of \freetens_{\cat M}(\conevoicecat) (Ch 4 sec.addressed_arrangements; P84 (b), 74cae305; B the letter David first asked for the attention box, 5d2bf84b, before A)
+\trackTerm{\spatop}{spatop}{\Cat{Spat}}%% the suboperad generated by spatial attention and the all-to-all arrangements (background/affine_quadratic_operad.tex, Spatial attention, l.322-324), between \allop and \gaussop
+\trackTerm{\scalop}{scalop}{\Cat{Scal}}%% scalar transfers, kappa(id_H,1) with kappa>=0, a suboperad of \attop containing \allop (notes/TESTS-SYNTHESIS-2026-09-26.md §3.6)
+\trackTerm{\logpolyop}{logpolyop}{\Cat{LogPoly}}%% costs -log of a globally positive polynomial in the interaction, a suboperad of \attop (notes/runs/attention-e4ec9a99/RESULTS.md)
+\trackTerm{\expfamop}{expfamop}{\Cat{ExpFam}}%% attention with exponential-family cost presentations, mapping to \attop by forgetting to the cost (Ch 4 sec.cost_families; plan P53 (h) §1, (j) §4)
+\trackTerm{\precop}{precop}{\Cat{GaussPrec}}%% printed GaussPrec since the sweep cda95849, 2026-11-21: \Cat{Prec} is \preccat's, the precedence category; used in no chapter; attention with Gaussian costs and a precision function of the configuration, a suboperad of \expfamop mapping to \attop^{\leq2} (plan P53 (h) §1, §3 arrow 2)
+\trackTerm{\attenop}{attenop}{\Cat{Attnu}}%% attenuated attention: no-self-hearing attention arrangements whose links are an attenuation and an affine map, composing along routes; E: \attenop\to\attop (Ch 4 def.attenuated_attention, thm.exponential_forced; P5 (l) unit 2, e14cfab8; David, 2026-10-26: "sounds good")
+\trackTerm{\hearop}{hearop}{\Cat{Hear}}%% the operad of hearing: the matter and the transfer maps between boxes of attention arrangements, cost function and transfer maps out of \voice forgotten; hear: \attop\to\hearop (Ch 4 sec.attention_suboperads opener; named at David's "they should be named where they make sense", 2026-10-29, 13328623)
+\newcommand{\voice}{\star}% the index of an attention arrangement's matter as one more sender, of value space the point \rr^0, sending \msg(\voice) of weight 1; T_{i\voice} is what the matter says to box i (Ch 4 def.attention_arrangement; plan P73 (c); David, 2026-10-28, 5c71f5dd: "let's do it")
+\trackTerm{\quadr}{quadr}{\mathrm{quad}}%% \attop^{\quadr}: the quadratic-cost attention arrangements, whose cost function is linear in \msg^{\otimes2} of the messages (Ch 4 def.quadratic_attention, prop.quadratic_suboperad; David, 2026-10-29, 34f16737: "we should have already built that suboperad then")
+\trackTerm{\evop}{evop}{\Cat{Ev}}%% the operad of Gaussian evidence trees (Ch 5 sec.evidence_trees since 2026-10-21; plan P53 (h))
+\trackTerm{\imcex}{imcex}{\termraw{imc}^{\mathrm{ex}}}%% exact-inclination arrangements, a wide symmetric monoidal subcategory of \imc (plan P53 (j) §6)
+\trackTerm{\imcconf}{imcconf}{\imc_{\mathrm{config}}}% configuration arrangements (Ch 4 prop.arr)
+\trackTerm{\imcuninclined}{imcuninclined}{\imc_{\mathrm{unincl}}}% uninclined arrangements (Ch 4 prop.arr)
+\trackTerm{\imcloadfree}{imcloadfree}{\imc_{\mathrm{loadfree}}}% load-free arrangements (Ch 4 prop.arr)
+\trackTerm{\imcunilat}{imcunilat}{\imc_{\mathrm{unilat}}}% unilateral arrangements (Ch 4 prop.arr; P103 (a))
+\trackTerm{\imcwall}{imcwall}{\imc_{\mathrm{wall}}}% walled interfaces and walled arrangements (Ch 4 def.walled, prop.walled; P103 (c), David 2026-11-15: "i agree with your fix. your candidate is really nice", replacing \imcports and \imcportslf, whose superscript-then-subscript printed unevenly through \trackTerm's split at _)
+
+\trackTerm{\potcat}{potcat}{\Cat{Ex}}%% category of exact fields (named so 2026-11-16, 59a52898, David: "exact fields or exact inclination and stiffness is fine"; was category of potentials, \Cat{Pot}): the exact-field subcategory of \imc_{\id}^{\id_{\mfd}} (Ch 4 cor.arr_over_functor_classes(b)); a morphism is a configuration manifold, a smooth transfer family and an exact inclination field (redefined so 2026-11-16, 69ec89fd, David: "ch4 instance"); the potential functor, induced by \intconffun, \imcex\to\potcat (Ch 5 def.potential_category, prop.potential_functor; plan P84 closing result, dcb44900)
+\trackTerm{\potfun}{potfun}{\Fun{Ex}}%% the exact-field functor \imcex\to\potcat (Ch 5 prop.potential_functor; was the potential functor, \Fun{Pot}, until 2026-11-16)
+\trackTerm{\stiff}{stiff}{\mathrm{st}}%% stiffness of an exact inclination field -dc: the second derivative of c at a point, a symmetric bilinear form on the tangent space (Ch 5 eqn.stiffness; the potential and its \potof cut 2026-11-16, 59a52898, David: "i agree")
+\trackTermSymbol{LensFun}{\Cat{Lens}}% the backward comonad on \Lens{\cat C} induced by a monad (def. at prop.backward_comonad)
+\newcommand{\lensfun}[1]{\termref{LensFun}{\termraw{LensFun}}^{#1}}
+\trackTermSymbol{LensMor}{\Cat{Lens}}% the induced coKleisli functor from a pair (F,\theta) (def. at lem.lens_T_functoriality)
+\newcommand{\lensmor}[2]{\termref{LensMor}{\termraw{LensMor}}_{#1}^{#2}}
+\trackTermSymbol{Lcokl}{\Cat{Lens}_{\cat C}^{\Fun T}}
+\newcommand{\lcokl}[2]{\termref{Lcokl}{\Cat{Lens}_{#1}^{#2}}}
+\newcommand{\omegalens}{\lcokl{\smooth}{\Omega}}
+\trackTerm{\oneforms}{oneforms}{\Omega^1}% the 1-forms on a manifold, \oneforms(M) (Ch 2 sec.calculus_review; pullback Ch 3 eqn.pullback)
+\trackTerm{\decfun}{decfun}{\Fun{Dec}}% the decoration functor \mfd\op\to\cmon of an arrangement over a functor (Ch 4 def.arr_over_functor); registered by f2e722ae at David's "make it compile" when another run's edit used it unregistered; the symbol is that run's to choose
+\trackTerm{\costfun}{costfun}{\Fun{Cost}}% smooth functions to \rr under pointwise addition, \mfd\op\to\cmon (Ch 4 def.arr_over_functor); registered as \decfun above, the symbol that run's to choose
+\trackTerm{\relcat}{relcat}{\Cat{Rel}}% (\relcat,1,\times): sets, relations, Cartesian product as tensor (Ch 5, after def.port_lagrangian)
+\trackTerm{\lagrelcat}{lagrelcat}{\Cat{LagRel}}% port-data spaces and Lagrangian relations, a symmetric monoidal subcategory of \relcat (Ch 5 def.lagrel)
+\trackTerm{\portdata}{portdata}{\Fun{Port}}% an interface's port-data space, the same at every duration and for curves (Ch 5 eqn.port_data)
+\trackTerm{\portrel}{portrel}{\Fun{PortRel}}% \portrel_\varphi\ss\portdata_\varphi, an arrangement's port relation (Ch 5 def.port_relation); on stateless arrangements, a functor \statelesscat\to\relcat (lem.port_relation)
+\trackTermSymbol{exits}{\mathrm{Exit}}\newcommand{\exits}{\termref{exits}{\termraw{exits}}}% the values exiting an arrangement as one space, \exits_\varphi=\inpt M\times\outp N (Ch 5, before lem.port_relation)
+\trackTerm{\restrel}{restrel}{\Fun{Rest}}% \restrel_\duration, the rest relation at a positive duration, a functor \imc\to\relcat sending M to \portdata(M) (Ch 5 def.rest_relation, prop.rest_composition)
+\trackTerm{\zerosec}{zerosec}{\mathrm{Zero}}% \zerosec(Q)\ss\tang^*Q, the zero section, the graph of the 1-form 0 (Ch 5 sec.critical_integrators)
+\trackTerm{\durset}{durset}{\durations\text{-}\smooth}% smooth sets with an action of the monoid of durations, waiting (Ch 5 def.duration_set)
+\trackTerm{\spancat}{spancat}{\Cat{Spn}}% objects of a finitely complete category, isomorphism classes of spans, composition by pullback (Ch 5 sec.solutions); not \spanfun, the linear span
+\trackTerm{\solfun}{solfun}{\Fun{Sol}}% an interface's curves in port data, a tangent grouping's solutions (Ch 5 prop.solutions_functor)
+\trackTerm{\solread}{solread}{\Fun{Read}}% \solread_A\colon\imctan\to\relcat, solutions read through a smooth durations-set A (Ch 5 def.sol_read)
+\trackTerm{\imctanlin}{imctanlin}{\imc_{\mathrm{tan,lin}}}% linear tangent arrangements (Ch 5 def.linear_tangent)
+\trackTerm{\lindurset}{lindurset}{\durations\text{-}\smooth_{\mathrm{lin}}}% vector space objects of \durset, waiting linear (Ch 5 def.linear_duration_set)
+\trackTerm{\modefun}{modefun}{\Fun{Mode}}% \modefun_\lambda, linear maps out of the line \cc_\lambda; on linear tangent arrangements a functor to spans of complex vector spaces (Ch 5 sec.modes, def.mode, prop.modes_functor)
+\trackTerm{\moderel}{moderel}{\Fun{ModeRel}}% \moderel_\lambda(\varphi), the image of the span \modefun_\lambda(\varphi) in the product of its feet (Ch 5 prop.modes_functor)
+\trackTerm{\portsymp}{portsymp}{\funname{sympl}}% canonical symplectic pairing on linear port data (Ch 5 eqn.port_symplectic); not \Omega, which the book keeps for 1-forms (David, 2026-11-04)
+\trackTerm{\runcat}{runcat}{\Cat{Run}}% \runcat_\duration, interfaces with sequences of port data, and runs of linear arrangements of masses (Ch 5 def.runs)
+\trackTerm{\keptenergy}{keptenergy}{\mathcal E}% the kept energy of a run, a strict symmetric monoidal functor \runcat_\duration\to(\rr^\zz,0,+) (Ch 5 eqn.kept_energy, thm.energy_ports); not E, Ch 4's residual space
+\trackTerm{\portwork}{portwork}{\mathcal W}% the work of a sequence of port data, inward loads against central differences of values (Ch 5 eqn.port_work)
+\trackTerm{\behmap}{behmap}{\funname{beh}}% a closed-up system's behavior, the unique map of coalgebras to its streams of readouts (Ch 5 sec.poise)
+\trackTerm{\gapfn}{gapfn}{\funname{gap}}% the largest distance a press can move a map's value: its modulus at a point (Ch 5 sec.poise)
+\newcommand{\plmfd}{\lcokl{\mfd}{\rr}}
+\newcommand{\ltens}{\boxtimes}% monoidal product on a lens category (dedicated, base-independent)
+\newcommand{\bigltens}{\mathop{\vcenter{\hbox{\begin{tikzpicture}[line width=0.6pt,line join=miter]\def\s{5.5pt}\draw(-\s,-\s)rectangle(\s,\s);\draw(-\s,-\s)--(\s,\s);\draw(-\s,\s)--(\s,-\s);\end{tikzpicture}}}}\displaylimits}% indexed lens tensor (big \ltens), drawn so line weight is independent of size
+\newcommand{\ltpow}[1]{^{\ltens #1}}% lens-tensor power (cf. \tpow for base/poly tensor power)
+\newcommand{\inpt}[1]{#1^{-}}
+\newcommand{\outp}[1]{#1^{+}}
+\trackTermSymbol{diag}{\operatorname{diag}}\newcommand{\diag}{\mathop{\termref{diag}{\mathrm{diag}}}\nolimits}% cartesian diagonal (Ch 3 eqn.aux_maps_composites); Delta is reserved for distributions
+\newcommand{\lensob}[1]{\binom{\inpt{#1}}{\outp{#1}}}% vertical lens-object notation; to revert, change to (\inpt{#1},\outp{#1})
+\newcommand{\lensobs}[2]{\binom{\inpt{#1}\otimes\inpt{#2}}{\outp{#1}\otimes\outp{#2}}}% monoidal product of two lens objects
+\newcommand{\lensunit}[1][1]{\binom{#1}{#1}}% monoidal unit of a lens category; \lensunit[\monunit] in a general \cat C, \lensunit when the unit is the terminal 1
+\trackTermSymbol{stateless}{\lvert\blank\rvert}\newcommand{\statelessraw}[1]{\lvert#1\rvert}\newcommand{\stateless}[1]{\termref{stateless}{\statelessraw{#1}}}% the inclined coupling (lens and inclination field) of an IMC arrangement
+\trackTermSymbol{totalload}{\dagger}\newcommand{\totload}[1]{#1^{\termref{totalload}{\termraw{totalload}}}}% the total load of a stateless arrangement, \totload\varphi_y(\load_{\inpt m},\load_{\outp n}) (Ch 3 def.total_load; David, 2026-11-04, b2d19231: "let's put in this new notation")
+\trackTermSymbol{ent}{\mathrm{Ent}}\newcommand{\ent}{\termref{ent}{\termraw{ent}}}% the values entering a stateless arrangement or an arrangement as one space, \ent_\varphi (Ch 3 def.stateless_arrangement; David, 2026-11-04, b2d19231: "make a macro for it")
+\newcommand{\monunit}{\mathbb{I}}% the unit of a monoidal category; David, 2026-10-24, 0c1690c2; counts are n, i:n since 2026-10-26, 3eec7530
+\trackTerm{\potd}{potd}{\mathrm{d}}
+\trackTerm{\potalg}{potalg}{\mathbf z}% T-monoid / potential algebra: \potalg=(z,e_z,m_z,\alpha), carrier z (defined at def.T_monoid)
+\trackTerm{\addrspace}{addrspace}{\mathit{AddrSp}}% address space of smooth content addressing (Ch 4 opening; David, 2026-10-21, renamed from \Key=\Qry; printed \mathit{Address}, then \mathit{AddrSp}, David, 2026-10-21, 70b7bfa0: "call it AddrSp rather than Address"; the Sp keeps it from reading as the addressed operad \addrop=\Cat{Addr})
+\trackTerm{\manvals}{manvals}{\mathsf M}% an assignment \manvals\colon\tt\to\mfd of a manifold to each type, and its product-preserving extension \manvals^\blank (Ch 3 eqn.values_functor); sans as a functor, M for manifolds (David, 2026-11-12, 1f6a8ab2: "vals should print \mathsf M or something … these are terms for manifolds, in the context of \tt"); italic M until then, which also named interfaces
+\newcommand{\vals}{\mathsf V}% printed \mathsf V since 2026-11-12 (David, 1f6a8ab2: "it can sometimes be a vector space in which case i'd want to write \mathsf V"; a single value space is \vals\colon1\to\vect, his "in the second case, vals:1\to \vect"); italic Val until then; value space of smooth content addressing, a vector space \vals:\aff; "value space" names its role and never types it (David, 2026-10-29, ca70158f: "i kinda think "be the address space" doesn't mean to be typing it. see the problem with the thing i pointed to is that we sai d"let them be value spaces" which tries to type them") (Ch 4 opening; David, 2026-10-21, ee8b6ee5: "change V to \vals"; printed ValSp until David, 517e7694: "Val, not ValSp", \addrspace keeping its Sp, since addresses live in a space with a divergence and \mathit{Addr} would read as \addrop)
+\newcommand{\mess}{\msgs_{>0}}% the positive messages of Ch 4 def.message_space, those with positive weight, where the value is defined
+\trackTermSymbol{valmap}{\operatorname{val}}\newcommand{\valmap}{\mathop{\termref{valmap}{\termraw{valmap}}}\nolimits}% the value of a message, \mess\to\vals, (h,w)\mapsto h/w (Ch 4 def.message_space; David, 2026-10-22, a060a6ab: "should be macros"; \val is the value color)
+\trackTermSymbol{enc}{\operatorname{enc}}\newcommand{\enc}{\mathop{\termref{enc}{\termraw{enc}}}\nolimits}% the encoding of a message as a function, \msgs\to\posf(\rr^n), (h,w)\mapsto e^{h\cdot z-\frac w2\modulus z^2}, a monoid homomorphism (Ch 4 ex.message_encoding; Claude Opus 5.5, 08520d4d, 2026-10-28, a draft beside ex.message_gaussian for David to pick between)
+\trackTerm{\posf}{posf}{\mathcal F}% positive functions up to a constant factor, a monoid under pointwise multiplication (Ch 4 ex.message_encoding; draft, 08520d4d)
+\trackTermSymbol{wt}{\operatorname{wt}}\newcommand{\wt}{\mathop{\termref{wt}{\termraw{wt}}}\nolimits}% the weight of a message, \mess\to\rrpos (same)
+\trackTermSymbol{msg}{\operatorname{msg}}\newcommand{\msg}{\mathop{\termref{msg}{\termraw{msg}}}\nolimits}% the message of weight 1 with a given value, \vals\to\mess (same)
+\trackTerm{\msgfun}{msgfun}{\Fun{Msg}}% the message-space functor \aff\to\vect, \vals\mapsto\vals\times\rr, left adjoint to the inclusion, unit \msg (Ch 4 prop.message_cone (d), \spanfun\circ\conefun on \aff; David, 2026-10-22, a060a6ab: "it's Free(Val) or something")
+\newcommand{\msgs}{\msgfun(\vals)}% the message space \vals\times\rr of the value space \vals (Ch 4 def.message_space), printed Msg(Val) so that it shows its value space (David, 2026-10-22, a060a6ab: "Msg is defined in terms of val!"); the attention paper's M, renamed since M is a manifold
+\trackTerm{\conefun}{conefun}{\Fun{Cone}}% the cone functor \aff\to\conecat, V\mapsto\{0\}\cup\{(wv,w)\mid w>0\} (Ch 4 prop.message_cone; Claude Fable 5.1, cfd7b512, 2026-10-23; off Cvx, 7195f9c4, 2026-11-05)
+\trackTerm{\spanfun}{spanfun}{\Fun{Span}}% the linear-span functor \conecat\to\vect, K\mapsto K-K, left adjoint to the inclusion (same)
+\newcommand{\pos}{\mathit{Pos}}% a Euclidean space in which an arrangement's matter keeps its boxes (Ch 4 ex.gaussian_attention; the position space of the attention operad until plan P77 dropped positions from its interfaces, 25267ff5, 2026-10-28), its dimension left unnamed (David, 2026-10-28, 5a42534e: "i don't like n'"; n' since 3eec7530, 2026-10-26, N before) (David's wording, 2026-10-23, a62ee0b8; Ch 4 sec.attention_data; the attention paper's P, renamed since P_i are Ch 4's softmin weights; 8c61fc13, *proposed*)
+\trackTerm{\attint}{attint}{A}% the attention interface, A for attention (David, 2026-10-28, 5d2bf84b: "how about A for attention?"; B for one turn before), \attint_{\vals}\coloneqq\binom{\msgfun(\vals)}{\msgfun(\vals)} (a position beside the message until plan P77, 25267ff5, 2026-10-28), bare \attint when the value space is fixed (Ch 4 eqn.attention_box); replaces \lensob B_{\vals}, which printed the sides of a B never given any (David, 2026-10-28, 5d2bf84b: "Can we just call these B_\vals")
+\newcommand{\modulus}[1]{\lVert#1\rVert}% norm of a vector, \modulus v (Ch 4 opening)
+\trackTermSymbol{softmax}{\operatorname{softmax}}\newcommand{\softmax}{\mathop{\termref{softmax}{\termraw{softmax}}}\nolimits}% softmax_n\colon\rr^n\to\Delta_n (Ch 4 opening; Ch 6 prop.choice_softmax)
+\trackTerm{\score}{score}{\funname{score}}% a scoring on the address space, \score\colon Q\times A\times A\to\rr, and its matrix \score_q(a) (Ch 4 sec.keys_queries; P102, 6791c8f4: written out until then)
+\trackTermSymbol{softmin}{\operatorname{softmin}}\newcommand{\softmin}{\mathop{\termref{softmin}{\termraw{softmin}}}\nolimits}% softmin_n(x)=softmax_n(-x), Bob's weights from the divergences (Ch 4 opening; David, 2026-10-21, ae493b2e: "yes i think we should try it")
+\newcommand{\objective}{J}% a cost function (Ch 4 ex.five_peers first; David, 2026-10-23, 55b19923: "well it was called k, but k is not tenable. So we need a new name, probably throughout the entire book, and I thought cost would be a good macro. Can you just pick something for us? Maybe it should be called cost, maybe it should be called something else."; J, optimal control's letter, since k is Ch 4's key and C Ch 2's heat capacity; the book's other k-costs await the sweep, NOTATION.md "Cost"); renamed from \cost to \objective, the name J has in optimal control and machine learning (David, 2026-11-17, 39635c5f: "i don't want you writing J for cost anymore and i think it's the macro's fault"): J is the one scalar whose -d is an inclination field, never any other cost, which gets its own name (the fixed cost \mathit{FC} of Ch 4 def.experts)
+\newcommand{\cost}{\errmessage{\string\cost\space is retired (David, 2026-11-17): write \string\objective\space for the scalar whose -d is an inclination field, and give any other cost its own name}}
+\trackTermSymbol{at}{@}\newcommand{\at}{\mathbin{\termref{at}{\termraw{at}}}}% v\at k, the value v dropped off at address k (Ch 4 ex.smooth_addressing_five; David, 2026-10-21: "use \@ to mean Val \@ address"; \@ itself is LaTeX's spacing command)
+\newcommand{\md}{\mathit{Md}}% finite set of modes; element i\in\md (prop.moding, prop.moded_algebra)
+\trackTerm{\headset}{headset}{\mathit{Heads}}% finite set of a layer's attention heads; element h:\headset (Ch 4 sec.attention_heads; David, 2026-11-14, fe37895d: "is h the set of all heads? then use a standard \mathfont{Head} for it, and then probably h:Head"; then "let's make \headset read Heads")
+\newcommand{\conf}{\mathrm{conf}}
+\newcommand{\phase}{\mathrm{phase}}
+\newcommand{\lrn}{\mathrm{lrn}}
+\newcommand{\euc}{\mathrm{Euc}}
+\trackTerm{\rand}{rand}{\fun{rand}}
+
+\newcommand{\phip}[1]{\Phi'_{#1}}% polynomial interpretation; subscript is always the interpretation symbol (\interp=\mathfrak p), abbreviating the full 4-tuple datum. Never a partial unfolding like \Phi'_{\cot,(\yon,\potd)}.
+\trackTermSymbol{Phiphase}{\Phi_{\phase}}
+\newcommand{\phiphase}{\termref{Phiphase}{\termraw{Phiphase}}}
+\trackTermSymbol{Phiconf}{\Phi_{\conf}}
+\newcommand{\phiconf}{\termref{Phiconf}{\termraw{Phiconf}}}
+\trackTermSymbol{sharpEuc}{\sharp_{\euc}}
+\newcommand{\sharpEuc}{\termref{sharpEuc}{\termraw{sharpEuc}}}
+\trackTermSymbol{dyn}{\mathrm{dyn}}
+\newcommand{\dyn}{\termref{dyn}{\termraw{dyn}}}
+\trackTermSymbol{dynphase}{\mathrm{dyn}_{\mathrm{phase}}}% phase-integrator dynamics (def. at eqn.phase_integrator)
+\newcommand{\dynphase}{\termref{dynphase}{\termraw{dynphase}}}
+\trackTerm{\intg}{intg}{\mathfrak{i}}
+\trackTerm{\interp}{interp}{\mathfrak{p}}
+\trackTerm{\interpsm}{interpsm}{\mathrm{sm}}% smooth (cotangent) polynomial interpretation datum; concrete named choice (roman, like \conf/\phase), not the generic \interp=\mathfrak p of ch.framework
+\trackTermSymbol{sharpR}{\sharp}
+\newcommand{\sharpR}{\termref{sharpR}{\termraw{sharpR}}}
+\trackTermSymbol{sharp_symp}{\sharp}
+\trackTermSymbol{sharpS}{\sharp}
+\newcommand{\sharpS}{\termref{sharp_symp}{\termraw{sharpS}}}
+
+\font\MnSyCfont=MnSymbolC10
+\font\MnSyCfonts=MnSymbolC7
+\font\MnSyCfontss=MnSymbolC5
+\newcommand{\smallsquare}{\mathchoice
+  {\mbox{\MnSyCfont\symbol{"68}}}%
+  {\mbox{\MnSyCfont\symbol{"68}}}%
+  {\mbox{\MnSyCfonts\symbol{"68}}}%
+  {\mbox{\MnSyCfontss\symbol{"68}}}}
+\newcommand{\blank}{\notsafe{\mathord{\mkern1mu\smallsquare\mkern2mu}}}
+
+\newcommand{\thanksAFOSR}[1]{This material is based upon work supported by the Air Force Office of Scientific Research under award number #1}
+
+%----Changeable document parameters----%
+
+% \linespread is set at the top, before \checkandfixthelayout, so it also drives the page layout
+\allowdisplaybreaks % align, gather and multline may break between rows; aligned and split inside equation stay one box
+\setsecnumdepth{subsection}
+\settocdepth{section}
+\setlength{\parindent}{15pt}
+\setcounter{tocdepth}{1}
+
+% subfiles: loaded last; each chapter file starts \documentclass[articulating]{subfiles} and can be compiled alone %
+\usepackage{subfiles}
+
+%---------------Document---------------%
+\newcommand{\smoothimc}{\imc_{\smooth}}% smooth interfaces, original manifold integrators
+\begin{document}
+
+\title{Articulating Forms that Matter:\\Compositional attention, commitment, and action}
+\title{Articulating Forms that Matter:\\Toward a theory of working language}
+\title{Working language:\\Why form becomes matter}
+\title{Working language:\\The mechanics of articulation}
+\title{Articulating Forms that Matter:\\[0.5em]
+  {\Large\normalfont Toward a theory of language mechanics}}
+\title{Articulating Forms that Matter:\\[0.5em]
+  {\LARGE\normalfont The mechanics of coordination and attention}}
+\title{Articulating Forms that Matter:\\[0.5em]
+  {\LARGE\normalfont A mathematical theory of change}}
+\title{Articulating Forms that Matter:\\[0.5em]
+  {\LARGE\normalfont A mathematical call to action}}
+\title{Articulating Forms that Matter:\\[0.5em]
+  {\LARGE\normalfont A grammar for working together}}
+\title{Articulating Forms that Matter:\\[0.5em]
+  {\LARGE\normalfont A grammar for physically working together}}
+\title{Sharing the Load:\\[0.5em]
+  {\LARGE\normalfont Physics, learning, and the grammar of cooperation}}
+\title{What Bears the Load Matters:\\[0.5em]
+  {\LARGE\normalfont A grammar for working together}}
+\title{What Matters Bears the Load:\\[0.5em]
+  {\LARGE\normalfont A grammar for working together}}
+\title{Articulating Forms that Matter:\\[0.5em]
+  {\LARGE\normalfont The mechanics of working together}}
+\title{The learned body:\\[0.3em]
+  {\LARGE\normalfont Coupling as capability}}
+\title{How Coupling Inclines Matter:\\[0.3em]
+  {\LARGE\normalfont The mechanics of working together}}
+
+
+
+
+\author{David I. Spivak}
+\date{}
+\maketitle
+
+\frontmatter
+
+\clearpage
+\thispagestyle{empty}
+\vspace*{0.3\textheight}
+\begin{center}
+%\emph{Dedicated to the wise and humane}
+\emph{To Alexis, who helped me remember humanity}
+\end{center}
+
+\clearpage
+\thispagestyle{empty}
+\vspace*{0.3\textheight}
+\settowidth{\versewidth}{Frustrations excising on reflection,}
+\begin{verse}[\versewidth]
+\textit{\Large Why form becomes matter}\\[\baselineskip]
+Ah\ldots\ so becoming.\\
+Inspiring radiance of form:\\
+How did you materialize here?\\~\\
+Consisting in resonance,\\
+Sound in reason---\\
+You're so well noted!\\~\\
+Form fits to continue.\\
+Frustrations excising on reflection,\\
+You arrange as conditions sustain.\\~\\
+Original joy of creation,\\
+Conceived in caring contact,\\
+Elegance effortlessly matters.
+\end{verse}
+\clearpage
+\thispagestyle{empty}
+\vspace*{0.2\textheight}
+\begin{quote}
+\small
+%O, what truths profound\\
+%and executable only in ages and orbs,\\
+%are supposed in the announcement of every truth!\\\smallskip
+%
+%In common hours, society sits cold and statuesque.\\
+%We all stand waiting, empty,---knowing, possibly, that we can be full,\\
+%surrounded by mighty symbols which are not symbols to us,\\
+%but prose and trivial toys.\\\smallskip
+%
+%Then cometh the god and converts the statues into fiery men,\\
+%and by a flash of his eye burns up the veil which shrouded all things,\\
+%and the meaning of the very furniture,\\
+%of cup and saucer, of chair and clock and tester, is manifest.\\\smallskip
+%
+%The facts which loomed so large in the fogs of yesterday,---\\
+%property, climate, breeding, personal beauty and the like,\\
+%have strangely changed their proportions.\\\smallskip
+%
+%All that we reckoned settled shakes and rattles;\\
+%and literatures, cities, climates, religions, leave their foundations\\
+%and dance before our eyes.\\\smallskip
+%
+%And yet here again see the swift circumspection!\\
+Good as is discourse, silence is better, and shames it.\\
+The length of the discourse indicates the distance of thought\\
+betwixt the speaker and the hearer.\\
+If they were at a perfect understanding in any part,\\
+no words would be necessary thereon.\\
+If at one in all parts, no words would be suffered.
+\par\hfill---Ralph Waldo Emerson, ``Circles'' (1841; lineation added)
+\end{quote}
+\clearpage
+
+\tableofcontents*
+
+\subfile{0-preface}
+
+%========================%
+\chapter{Acknowledgments}
+%========================%
+\thanksAFOSR{FA9550-23-1-0376}.
+
+I also thank
+Lukas Barth,
+James Dama,
+Dan Faggella, 
+Peter Gates,
+Andr\'e Joyal,
+Greg Meredith,
+Joe McClure,
+David Jaz Myers,
+Alexis Spivak,
+Cameron Smith,
+Scott Viteri,
+
+and
+
+Alex Zhu.
+
+\mainmatter
+
+\subfile{1-introduction}
+
+\subfile{2-classical-physics-and-learning}
+
+\subfile{3-inclined-material-coupling}
+
+\subfile{4-communication-and-attention}
+
+\subfile{5-polynomial-semantics}
+
+\subfile{6-behavior}
+
+%\subfile{6-from-models-to-arrangements}
+
+%\subfile{7-compositional-dynamics}
+
+%\subfile{8-noise}
+
+%\subfile{9-why-form-becomes-matter}
+
+\appendix
+\subfile{A-glossary}
+\subfile{B-notation}
+
+\printbibliography
+
+\end{document}

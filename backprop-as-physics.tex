@@ -1,0 +1,792 @@
+\documentclass[11pt, oneside, article]{memoir}
+
+\linespread{1.15}\selectfont % set leading before the layout, so it is computed on the real \baselineskip
+\settrims{0pt}{0pt}
+\settypeblocksize{*}{35.5pc}{*}
+\setlrmargins{*}{*}{1}
+\setulmarginsandblock{0.85in}{0.85in}{*}
+\setheadfoot{\onelineskip}{2.66\onelineskip}
+\setheaderspaces{*}{1.5\onelineskip}{*}
+\checkandfixthelayout[lines] % round textheight to a whole number of lines
+
+\makepagestyle{backprop}
+\makeevenhead{backprop}{\small\slshape\leftmark}{}{\small\slshape\rightmark}
+\makeoddhead{backprop}{\small\slshape\leftmark}{}{\small\slshape\rightmark}
+\makeevenfoot{backprop}{}{\thepage}{}
+\makeoddfoot{backprop}{}{\thepage}{}
+\makeheadrule{backprop}{\textwidth}{\normalrulethickness}
+\makepsmarks{backprop}{%
+  \nouppercaseheads
+  \createmark{chapter}{left}{shownumber}{}{.\enspace}%
+  \createmark{section}{right}{shownumber}{}{.\enspace}%
+}
+\pagestyle{backprop}
+
+\usepackage{amsthm}
+\usepackage{mathtools}
+
+\usepackage[inline]{enumitem}
+\usepackage{calc}
+\usepackage{ifthen}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+
+\usepackage[
+  backend=biber, style=alphabetic, backref=true, maxbibnames=10,
+  giveninits=true, date=year, urldate=iso, seconds=true, isbn=false
+]{biblatex}
+\addbibresource{Library20261228.bib}
+\DeclareNumChars*{:}
+\DeclareFieldFormat[misc,online,unpublished]{title}{\mkbibquote{#1\isdot}}
+\AtBeginBibliography{\raggedright}
+\AtEveryBibitem{%
+  \clearfield{eprintclass}%
+  \iffieldundef{doi}
+    {\iffieldundef{eprint}{}{\clearfield{url}\clearfield{urlyear}}}
+    {\clearfield{eprint}\clearfield{url}\clearfield{urlyear}}%
+}
+\usepackage[bookmarks=true, colorlinks=true, linkcolor=blue!50!black,
+citecolor=orange!50!black, urlcolor=orange!50!black, pdfencoding=unicode]{hyperref}
+\usepackage{xurl}
+\usepackage[capitalize]{cleveref}
+
+\usepackage{tikz}
+\usepackage{pdflscape}
+\usepackage{afterpage}
+
+\usepackage{amssymb}
+\usepackage{newpxtext}
+\usepackage[varg,bigdelims]{newpxmath}
+\usepackage{mathrsfs}
+\usepackage{dutchcal}
+\usepackage[scaled=0.95]{helvet}
+\DeclareMathAlphabet{\mathsf}{T1}{phv}{m}{n}
+\usepackage{fontawesome}
+\usepackage{ebproof}
+\usepackage{stmaryrd}
+
+% cleveref %
+  \newcommand{\creflastconjunction}{, and\nobreakspace}
+  \crefformat{enumi}{\card#2#1#3}
+  \crefalias{chapter}{section}
+
+% hyperref %
+  \hypersetup{final}
+
+% enumitem %
+  \setlist{nosep}
+  \setlistdepth{6}
+
+% tikz %
+
+\input{articulating-tikz.tex}
+
+% amsthm %
+\usepackage{aliascnt}
+
+\theoremstyle{definition}
+\newtheorem{definitionx}{Definition}[section]
+\crefname{definitionx}{Definition}{Definitions}
+
+\newaliascnt{examplex}{definitionx}
+\newtheorem{examplex}[examplex]{Example}
+\aliascntresetthe{examplex}
+\crefname{examplex}{Example}{Examples}
+
+\newaliascnt{warning}{definitionx}
+\newtheorem{warning}[warning]{Warning}
+\aliascntresetthe{warning}
+\crefname{warning}{Warning}{Warnings}
+
+\newaliascnt{remarkx}{definitionx}
+\newtheorem{remarkx}[remarkx]{Remark}
+\aliascntresetthe{remarkx}
+\crefname{remarkx}{Remark}{Remarks}
+
+\newaliascnt{notation}{definitionx}
+\newtheorem{notation}[notation]{Notation}
+\aliascntresetthe{notation}
+\crefname{notation}{Notation}{Notations}
+
+\newaliascnt{conventionx}{definitionx}
+\newtheorem{conventionx}[conventionx]{Convention}
+\aliascntresetthe{conventionx}
+\crefname{conventionx}{Convention}{Conventions}
+
+\theoremstyle{plain}
+
+\newaliascnt{theorem}{definitionx}
+\newtheorem{theorem}[theorem]{Theorem}
+\aliascntresetthe{theorem}
+\crefname{theorem}{Theorem}{Theorems}
+
+\newaliascnt{proposition}{definitionx}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\crefname{proposition}{Proposition}{Propositions}
+
+\newaliascnt{corollary}{definitionx}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+\crefname{corollary}{Corollary}{Corollaries}
+
+\newaliascnt{lemma}{definitionx}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\crefname{lemma}{Lemma}{Lemmas}
+
+\newaliascnt{fact}{definitionx}
+\newtheorem{fact}[fact]{Fact}
+\aliascntresetthe{fact}
+\crefname{fact}{Fact}{Facts}
+
+\newaliascnt{conjecture}{definitionx}
+\newtheorem{conjecture}[conjecture]{Conjecture}
+\aliascntresetthe{conjecture}
+\crefname{conjecture}{Conjecture}{Conjectures}
+
+\newtheorem*{theorem*}{Theorem}
+\newtheorem*{proposition*}{Proposition}
+\newtheorem*{corollary*}{Corollary}
+\newtheorem*{lemma*}{Lemma}
+\newtheorem*{warning*}{Warning}
+
+\newenvironment{example}
+  {\pushQED{\qed}\renewcommand{\qedsymbol}{$\lozenge$}\examplex}
+  {\popQED\endexamplex}
+
+ \newenvironment{remark}
+  {\pushQED{\qed}\renewcommand{\qedsymbol}{$\lozenge$}\remarkx}
+  {\popQED\endremarkx}
+
+  \newenvironment{definition}
+  {\pushQED{\qed}\renewcommand{\qedsymbol}{$\lozenge$}\definitionx}
+  {\popQED\enddefinitionx}
+
+  \newenvironment{convention}
+  {\pushQED{\qed}\renewcommand{\qedsymbol}{$\lozenge$}\conventionx}
+  {\popQED\endconventionx}
+
+%--------Single symbols--------%
+
+\DeclareSymbolFont{stmry}{U}{stmry}{m}{n}
+\DeclareMathSymbol\fatsemi\mathop{stmry}{"23}
+
+\DeclareFontFamily{U}{mathx}{\hyphenchar\font45}
+\DeclareFontShape{U}{mathx}{m}{n}{
+      <5> <6> <7> <8> <9> <10>
+      <10.95> <12> <14.4> <17.28> <20.74> <24.88>
+      mathx10
+      }{}
+\DeclareSymbolFont{mathx}{U}{mathx}{m}{n}
+\DeclareFontSubstitution{U}{mathx}{m}{n}
+\DeclareMathAccent{\widecheck}{0}{mathx}{"71}
+
+%--------Renewed commands--------%
+
+\renewcommand{\ss}{\subseteq}
+
+%--------Other Macros--------%
+
+\DeclarePairedDelimiter{\present}{\langle}{\rangle}
+\DeclarePairedDelimiter{\pairing}{\langle}{\rangle}
+\DeclarePairedDelimiter{\copair}{[}{]}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\DeclarePairedDelimiter{\corners}{\ulcorner}{\urcorner}
+\DeclarePairedDelimiter{\ihom}{[}{]}
+\DeclarePairedDelimiter{\absval}{\lvert}{\rvert}
+
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Iso}{Iso}
+\DeclareMathOperator{\Mor}{Mor}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\cod}{cod}
+\DeclareMathOperator{\idy}{idy}
+\DeclareMathOperator*{\colim}{colim}
+\DeclareMathOperator*{\argmin}{argmin}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\ob}{Ob}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\el}{El}
+
+\newcommand{\cat}[1]{\mathcal{#1}}
+\newcommand{\Cat}[1]{\mathsf{#1}}
+\newcommand{\ifacename}[1]{\mathit{#1}}
+\newcommand{\boxname}[1]{\mathtt{#1}}
+\newcommand{\funname}[1]{\mathit{#1}}
+\newcommand{\fun}[1]{\mathtt{#1}}
+\newcommand{\Fun}[1]{\text{\normalfont\textsf{#1}}}
+
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\then}{\mathbin{\fatsemi}}
+
+\newcommand{\too}{\longrightarrow}
+\newcommand{\To}[2][]{\xrightarrow[#1]{#2}}
+\renewcommand{\Mapsto}[1]{\xmapsto{#1}}
+\newcommand{\from}{\leftarrow}
+\newcommand{\From}[1]{\xleftarrow{#1}}
+\newcommand{\inj}{\hookrightarrow}
+\newcommand{\surj}{\twoheadrightarrow}
+\newcommand{\tto}{\rightrightarrows}
+\renewcommand{\iff}{\Leftrightarrow}
+\newcommand{\card}{\,^{\#}}
+\makeatletter
+\newcommand{\leftvec}[1]{\mathpalette\leftvec@{#1}}
+\newcommand{\leftvec@}[2]{\reflectbox{$\m@th#1\vec{\reflectbox{$\m@th#1#2$}}$}}
+\makeatother
+\newcommand{\bk}[2]{#1[#2]}
+
+\newcommand{\inv}{^{-1}}
+\newcommand{\op}{^\tn{op}}
+
+\newcommand{\tn}[1]{\textnormal{#1}}
+
+\newcommand{\nn}{\mathbb{N}}
+\newcommand{\rr}{\mathbb{R}}
+\newcommand{\rrpos}{\rr_{>0}}
+\newcommand{\rrnn}{\rr_{\ge 0}}
+\newcommand{\zz}{\mathbb{Z}}
+\newcommand{\cc}{\mathbb{C}}
+\newcommand{\circlemfd}{S^1}
+
+\newcommand{\finset}{\Cat{Fin}}
+\newcommand{\smset}{\Cat{Set}}
+\newcommand{\smsetiso}{\Cat{Set}_\cong}
+\newcommand{\smcat}{\Cat{Cat}}
+
+\newcommand{\List}{\Fun{List}}
+
+\newcommand{\yon}{\mathcal{y}}
+\newcommand{\poly}{\Cat{Poly}}
+
+% lenses
+\newcommand{\biglens}[2]{
+     \begin{bmatrix}{\vphantom{f_f^f}#2} \\ {\vphantom{f_f^f}#1} \end{bmatrix}
+}
+\newcommand{\littlelens}[2]{
+     \begin{bsmallmatrix}{\vphantom{f}#2} \\ {\vphantom{f}#1} \end{bsmallmatrix}
+}
+\newcommand{\lens}[2]{
+  \relax\if@display
+     \biglens{#1}{#2}
+  \else
+     \littlelens{#1}{#2}
+  \fi
+}
+
+\newcommand{\qand}{\quad\text{and}\quad}
+\newcommand{\qqand}{\qquad\text{and}\qquad}
+\newcommand{\qqwhere}{,\quad\textit{where}\qquad}
+\newcommand{\qqthus}{\qquad\text{thus}\qquad}
+\newcommand{\qqwhen}{\qquad\text{when}\qquad}
+
+\newcommand{\coalg}{\tn{-}\Cat{Coalg}}
+\newcommand{\alg}{\tn{-}\Cat{Alg}}
+\newcommand{\Coalg}{\Fun{Coalg}}
+
+\newcommand{\smooth}{\Cat{Smooth}}
+\newcommand{\cart}{\Cat{Cart}}
+\newcommand{\open}{\mathcal{O}}
+\newcommand{\restrict}[1]{\big|_{#1}}
+\newcommand{\mfd}{\Cat{Mfd}}
+\newcommand{\vect}{\Cat{Vect}}
+\newcommand{\rvect}{\Cat{RVect}}
+\newcommand{\vectiso}{\vect_\cong}
+\newcommand{\aff}{\vect_{\mathrm{aff}}}
+
+\newcommand{\tang}{\Fun{T}}
+\newcommand{\tangroupoid}{\mathbb{T}}
+\DeclareMathOperator{\dnc}{DNC}
+\newcommand{\src}{\mathrm{src}}
+\newcommand{\tgt}{\mathrm{tgt}}
+\newcommand{\zerosec}{\mathrm{Zero}}
+\newcommand{\oneforms}{\Omega^1}
+\newcommand{\load}{\xi}
+\newcommand{\effort}{\omega}
+\newcommand{\mom}{p}
+\newcommand{\conf}{\mathrm{conf}}
+\newcommand{\phase}{\mathrm{phase}}
+\newcommand{\dyn}{\mathrm{dyn}}
+%\newcommand{\tandyn}{\Cat{Dyn}_{\tan}}
+\newcommand{\dynphase}{\dyn_{\phase}}
+\newcommand{\sharpR}{\sharp}
+\newcommand{\sharpS}{\sharp}
+\newcommand{\euc}{\mathrm{Euc}}
+\newcommand{\sharpEuc}{\sharp_{\euc}}
+\newcommand{\etaLR}{\eta_{\mathrm{LR}}}
+\newcommand{\objective}{J}
+\newcommand{\expect}{\mathbb{E}}
+
+\newcommand{\durations}{\mathcal T}
+\newcommand{\duration}{\tau}
+\newcommand{\durationderivative}{\Fun{D}_0}
+%\newcommand{\intg}{\mathfrak{i}}
+\newcommand{\intg}{\mathrm{intg}} %
+\newcommand{\intcat}{\Cat{Intg}}
+\newcommand{\unitalint}{\intcat_{\mathrm{u}}}
+\newcommand{\cautint}{\intcat_{\mathrm{caut}}}
+\newcommand{\tanint}{\intcat_{\mathrm{tan}}}
+\newcommand{\steptanint}{\tanint^{\mathrm{step}}}
+\newcommand{\stepmap}{e}
+\newcommand{\eulerfamily}{\Fun{E}}
+\newcommand{\rkfun}{\Fun{RK}}
+\newcommand{\roundint}[1]{\intcat^{[#1]}}
+\newcommand{\subdivide}{\Fun{sub}}
+
+\newcommand{\Para}{\mathbb{P}\Cat{ara}}
+\newcommand{\para}[3][]{\Para_{#2}^{#1}(#3)}
+\newcommand{\Lens}[1]{\Cat{Lens}_{#1}}
+\newcommand{\lcokl}[2]{\Lens{#1}^{#2}}
+\newcommand{\omegalens}{\lcokl{\smooth}{\Omega}}
+\newcommand{\imc}{\Cat{IMC}}
+\newcommand{\ltens}{\boxtimes}
+\newcommand{\inpt}[1]{#1^{-}}
+\newcommand{\outp}[1]{#1^{+}}
+\newcommand{\lensob}[1]{\binom{\inpt{#1}}{\outp{#1}}}
+\newcommand{\lensobs}[2]{\binom{\inpt{#1}\otimes\inpt{#2}}{\outp{#1}\otimes\outp{#2}}}
+\newcommand{\lensunit}[1][1]{\binom{#1}{#1}}
+
+\setsecnumdepth{subsection}
+\settocdepth{section}
+\setlength{\parindent}{15pt}
+\setcounter{tocdepth}{1}
+
+%---------------Document---------------%
+\begin{document}
+
+\title{Backprop as Physics}
+
+\author{David I. Spivak}
+
+\maketitle
+
+\begin{abstract}
+The compositional structure of modern learning theory and classical physics can be formulated within a common framework. The principle at its core is compositional credit assignment, as determined by the calculus of covectors, together with individuated response functions $\sharpR\colon \tang^*S\to \tang S$, which reflect the geometries of local state spaces. Indeed, covectors are contravariant, pulling back an \emph{inclination}
+(a real number assigned to each way to move) from the output of a function back to its parameterized causes, and $\sharpR$ converts the resulting local inclinations into their respective changes of state. Finally, dynamics result from integrating these changes: each system moves by integrating its own response to the inclinations it receives based on the outcomes to which it contributes.
+
+Heat dissipation, wave propagation, electricity, magnetism, hydraulics, collisions, etc.\ all can be understood in these terms: smooth functions, covector fields (1-forms), and response functions. For example, one can cast heat dissipation in a rod as learning: each lump ``trains'' its neighbors' temperatures to be more like its own by inducing in them an inclination to reduce the squared error. Conversely, one can cast perceptrons as physical: they exhibit pure availability of state.
+
+The common categorical framework is
+%$\imc\coloneqq\para{\mathrm{intg}}{\omegalens}$
+$\imc\coloneqq\para{\intcat}{\omegalens}$, the bicategory of %
+lenses of smooth sets with 1-form effects, parameterized by integrators. There are many reasonable choices of integrator, including stochastic, multi-stage (e.g.\ Runge-Kutta). We will concentrate on one using the tangent groupoid of a
+%cartesian space,
+manifold, %
+which packages vector fields and their resulting flows with numerical integrators such as symplectic Euler.
+\end{abstract}
+
+\chapter{Introduction}
+
+In classical physics, positions of particles and other state variables are values in a \emph{manifold} $M:\mfd$. The important feature of a manifold is that by zooming in close enough to any point $m:M$, the space around it looks flat, and can be modeled as the vector space $\rr^n$. It is called the \emph{tangent space}, denoted $\tang_m M$ and the vectors in it, tangent vectors, are the directions of infinitesimal movement at $m$, deforming to finite movement given any finite duration $\duration:\rr$. Tangent vectors also covary with the manifold: every smooth function $f\colon M\to N$ has a derivative at $m$, which is a linear map $\tang_mf\colon\tang_mM\to\tang_{f(m)}N$ saying how infinitesimal change at $m$ relates via $f$ to that at $n\coloneqq f(m)$.
+
+Physical state variables affect each other by jointly determining forces. A force takes place in the \emph{cotangent space} $T_n^*N\coloneqq\vect(\tang_n N,\rr)$, the linear dual of the tangent space at $n:N$. One can imagine a covector $\xi\colon \tang_n N\to\rr$ as an \emph{inclination}: for each way to move, it returns a real number saying how much that movement is favored. These contravary with the manifold: $f$ sends inclinations at $n$ back to inclinations at $m$. Indeed, the composite of $\tang_mM\To{\tang_mf}\tang_{f(m)}N\To{\xi}\rr$ is a covector at $m$. Not only is this operation compositional, meaning that doing it for $g\circ f$ is the same as doing it for $g$ then $f$, but it is \emph{local} in the sense that each variable gets its own credit for the outcome: ``all else equal, how inclined am I to move in each of the ways available to me?'' More precisely, the cotangent space at a point $(m_1,m_2):M_1\times M_2$ in a product is isomorphic to the product of the cotangent spaces, and the derivative assigns to each variable the infinitesimal effect of changing while all other variables remain constant.
+
+For example, consider a force pulling two particles, at positions $q_1,q_2:\rr$ on a line, closer together. If the cost (often called the energy) of being distance $r\coloneqq q_2-q_1$ is $E(r)\coloneqq\frac{r^2}{2}$ then what we've been calling the inclination is its negative differential
+\[-dE=-rdr=(q_1-q_2)(dq_2-dq_1)=(q_1-q_2)dq_2+(q_2-q_1)dq_1.\]
+So $q_2$ is inclined to move toward $q_1$ (up if $q_1$ is bigger and down if $q_1$ is smaller) and $q_1$ is inclined to move toward $q_2$.
+
+This compositional credit assignment is at the heart of both modern learning theory and classical physics: values go forward, inclinations come back. As such, learning has been studied category-theoretically in~\cite{fong2019backprop,cockett2020reverse,cruttwell2021categorical,capucci2022cybernetics,cruttwell2024reverse}. A relationship between learning and compositional physics---where compositionality means for example that one can compose two pendula end-to-end to get a double pendulum---is developed in~\cite{capucci2024organizing}. In~\cite{SpivakCDLM} we extended that work by generalizing smooth maps between manifolds to lenses, which permit feedback such as one needs to design a signal amplifier. We also introduced integrators to specify finite-step responses to covectors.
+
+The main contribution of this paper is to condense~\cite{SpivakCDLM} and to provide some minor upgrades. We generalize potential functions to 1-forms, which permit control-theoretic designs and the modeling of non-exact systems such as arbitrary chemical reaction networks. We also give each system its own integrator, using the tangent groupoid to specify both infinitesimal and finite-step responses to covectors.
+
+The discussion so far has focused on cotangent vectors, which assign credit at a single point; this assignment varies smoothly as the point changes. To make sense of this, one collects all the cotangent vectors of $M$ into a bundle, namely the \emph{cotangent bundle} $T^*M$. A smooth function $f\colon M\to N$ does not determine a map $\tang^*N\to\tang^*M$ but instead a more interestingly-shaped diagram
+\[
+\begin{tikzcd}
+\tang^*M\ar[d]&f^*(\tang^*N)\ar[l, "T^*f"']\ar[r]\ar[d]&T^*N\ar[d]\\
+M\ar[r, equal]&M\ar[r, "f"']&N\ar[ul, phantom, very near end, "\lrcorner"]
+\end{tikzcd}
+\]
+This sort of diagram is familiar in the theory of \emph{polynomial functors}~\cite{kock2012polynomial,weber2015polynomials,shapiro2023structures}. However, since this theory requires at least pullbacks and benefits from local cartesian closure, and since the category $\mfd$ has no such structure, we will work instead in the topos $\smooth$ of smooth sets, which contains $\mfd$ as a full subcategory. This gives many advantages; for example the space of 1-forms on a manifold, i.e.\ of sections of $T^*M\to M$, is representable by an object $\Omega:\smooth$. Working within smooth sets, of the above discussion can be concisely summarized by saying that there is a strong monoidal functor
+\[\cot\colon\smooth\to\poly\]
+and it has a right adjoint sending the identity polynomial to the 1-form classifier $\yon\mapsto\Omega$.
+
+Given a system's inclination (covector), there is still no canonical vector by which it moves. Movement is a tangent issue, rather than cotangent issue. Both theoretically and for applications, we find it useful to extend the tangent bundle from infinitesimal change at duration 0 to finite change over arbitrary duration, allowing idealized and numerical integration to coexist in the same object. The tangent groupoid $\tan M$ of a manifold $M$, introduced by Alain Connes~\cite[Ch.~II, \S5]{connes1994noncommutative}, accomplishes this; a high-brow description is that $\tan M$ is the deformation of the diagonal $M\to M\times M$ to the normal cone. A low-brow description is that for any cartesian space $\rr^n$, it is the bundle
+\[
+\tan \rr^n\coloneqq
+\begin{tikzcd}
+\rr\times\rr^n\times\rr^n\ar[d]&(\duration,s,\dot s)\ar[d,mapsto]\\
+\rr\times\rr^n&(\duration,s)
+\end{tikzcd}
+\]
+thought of as a domain-function of an internal groupoid in $\mfd$. It is equipped with another projection, thought of as the codomain function, given by $(\duration,s,\dot s)\mapsto (\duration,s+\duration\dot s)$. A smooth section $(\duration,s)\mapsto(\duration,s,v_\duration(s))$ of
+%$\tan M$
+$\tan\rr^n$ %
+assigns a vector field $s\mapsto v_0(s)$ at duration $\duration=0$ and a state machine $F_\duration\colon s\mapsto s+\duration v_\duration(s)$ for every nonzero duration, and $v$'s smoothness ensures that the state machines converge to the vector field in the tangent groupoid as $\duration$ approaches $0$. Concretely, the maps $F_\duration$ converge to the identity, while the difference quotients $(F_\duration(s)-s)/\duration=v_\duration(s)$ converge to $v_0(s)$.
+For an arbitrary manifold $M$, the fiber of $\tan M$ over $(\duration,s)$ is $\tang_s M$ at duration zero and $M$ at every nonzero duration. The formulas above describe the transition in local coordinates near duration zero. %
+
+The model of both physics and learning developed here involves two constructions that are familiar in applied category theory: lenses and the para construction. Roughly speaking, the first gives each interface two types $\binom{\inpt f}{\outp f}$, allowing boxes to both send and receive values (and covectors), and the second allows boxes to hold state within themselves. 
+
+Namely, a box consists of two components: an integrator and a lens. The integrator consists of
+%spaces
+manifolds %
+$S,Q:\mfd$ called the \emph{state space} and \emph{configuration space}, respectively, and a map $i:\poly(\tan S,\cot Q)$. The lens is parameterized by the configuration space $Q$,
+\[\varphi:\omegalens\left(\binom 1 Q,\binom{\inpt f}{\outp f}\right).\] 
+For example, a mass reports a position $\hat q_i$ to each spring attached to
+it which, depending on the integrator and the duration $\duration$, may differ from the mass's current position $q_i$. Each spring receives two positions and sends back two equal and opposite forces. Thus every wire carries a reported position forward and a force backward.
+\begin{equation}\label{eqn.spring_chain}
+\begin{tikzpicture}[oriented WD, bb small, value arrows, wd center, font=\small,
+  bby=.1cm, bb port sep=4.5, bb min width=1.55cm]
+  \node[bb={0}{1}, matter fill] (m1) {$\boxname{mass}$};
+  \node[bb={0}{1}, matter fill, below=6 of m1] (m2) {$\boxname{mass}$};
+  \node[bb={0}{1}, matter fill, below=6 of m2] (m3) {$\boxname{mass}$};
+  \node[dot, right=3.5 of m2_out1] (copy) {};
+  \node[bb port sep=9, bb={2}{0}, effort fill, anchor=west]
+    (s1) at ($(copy)+(7,10.5)$) {$\boxname{spring}$};
+  \node[bb port sep=9, bb={2}{0}, effort fill, anchor=west]
+    (s2) at ($(copy)+(7,-10.5)$) {$\boxname{spring}$};
+  \begin{scope}[on background layer]
+    \node[bb={0}{0}, arr fill, fit={(m1) (m3) (s1) (s2)}, inner ysep=3mm] {};
+  \end{scope}
+  \draw[ar, string decoration pos=-12mm, load={$\load_{12}$}]
+    (m1_out1) -- node[value label, pos=.86] {$\hat q_1$} (s1_in1);
+  \draw[ar, string decoration pos=.26, load={$\load_2$}]
+    (m2_out1) -- node[value label, pos=.68] {$\hat q_2$} (copy);
+  \draw[ar, string decoration pos=-12mm, load={$\load_{21}$}]
+    (copy) to ($(s1_in2)-(16mm,0)$) -- node[value label, pos=.64] {$\hat q_2$} (s1_in2);
+  \draw[ar, string decoration pos=-12mm, load={$\load_{23}$}]
+    (copy) to ($(s2_in1)-(16mm,0)$) -- node[value label, pos=.64] {$\hat q_2$} (s2_in1);
+  \draw[ar, string decoration pos=-12mm, load={$\load_{32}$}]
+    (m3_out1) -- node[value label, pos=.86] {$\hat q_3$} (s2_in2);
+\end{tikzpicture}
+\qquad
+\begin{tikzpicture}[font=\small, wd center,
+  spring/.style={decorate, decoration={coil, aspect=.45, segment length=3.2pt, amplitude=3.2pt, pre length=2pt, post length=2pt}},
+  mass/.style={draw, thick, matter fill, minimum width=.7cm, minimum height=.7cm, inner sep=0pt}]
+  \node[mass] (m1) {$m_1$};
+  \node[mass, right=1.3cm of m1] (m2) {$m_2$};
+  \node[mass, right=1.3cm of m2] (m3) {$m_3$};
+  \draw[spring] (m1.east) -- (m2.west);
+  \draw[spring] (m2.east) -- (m3.west);
+  \foreach \i in {1,2,3}{
+    \node[below] at (m\i.south) {\val{$q_\i$}};
+  }
+\end{tikzpicture}
+\end{equation}
+The black dot depicts the diagonal $\rr\to\rr\times\rr$. Going forward, the
+position $\hat q_2$ reported by the middle mass is copied and fed to both springs. Coming back, the forces each spring exerts on it are added, i.e.\ writing $\load_{ij}$ for the force on mass $i$ exerted by the spring joining it to mass $j$, we have $\load_2=\load_{21}+\load_{23}$. Applied to electrical circuits it is the familiar Kirchhoff's law: voltages are copied, currents are added.
+
+The gray part in \eqref{eqn.spring_chain} is a static wiring diagram; it depicts a map $\ifacename{Mass}^{\ltens 3}\ltens\ifacename{Spring}^{\ltens 2}\to\lensunit$ in $\Lens{\smooth}$, where $\ifacename{Mass}=\binom{1}{\rr}$ is the interface of a mass and $\ifacename{Spring}=\binom{\rr^2}{1}$ that of a spring. The colored parts depict maps $\lensunit\to\ifacename{Mass}$ and $\lensunit\to\ifacename{Spring}$, respectively, from the monoidal unit, but taking place in the
+%full category
+bicategory %
+of interest,
+\[
+%\imc\coloneqq\para{\mathrm{intg}}{\omegalens}.
+\imc\coloneqq\para{\intcat}{\omegalens}, %
+\]
+where $\intcat$ is the category of integrators. %
+Composing these maps gives a closed system, which we have pictured on the right in~\eqref{eqn.spring_chain} as three masses connected by two springs.
+
+But we have yet to say which integrators the blue boxes use. In fact, keeping both the wiring and the springs fixed, we can obtain either the dynamics of heat or of waves, depending on the state spaces and how they respond to incoming inclinations. In both cases, the spring law from above gives box $i$ the inclination 
+\[\load_i=\sum_{j\sim i}(\hat q_j-\hat q_i),\]
+where the sum is over $i$'s neighbors $j\sim i$ and the $\hat q$'s are the reported values.
+
+For heat, let $m_i$ denote the heat capacity of box $i:\{1,2,3\}$ and let $q_i:\rr$ denote the state, i.e.\ the current temperature. Over a duration $\duration$, each box reports its current state $\hat q_i\coloneqq q_i$ and responds to an inclination $\load_i:T^*_{\hat q_i}\rr$ by updating its state to $q_i+\duration\load_i/m_i$, e.g.\ increasing the more time, more inclination to change, and less heat capacity it has.
+
+For waves, let $m_i$ denote the mass; this time suppose the state is two dimensional with $(q_i,p_i):T^*\rr\cong\rr^2$ denoting position and momentum, though note that the box's wire is still 1-dimensional, carrying $\hat{q}$. Over a duration $\duration$, each box reports where it expects to be,
+$\hat q_i\coloneqq q_i+\duration p_i/m_i$, and has no need to report momentum. It responds to an incoming inclination $\load_i:T^*_{\hat q_i}\rr$
+by updating to $(\hat q_i,p_i+\duration\load_i)$; this is called the \emph{symplectic Euler} integrator, and other choices are possible.
+
+To relate it to learning, note that each spring's energy $\frac12(q_i-q_j)^2$ is a \emph{squared-error loss} and that our heat update is precisely a step of gradient descent on the sum of these losses with learning rate $\duration/m_i$ for box $i$; this basic idea is well-known~\cite[Sec.~8.2.2]{peyreHeatFlow}. Learning often works better with momentum and friction~\cites{goh2017momentum}[Sec.~8.3.2]{goodfellow2016deep}, stochasticity~\cite{neelakantan2015gradient,jin2017escape}, and multiple stages, each of which can also be included in a suitable choice of integrator.
+
+Finally, we give compositional dynamics in the form of a lax
+symmetric monoidal pseudofunctor 
+\[
+\Phi\colon\imc\to\intg_*\poly.
+\]
+Here the lax symmetric monoidal functor $\intg\colon\poly\to\smcat$ sends $p$ to the category of pairs $(S,i)$ with $S:\mfd$ and $i\colon\tan S\to p$, and changing the base of the self-enrichment of $\poly$ along $\intg$ gives the bicategory $\intg_*\poly$: its objects are polynomials and its hom-categories are $\intg(\ihom{p,p'})$, i.e.
+\[
+\ob\intg_*\poly(p,p')\cong\{(S,i)\mid S:\mfd, i:\poly(\tan S\otimes p, p')\}.
+\]
+For a closed system this gives a map $\tan S\to\yon$, i.e.\ a section of $\tan S$ as above. 
+The functoriality of $\Phi$ says that composing systems and then taking their dynamics gives the same result up to canonical isomorphism as taking their dynamics and then composing.
+
+\chapter{Mathematical ingredients}
+
+We assume the reader has a basic understanding of coverages and Grothendieck toposes, ...
+
+\section{Smooth sets}
+
+In this section we construct the topos $\smooth$ of smooth sets, which includes $\mfd$ as a full subcategory. Let $\cart\ss\mfd$ denote the full subcategory spanned by the cartesian spaces $\rr^n$ for $n:\nn$. Write $\open(\rr^n)$ for the open immersions $\rr^n\inj\rr^n$. Below we often identify open immersions with their images, e.g.\ when taking unions and intersections.
+
+\begin{definition}[Smooth sets]\label{def.smooth_sets}
+Given $I:\smset$ and open immersions $U\colon I\to\open(\rr^n)$, say that $(I,U)$ is a \emph{good cover} if $\rr^n=\bigcup_{i:I}U_i$ and if, for every pair $i,j:I$, the set $U_{ij}\coloneqq U_i\cap U_j$ is either empty or again an open immersion. We show in \cref{lem.cartesian_site} that this is a coverage, making $(\cart,\open)$ a site. 
+
+A \emph{smooth set} is a sheaf on $(\cart,\open)$. We denote the category of smooth sets by $\smooth$; it is a topos. If $X:\cart\op\to\smset$ is a smooth set, we refer to elements of $X(\rr^n):\smset$ as \emph{$\rr^n$-plots} for any $n:\nn$, and for any smooth $f\colon\rr^m\to\rr^n$, we refer to $X(f)\colon X(\rr^n)\to X(\rr^m)$ as the \emph{restriction map along $f$} and denote it on $p:X(\rr^n)$ by $p\restrict f$. We refer to elements of $X(\rr^0):\smset$ as \emph{points} of $X$.
+\end{definition}
+
+As justified by the following lemma, we think of $X(\rr^n)$ as the maps from $\rr^n$ to $X$, and that these fully determine $X$ as they range over $\cart$.
+
+\begin{lemma}[Proof in \cref{lem.manifolds_fully_faithful}]
+There is a functor $y\colon\mfd\to\smooth$ given by $yM(\rr^n)=\mfd(\rr^n,M)$. It is fully faithful, and for any $X:\smooth$, we have $X(\rr^n)\cong\smooth(y\rr^n,X)$.
+\end{lemma}
+
+From now on, we often denote $yM$ simply by $M$, thinking of $\mfd$ as a full subcategory.
+
+\begin{example}
+After manifolds, the most important examples of smooth sets are:
+\begin{itemize}
+  \item limits, e.g.\ pullbacks, of manifolds or of smooth sets more generally. Since these are defined by a mapping in property, we have e.g.\ $(X\times_ZY)(\rr^n)\cong X(\rr^n)\times_{Z(\rr^n)}Y(\rr^n)$.
+   \item manifolds with boundary or corners, which embed fully faithfully. Using pullbacks, it's enough to define the $\rr^n$-plots of $\rrnn$; they are just the maps $\rr^n\to\rr$ that are nonnegative everywhere.
+  \item internal homs of manifolds or of smooth sets. As with limits, these are defined by a mapping in property, so $[X,Y](\rr^n)\cong\smooth(\rr^n\times X,Y)$.
+  \item For any smooth $M\to N$, we have a function $\Omega(N)\to\Omega(M)$ from 1-forms on $N$ to 1-forms on $M$; this induces a presheaf $\Omega\colon\cart\op\to\smset$. Since 1-forms are determined locally---compatible 1-forms over an open cover glue to a 1-form on the space---it is a sheaf. It has one point, $\Omega(\rr^0)=1$. Since 1-forms can be added and scaled, $\Omega$ forms an internal vector space, in particular a monoid under addition.
+  \qedhere
+\end{itemize}
+\end{example}
+
+\section{Lenses}
+
+The couplings we find in classical physics and learning take place in the category of lenses. We define it in general here.
+
+\begin{definition}[Interfaces and lenses]\label{def.lens}
+Let $(\cat{C},I,\otimes)$ denote a symmetric monoidal category.
+An \emph{interface} in $\cat C$ is a pair $\lensob c$ whose \emph{forward} part $\outp c$ carries a comonoid structure $(\outp c,\varepsilon,\delta)$ and whose \emph{backward} part $\inpt c$ is any object.
+
+A \emph{lens} $f\colon\lensob c\to\lensob d$ consists of a \emph{forward} map $\outp f\colon\outp c\to\outp d$ (a comonoid homomorphism) and a \emph{backward} map $\inpt f\colon\inpt d\otimes\outp c\to\inpt c$ (any map in $\cat{C}$).
+
+These form a symmetric monoidal category $\Lens{\cat C}$, as shown in \cref{lem.lens_category}. A strong symmetric monoidal functor $F\colon\cat{C}\to\cat{D}$ induces a strong symmetric monoidal functor $\Lens F\colon\Lens{\cat C}\to\Lens{\cat{D}}$ by \cref{prop.lens_functoriality}. In particular, $\Cat{Lens}$ is an endofunctor on the category of symmetric monoidal categories and strong symmetric monoidal functors.
+\end{definition}
+
+\begin{example}
+The free category with finite products on one object is $\finset\op$. An interface on $\finset\op$ is a pair of finite sets $\lensob A$, monoidal products are given by disjoint union in both variables, and a lens $f\colon\lensob A\to\lensob B$ is a pair of functions
+\[
+\outp f\colon\outp B\to\outp A
+\qqand
+\inpt f\colon\inpt A\to\inpt B+\outp A.
+\]
+Such lenses can be drawn as wiring diagrams with splitting and terminating wires, but no passing wires~\cite[Ex.~3.1.2 and \S 3.1.2]{SpivakCDLM}. Composition of lenses is by nesting.
+\[
+\begin{tikzpicture}[oriented WD, bb small, wd center=C, font=\small,
+  bb port sep=4, bb port pad=.5, bby=1mm, string decoration pos=.5,
+  box/.style={bb={0}{0}, arr fill, minimum width=#1, minimum height=21mm},
+  part/.style={fill=white, minimum width=8mm, minimum height=7mm}]
+  % A_1 feeds A_2, whose output feeds both A_1 and B.
+  \node[box=39mm] (B) {};
+  \node[below=0pt] at (B.north) {$B$};
+  \node[right=1mm of B] (then) {\normalsize $\then$};
+  % The second lens feeds the output back to the input.
+  \node[box=29mm, right=1mm of then] (C) {};
+  \node[below=0pt] at (C.north) {$C$};
+  \node[bb={1}{1}, part] (Bpart) at (C) {$B$};
+  \node[right=1mm of C] (equals) {\normalsize $=$};
+  % Nest the first diagram in the second.
+  \node[box=59mm, minimum height=29.5mm, right=1mm of equals] (outer) {};
+  \node[below=0pt] at (outer.north) {$C$};
+  \node[box=39mm, minimum height=17.5mm, dashed, thin, draw=black!60] (inner) at ($(outer)+(0,.5mm)$) {};
+  \node[below=1mm] at (B|-outer.south) {$\phi\colon A_1\ltens A_2\to B$};
+  \node[below=1mm] at (C|-outer.south) {$\psi\colon B\to C$};
+  \node[below=1mm] at (outer.south) {$\phi\then\psi\colon A_1\ltens A_2\to C$};
+  \foreach \frameboxname in {B,inner}{
+    \node[bb={2}{2}, part] (A1) at ($(\frameboxname.south)+(-8mm,9.5mm)$) {$A_1$};
+    \node[bb={1}{1}, part, right=6mm of A1_out1] (A2) {$A_2$};
+    \node[dot] (branch) at ($(A2.east)+(4mm,0)$) {};
+    \draw[ar] (\frameboxname.west|-A1_in1) -- (A1_in1);
+    \draw[ar] (A1_out1) -- (A2_in1);
+    \draw[ar] (A1_out2) -- ++(4mm,0) node[dot] {};
+    \draw (A2_out1) -- (branch);
+    \draw[ar, string decoration pos=.65] (branch) -- (\frameboxname.east|-branch);
+    \coordinate (return) at ($(\frameboxname.south)+(0,3mm)$);
+    \draw[ar, rounded corners=2mm] (branch) -- (branch|-return)
+      -| ($(A1_in2)-(4mm,0)$) -- (A1_in2);
+  }
+  \coordinate (nestedport) at (inner|-A1_in1);
+  \foreach \inside/\outside/\level in {Bpart/C/Bpart,inner/outer/nestedport}{
+    \coordinate (input) at (\inside.west|-\level);
+    \coordinate (output) at (\inside.east|-\level);
+    \coordinate (run) at ($(\outside.south)+(0,3mm)$);
+    \node[dot] (fork) at ($(output)+(5mm,0)$) {};
+    \draw (output) -- (fork);
+    \draw[ar] (fork) -- (\outside.east|-\level);
+    \draw[ar, rounded corners=3.5mm] (fork) -- (fork|-run)
+      -| ($(input)-(5mm,0)$) -- (input);
+  }
+\end{tikzpicture}
+\]
+Given any smooth set $X$, there is an induced product-preserving (hence strong monoidal) functor $\finset\op\to\smooth$ sending $1\mapsto X$. Thus any wiring diagram as above exhibits a map in $\Lens{\smooth}$.
+\end{example}
+
+\begin{proposition}[Proof in \cref{prop.backward_comonad}]
+\label{prop.lens_cokleisli}%
+Any symmetric monoidal monad $T$ on $\cat{C}$ induces a symmetric colax monoidal comonad on $\Lens{\cat C}$ sending $\lensob c$ to $\binom{T\inpt c}{\outp c}$. We denote the corresponding symmetric monoidal coKleisli category by $\lcokl{\cat C}{T}$.
+\end{proposition}
+
+\begin{example}
+Any commutative $\otimes$-monoid $M$ in $\cat{C}$ induces a
+symmetric monoidal monad $T(X)\coloneqq M\otimes X$. By
+\cref{prop.lens_cokleisli} %
+ we costruct the cokleisli category and write $\lcokl{\cat C}{M}$ for $\lcokl{\cat C}{T}$.
+
+Since $\Omega$ is a commutative $\times$-monoid in $\smooth$ under addition of 1-forms, we can form $\omegalens$. Its objects $\lensob X$ are pairs of smooth sets. A map $\varphi\colon\lensob X\to\lensob Y$ consists of three maps in $\smooth$
+\[
+\outp\varphi\colon\outp X\to\outp Y,\qquad
+\inpt\varphi\colon\inpt Y\times\outp X\to\inpt X,\qquad
+\effort_\varphi\colon\inpt Y\times\outp X\to\Omega.
+\]
+We call the 1-form $\effort_\varphi$ on $\inpt Y\times\outp X$ the \emph{inclination field} of $\varphi$.
+
+Given also $\psi\colon\lensob Y\to\lensob Z$, the underlying lenses compose as in \cref{lem.lens_category}. To compose the inclination fields, we first pull them back to $\inpt Z\times\outp X$ along the maps
+\[
+h_\varphi(z,x)\coloneqq\bigl(\inpt\psi(z,\outp\varphi(x)),x\bigr)
+\qqand
+h_\psi(z,x)\coloneqq\bigl(z,\outp\varphi(x)\bigr)
+\]
+and then add together the resulting 1-forms on $\inpt Z\times\outp X$:
+\[
+\effort_{\varphi\then\psi}\coloneqq h_\varphi^*\effort_\varphi+h_\psi^*\effort_\psi.\qedhere
+\]
+\end{example}
+
+
+\section{Polynomial functors}
+
+\section{The Para construction}
+
+\section{Inclined material couplings}
+
+
+\chapter{Examples}
+
+\clearpage
+\printbibliography
+
+\appendix
+\chapter{Proof sketches}
+
+\begin{lemma}\label{lem.cartesian_site}
+The coverage claimed in \cref{def.smooth_sets} is indeed a coverage.
+\end{lemma}
+\begin{proof}
+To be a cover, we need to check that isomorphisms cover and that inverse images and composites of good covers admit refinements by good covers \cite[Def.~A2.1.9]{Johnstone:2002a}. It's clear that isomorphisms cover.
+
+Suppose given a good cover $(I,U)$ of $\rr^n$ and a smooth map $f\colon\rr^m\to\rr^n$. The sets $f^{-1}(U_i)$ form an open cover of $\rr^m$ but need not be diffeomorphic to $\rr^m$. We need a good cover $(J,V)$ of $\rr^m$ such that for each $j:J$ there exists an $i:I$ with $V_j\subseteq f^{-1}(U_i)$. We take all open rectangles contained in some $f^{-1}(U_i)$. Open rectangles (translates of $(-\epsilon_1,\epsilon_1)\times\cdots\times(-\epsilon_m,\epsilon_m)$ by any $x:\rr^m$) form a basis for the topology on $\rr^m$, and the intersection of any two open rectangles is either empty or again an open rectangle.
+
+Finally, suppose $(I,U)$ is a good cover of $\rr^n$ and that $(J_i,V_i)$ is a good cover of $U_i$ for each $i:I$. Let $J\coloneqq\coprod_iJ_i$ and let $V\colon J\to\open(\rr^n)$ be the map given by $V(i,j)\coloneqq U_i\circ V_i(j)$. Clearly $(J,V)$ gives an open cover but again may not be a good cover; we proceed as previously. This completes the proof.
+\end{proof}
+
+\begin{lemma}\label{lem.manifolds_fully_faithful}
+There is a functor $y\colon\mfd\to\smooth$ given by $yM(\rr^n)=\mfd(\rr^n,M)$. It is fully faithful, and for any $X:\smooth$, we have $X(\rr^n)\cong\smooth(y\rr^n,X)$.
+\end{lemma}
+\begin{proof}
+As written, $y$ sends $M$ to a presheaf on $\cart$, so we first need to check it is a sheaf. Suppose $(I,U)$ is a good cover of $\rr^n$, that for each $i:I$, we have a choice of $x_i:yM(U_i)$, and that $x_i\restrict{U_{ij}}=x_j\restrict{U_{ij}}$ for each $i,j:I$ with $U_{ij}\neq\emptyset$. We need to show that the $x_i$ glue to a unique map $x\colon\rr^n\to M$ with $x\restrict{U_i}=x_i$ for each $i:I$. They clearly do on points, and since smoothness is local, $x$ is smooth. Thus $yM$ is a sheaf.
+
+If two maps disagree, they disagree on points; this gives faithfulness. For fullness, it suffices to show that for any $f\colon yM\to yN$, the function $f(\rr^0):\mfd(\rr^0,M)\to\mfd(\rr^0,N)$ extends to a map of manifolds. But such a function is smooth iff for all open immersions $U\colon\rr^n\inj M$, the composite $f(\rr^0)\circ U$ is smooth. By naturality with respect to points $\rr^0\to\rr^n$, we have $f(\rr^0)\circ p=f(\rr^n)(p)$ for every plot $p\colon\rr^n\to M$, in particular for $p=U$.
+
+The second claim follows from the fact that the composite $\cart\to\mfd\to\smooth$ is the Yoneda embedding. 
+\end{proof}
+
+\begin{lemma}\label{lem.lens_category}
+For any monoidal category $\cat C$, the interfaces and lenses of \cref{def.lens} form a category $\Lens{\cat C}$. If $\cat C$ is symmetric monoidal, so is $\Lens{\cat C}$, with unit $\lensunit[I]$ and
+\[
+\lensob{c}\ltens\lensob{d}\coloneqq\lensobs{c}{d}.
+\]
+\end{lemma}
+\begin{proof}
+The identity lens has $\outp{\id_{\lensob{c}}}\coloneqq\id_{\outp{c}}$ and $\inpt{\id_{\lensob{c}}}\coloneqq\id_{\inpt{c}}\otimes\varepsilon$, i.e.\ use the counit to discard the $\outp c$ part.
+
+Given lenses $f\colon\lensob c\to\lensob d$ and $g\colon\lensob d\to\lensob e$, the composite $f\then g$ is given by
+\[
+\outp{(f\then g)}=\outp f\then\outp g
+\qqand
+\inpt{(f\then g)}=
+	(\inpt{e}\otimes\delta_{\outp{c}})\then
+	(\inpt{e}\otimes\outp{f}\otimes\outp{c})\then
+	(\inpt{g}\otimes\outp{c})\then
+	\inpt{f}.
+\]
+The dots denote the comultiplications on $\outp c$ and $\outp d$. At each dot the first factor continues to the right and the second turns up into the backward map.
+\begin{equation*}
+\begin{tikzpicture}[oriented WD, bb port length=3pt, bb min width=8mm,
+  bb port sep=1, bb port pad=1, bby=2.6mm, bbx=1cm, string decoration pos=.5]
+  \node[bb={1}{2}] (f-b) at (0,11mm) {$\inpt f$};
+  \node[bb={1}{2}] (g-b) at (43mm,0 |- f-b_out1) {$\inpt g$};
+  \foreach \map in {f,g}{
+    \node[dot] (\map-dot) at ($(\map-b |- 0,0)+(9mm,0)$) {};
+    \node[bb={1}{1}, minimum height=7.8mm] (\map-f) at ($(\map-dot)+(10mm,0)$) {$\outp{\map}$};
+    \draw[ar] (\map-dot) -- (\map-f_in1);
+    \draw[ar] (\map-dot) .. controls +(55:4mm) and +(7mm,0) .. (\map-b_out2);
+  }
+  \coordinate (left) at ($(f-b.west)-(11mm,0)$);
+  \coordinate (right) at ($(g-f.east)+(11mm,0)$);
+  \draw[ar] (left|-f-dot) node[left] {$\outp c$} -- (f-dot);
+  \draw[ar] (f-f_out1) -- node[above] {$\outp d$} (g-dot);
+  \draw[ar] (g-f_out1) -- (right) node[right] {$\outp e$};
+  \draw[ar] (right|-g-b_out1) node[right] {$\inpt e$} -- (g-b_out1);
+  \draw[ar] (g-b_in1) -- node[above] {$\inpt d$} (f-b_out1);
+  \draw[ar] (f-b_in1) -- (left) node[left] {$\inpt c$};
+\end{tikzpicture}
+\end{equation*}
+The identity laws follow from the counit laws and the fact that $\outp f$ preserves counits. For associativity, use that $\outp f$ preserves comultiplication to move the comultiplication on $\outp d$ back to $\outp c$. The two ways of composing three lenses then agree by coassociativity.
+
+When $\cat C$ is symmetric monoidal, tensor the forward maps and use the symmetry to pair each forward part with its corresponding backward part before applying the two backward maps in parallel. Functoriality follows from the tensor product comonoid structure and naturality of the symmetry. The coherence laws follow from those in $\cat C$.
+\end{proof}
+
+\begin{proposition}[{\cite[Prop.~3.1.3]{SpivakCDLM}}]\label{prop.lens_functoriality}
+The $\Lens{\square}$ construction is functorial in symmetric monoidal categories and strong symmetric monoidal functors.
+\end{proposition}
+\begin{proof}
+If $F\colon\cat{C}\to\cat{D}$ is colax monoidal, it preserves comonoid structures, so we can define $\Lens F$ on objects. If $F$ is lax monoidal, it has a productor $F_2\colon F(A)\otimes F(B)\to F(A\otimes B)$ from which we can define $\Lens F$ on morphisms. Given a lens morphism $\binom{\inpt f}{\outp f}$ we set
+\[
+\Lens F\binom{\inpt f}{\outp f}\coloneqq\binom{F(\inpt f)\circ F_2}{F(\outp f)}.
+\]
+Here $A=\inpt d$ and $B=\outp c$ for $f\colon\lensob c\to\lensob d$. So if $F$ is strong, we can define $\Lens F$ on objects and morphisms and the invertibility of the coherence maps assures functoriality.
+
+If $F$ also preserves the symmetry, $F_2$ preserves the tensor product comonoid structure. The tensor comparison for $\Lens F$ uses $F_2$ on the forward parts and $F_2^{-1}$ on the backward parts, discarding the forward parts by the counit. The unit comparison is analogous. These are isomorphisms, and their coherence follows from that of $F$. The formulas respect identities and composition of strong symmetric monoidal functors.
+\end{proof}
+
+\begin{proposition}[{\cite[Prop.~3.2.2]{SpivakCDLM}}]\label{prop.backward_comonad}
+Let $(T,\eta,\mu)$ be a monad with right strength $\sigma$ on $\cat C$. Then there is a comonad $\Cat{Lens}^T$ on $\Lens{\cat C}$ sending $\lensob c$ to $\binom{T\inpt c}{\outp c}$.
+If $T$ is a symmetric monoidal monad and $\sigma$ its canonical right strength, then $\Cat{Lens}^T$ is a symmetric colax monoidal comonad.%
+\end{proposition}
+\begin{proof}
+A monoidal monad with productor $\tau$ has right strength $\sigma_{X,Y}=(\id_{TX}\otimes\eta_Y)\then\tau_{X,Y}$. For a lens $f\colon\lensob c\to\lensob d$, let $\Cat{Lens}^T f$ have forward map $\outp f$ and backward map
+\[
+T\inpt d\otimes\outp c\To{\sigma}T(\inpt d\otimes\outp c)\To{T(\inpt f)}T\inpt c.
+\]
+The counit and comultiplication are identities going forward. Going backward they discard $\outp c$ and apply the unit and multiplication of $T$, respectively,
+\[
+\inpt c\otimes\outp c \To{\id\otimes\varepsilon_{\outp c}}\inpt c \To{\eta} T\inpt c
+\qqand
+T^2\inpt c\otimes\outp c \To{\id\otimes\varepsilon_{\outp c}}T^2\inpt c \To{\mu} T\inpt c.
+\]
+
+Given also $g\colon\lensob d\to\lensob e$, write $X=\outp c$, $Y=\outp d$, $D=\inpt d$, and $E=\inpt e$. Postcomposing the two paths around the following diagram with $T(\inpt f)$ gives the backward maps of $\Cat{Lens}^T f\then\Cat{Lens}^T g$ and $\Cat{Lens}^T(f\then g)$. We omit identity factors on arrows.
+\[
+\begin{tikzcd}[column sep=1.5em, row sep=2.5em, every label/.append style={font=\scriptsize}, font=\small]
+TE\otimes X
+  \ar[r, "\delta"] \ar[d, "\sigma"']
+& TE\otimes X^{\otimes 2}
+  \ar[r, "\outp f"] \ar[d, "\sigma"]
+& TE\otimes Y\otimes X
+  \ar[r, "\sigma"] \ar[dr, "\sigma" description]
+& T(E\otimes Y)\otimes X
+  \ar[r, "T(\inpt g)"] \ar[d, "\sigma"]
+& TD\otimes X \ar[d, "\sigma"]
+\\
+T(E\otimes X)
+  \ar[r, "T(\delta)"']
+& T(E\otimes X^{\otimes 2})
+  \ar[rr, "T(\outp f)"']
+&& T(E\otimes Y\otimes X)
+  \ar[r, "T(\inpt g)"']
+& T(D\otimes X)
+\end{tikzcd}
+\]
+The first two squares are naturality of $\sigma$ in its second argument, the triangle is the associator axiom of strength~\cite[(1.8)]{kock1972strong}, and the last square is naturality of $\sigma$ in its first argument.
+
+Preservation of identities follows from naturality in $\varepsilon_{\outp c}$ and the unit axiom of strength. Compatibility of $\sigma$ with $\eta$ and $\mu$ gives naturality of the counit and comultiplication, respectively. The counit laws and coassociativity then follow from the unit laws and associativity of the monad.
+
+Suppose now that $T$ is a symmetric monoidal monad with structure maps $\tau_0,\tau$ and canonical right strength $\sigma$. Writing $G=\Cat{Lens}^T$, the colax structure maps%
+\[%
+G\lensunit[I]\to\lensunit[I]%
+\qqand%
+G(\lensob c\ltens\lensob d)\to G\lensob c\ltens G\lensob d%
+\]%
+are identities going forward. Going backward they discard the forward part and apply $\tau_0\colon I\to TI$ and $\tau_{\inpt c,\inpt d}\colon T\inpt c\otimes T\inpt d\to T(\inpt c\otimes\inpt d)$, respectively. %
+Naturality follows by expanding $\sigma$ in terms of $\eta$ and $\tau$ and using naturality, symmetry, and associativity of $\tau$. The coherence laws are those of $T$, and the counit and comultiplication are colax monoidal since $\eta$ and $\mu$ are monoidal. %
+Thus we tensor two coKleisli maps by precomposing their tensor in $\Lens{\cat C}$ with the second structure map above. This gives $\lcokl{\cat C}{T}$ its symmetric monoidal structure.%
+\end{proof}
+
+\end{document}

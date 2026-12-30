@@ -1,0 +1,1613 @@
+\documentclass[articulating]{subfiles}
+\begin{document}
+% Chapter 6 since 2026-11-17 (David, 69579d12: "move ch5 to ch6", with polynomial semantics the new Ch 5); Chapter 5 from 2026-10-21 (plan P53 (k), 5fa959f7). The order after this chapter is still open.
+% Behavior (David, 2026-11-02, 7f90add0: "i think the hcapter should be behavior"; first 2026-10-30, f7f8505b): symmetric monoidal functors that read what an arrangement does. Titled "Compositional structures" until then (David, 2026-10-19); its opening lists were deleted at his "just delete the opening entirely" and are kept in notes/archive/ch5-opening-lists-2026-11-02.tex. Modeling examples live in Chapter 6; step splitting follows the technical machinery.
+\ifSubfilesClassLoaded{\setcounter{chapter}{5}}{}
+\ifSubfilesClassLoaded{\settocdepth{subsection}}{}
+\ifSubfilesClassLoaded{\tableofcontents*}{}
+\Opensolutionfile{solutions}[solutions-6]
+
+%====================================%
+\chapter{Behavior}\label{ch.behavior}
+%====================================%
+
+
+% sec.closed_families (Families closed under nesting) removed 2026-11-02 at David's word (7f90add0): marked groupings go to Ch 4 as an instance of thm.arr_over_functor, stock-flow groupings to Ch 6 sec.stock_flow, linear groupings are defined where the rest relation uses them; integrator classes are Ch 4's, after cor.arr_over_functor_classes.
+%-----------------------------------------------------------------%
+\section{Differential equations}\label{sec.differential_equations}
+%-----------------------------------------------------------------%
+
+For any duration $\duration>0$ and heat capacity $C>0$, the rod segment in the table \eqref{eqn.rod_mass_integrators} with temperature $\theta:\rr$ updates to $\theta+\duration\sharpR_\theta(\load)$ when it receives a load $\load:\tang^*_\theta\rr$. Thus its temperature change per unit time is
+\[
+ \frac{(\theta+\duration\sharpR_\theta(\load))-\theta}{\duration}=\sharpR_\theta(\load),
+\]
+for any duration. For other integrators this rate depends on the duration $\duration$, as we will see in \cref{exc.duration_subdivision}, but we can often take its limit as $\duration$ approaches 0 to obtain the instantaneous rate of change, which for the rod segment is $\dot{\theta}=\sharpR_\theta(\load)$. This is a great simplification made by Newton and Leibniz, and we will see in \cref{cor.differentiation_arr} that this is a compositional thing to do.
+
+\subsection{Integrands}\label{sec.integrands}
+
+Recall from \cref{def.duration_integrator} that an integrator $(Q,S,r,u)$ consists of a configuration space $Q:\mfd$, a state space $S:\mfd$, a look-ahead map $r\colon S\times\durations\to Q$ and an update function $u\colon r^*(\tang^*Q)\to S$, where $\durations=[0,\infty)$. For the rod segment and the frictionless mass in the table \eqref{eqn.rod_mass_integrators} they are
+\begin{equation}\label{eqn.rod_mass_recall}
+\begin{aligned}
+ &\text{rod segment:}& r_{\theta,\duration}&\coloneqq\theta,
+ &u_{\theta,\duration}(\load)&\coloneqq\theta+\duration\sharpR_\theta(\load),\\
+ &\text{frictionless mass:}& r_{(q,\mom),\duration}&\coloneqq q+\duration\mom/m,
+ &u_{(q,\mom),\duration}(\load)&\coloneqq\bigl(q+\duration\mom/m,\ \mom+\duration\load\bigr)
+\end{aligned}
+\end{equation}
+
+An integrator contains a lot of data: for every duration it needs to tell us a look-ahead and update map. And we know that---despite the expense---the ``real'' thing is what happens as $\duration$ approaches $0$. Hence we consider just that limiting behavior of an integrator as at least an important thing to consider in its own right.
+
+\begin{definitionx}[Integrand]\label{def.integrand}
+An \emph{integrand} $(Q,S,\rbar,v)$ consists of
+\begin{itemize}
+	\item a manifold $Q$, its \emph{configuration space};
+	\item a manifold $S$, its \emph{state space};
+	\item a smooth function $\defineTerm{rbar}\colon S\to Q$, its \emph{readout};
+	\item a smooth map $v\colon \rbar^*(\tang^*Q)\to \tang S$ over $S$, its \emph{tangent response}:
+	\[%\label{eqn.tangent_response_pullback}
+\begin{tikzcd}
+\tang S\ar[d]& \rbar^*(\tang^*Q) \ar[l, "v"']\ar[r] \ar[d] \ar[dr, phantom, "\lrcorner", very near start] & \tang^*Q \ar[d] \\
+S\ar[r, equals]& S \ar[r,"\rbar"'] & Q
+\end{tikzcd}
+\]
+and denoted $v_s(\load):\tang_sS$ at the pair $(s,\load):\rbar^*(\tang^*Q)$.
+\end{itemize}
+\end{definitionx}
+
+An integrand is what an integrator integrates, hence the name: we will differentiate integrators at duration zero to get integrands in \cref{prop.duration_tangent}.
+
+\begin{example}[Heat: an integrand]\label{ex.tangent_heat}
+In this example, we show the integrand corresponding to a rod segment: its tangent response returns the rate at which its temperature is changing, which is the flow of heat into it divided by its heat capacity.
+
+Consider the rod segment \eqref{eqn.rod_mass_recall}, with heat capacity $C>0$. Its configuration space and its state space are both $Q=S=\rr$ with identity readout, so we can let $\rbar(\theta)\coloneqq\theta$. Receiving a load $\load:\tang^*_\theta\rr$ at its temperature $\theta:\rr$,
+its tangent response
+returns the vector
+\[
+ v_\theta(\load)\coloneqq\sharpR_\theta(\load)\quad\in \tang_\theta\rr.
+\]
+These components form an integrand $(\rr,\rr,\id_\rr,v)$.
+\end{example}
+
+\begin{exercise}[A frictionless mass moves without being pushed]\label{exc.tangent_mass}
+Consider the frictionless mass $m>0$ \eqref{eqn.rod_mass_recall}, with configuration space $Q=\rr$, state space $S=\tang^*\rr$, readout $\rbar(q,\mom)\coloneqq q$, and
+tangent response
+\[
+ v_{(q,\mom)}(\load)\coloneqq(\mom/m,\ \load)
+\]
+for a state $(q,\mom):\tang^*\rr$ and a load $\load:\tang^*_q\rr$.
+\begin{enumerate}[label=(\alph*)]
+ \item Show that $(\rr,\tang^*\rr,\rbar,v)$ is an integrand, and say what physical quantity each component of $v_{(q,\mom)}(\load)$ is the rate of change of.
+ \item Suppose someone tells you, ``a tangent response is just a response function.'' What might they mean, and are they right? Find $v_{(q,\mom)}(0)$.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+ \item The readout $\rbar$ is smooth, and a load at the configuration $\rbar(q,\mom)=q$ is a covector $\load:\tang^*_q\rr$. The pair $(\mom/m,\load)$ is a vector in $\tang_{(q,\mom)}(\tang^*\rr)\cong\rr^2$ that depends smoothly on $(q,\mom)$ and $\load$, so the four pieces form an integrand. Its first component $\mom/m$ is the rate of change of the position, the frictionless mass's velocity, and its second component $\load$ is the rate of change of the momentum: the load on a mass is the force on it, and Newton's second law says a force is the rate of change of momentum.
+ \item They might mean that $v_{(q,\mom)}$ is a linear map from loads to vectors, as a response function of \cref{sec.boxes} is a linear map $\tang^*_sS\to \tang_sS$ at each state $s$. They are wrong on two counts. First, a response function goes from covectors to vectors at the same state $s$, whereas $v_{(q,\mom)}\colon\tang^*_q\rr\to\tang_{(q,\mom)}(\tang^*\rr)$ is across different spaces. Second, $v_{(q,\mom)}$ is linear only when $\mom=0$, since $v_{(q,\mom)}(0)=(\mom/m,0)$: a linear map sends the zero load to the zero vector. The vector $(\mom/m,0)$ is the one the exercise asks for, and it says that with no load, the momentum stays as it is and the position changes at velocity $\mom/m$. The frictionless mass slides on without being pushed.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\subsection{Differentiating integrators}\label{sec.differentiating_integrators}
+
+Our next step is to differentiate an integrator to get an integrand. Write $\rbar\colon S\to Q$, $\rbar(s)\coloneqq r_{s,0}$, for the duration-zero look-ahead of \cref{sec.integrators}. An integrator's bundle of loads $\pi\colon r^*(\tang^*Q)\to S\times\durations$ sits in the following diagram of smooth maps, whose three squares are pullbacks:
+\begin{equation}\label{eqn.bundle_of_loads}
+\begin{tikzcd}[row sep=large, column sep=large]
+ \rbar^*(\tang^*Q) \ar[r,"\mathrm{in}_0"] \ar[d] \ar[dr, phantom, "\lrcorner", very near start]
+ & r^*(\tang^*Q) \ar[r] \ar[d,"\pi"] \ar[dd, bend left=45, "\pi_{\durations}" pos=.25] \ar[dr, phantom, "\lrcorner", very near start]
+ & \tang^*Q \ar[d] \\
+ S \ar[r,"{(\id_S,0)}"'] \ar[d] \ar[dr, phantom, "\lrcorner", very near start]
+ & S\times\durations \ar[r,"r"'] \ar[d,"\pi_2"']
+ & Q \\
+ 1 \ar[r,"0"']
+ & \durations
+\end{tikzcd}
+\end{equation}
+Here $\pi_{\durations}\coloneqq\pi_2\circ\pi$. The top two squares paste to the pullback that defines $\rbar^*(\tang^*Q)$, since $r\circ(\id_S,0)=\rbar$, and the left two paste to the fiber of $\pi_{\durations}$ over $0$; so $\mathrm{in}_0$ includes $\rbar^*(\tang^*Q)$ as the part of the bundle at duration zero. The update lands in the state space, whatever the duration, and so does the projection $\pi_S\coloneqq\pi_1\circ\pi$.
+
+To differentiate the update at zero, we will consider the subset of integrators for which
+applying the update step $u_{s,0}\colon\tang^*_{r_{s,0}}Q\to S$ at $s$ and zero duration returns $s$ itself, whatever the load:
+\begin{equation}\label{eqn.zero_step}
+ u_{s,0}(\load)=s
+ \quad\text{for every state }s:S\text{ and load }\load:\tang^*_{r_{s,0}}Q.
+\end{equation}
+That is, $u$ and $\pi_S$ agree on the part of the bundle at duration zero:
+\[%\label{eqn.zero_step_fork}
+\begin{tikzcd}[column sep=large]
+ \rbar^*(\tang^*Q) \ar[r,"\mathrm{in}_0"]
+ & r^*(\tang^*Q) \ar[r, shift left=1, "u"] \ar[r, shift right=1, "\pi_S"']
+ & S
+\end{tikzcd}
+\qquad u\circ\mathrm{in}_0=\pi_S\circ\mathrm{in}_0.
+\]
+
+
+\begin{definitionx}[Unital integrator]\label{def.unital_integrator}
+Using the above notation, an integrator $(Q,S,r,u)$ is \emph{unital} if 
+its update satisfies the zero-duration condition \eqref{eqn.zero_step}.
+\end{definitionx}
+
+A cautious integrator (\cref{def.cautious_integrator}) is unital under the same condition, and is differentiated the same way, since its allowed steps include every step short enough.
+
+The durations $\durations$ form a monoid under addition, with unit $0$, and the zero-duration condition \eqref{eqn.zero_step} is the unit law of an action of that monoid on the states. The multiplication law, that a step of duration $\duration$ followed by one of duration $\duration'$ is one step of duration $\duration+\duration'$, is too much to ask; e.g.\ it fails in \cref{exc.duration_subdivision}. So being unital is a property of an integrator, not extra structure on it. The rod segment and the frictionless mass \eqref{eqn.rod_mass_recall} are unital: at $\duration=0$ they give back the states
+$u_{\theta,0}(\load)=\theta$ and $u_{(q,\mom),0}(\load)=(q,\mom)$.
+
+For a unital integrator there is no need to name the update $u_{\blank,0}\colon \rbar^*(\tang^*Q)\to S$ at duration zero, since $u_{s,0}$ is constant at $s$ by the zero-duration condition \eqref{eqn.zero_step}; instead, we'll be interested in its
+derivative at duration zero, which is a tangent response, as we show
+in \cref{prop.duration_tangent}.
+
+\begin{exercise}[A unital integrator on discrete states never moves]\label{exc.duration_discrete}
+Consider an integrator $(Q,S,r,u)$ whose state space $S$ is discrete.
+\begin{enumerate}[label=(\alph*)]
+ \item Show that at each state $s:S$ the update $u_{s,\duration}(\load)$ depends neither on the duration $\duration:\durations$ nor on the load $\load:\tang^*_{r_{s,\duration}}Q$, so that every step of the integrator is the one function $S\to S$, $s\mapsto u_{s,0}(0)$.
+ \item Conclude that the integrator is unital exactly when that function is the identity, and that then it never moves.
+ \item The counter of \cref{sec.integrators}, which adds $1$ to its state at every step, has configuration space $Q=1$, state space $S=\nn$, and update $u_{s,\duration}(0)\coloneqq s+1$ for every state $s:\nn$ and duration $\duration:\durations$. Why is it not unital?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+ \item Fix $s:S$. The pairs $(\duration,\load)$ of a duration and a load at the look-ahead $r_{s,\duration}$ form the pullback of $\tang^*Q$ along the curve $r_{s,\blank}\colon[0,\infty)\to Q$, a vector bundle over the connected interval $[0,\infty)$. It is connected: each fiber is a vector space, connected to its zero, and the zero loads form a copy of $[0,\infty)$. The update restricted to it is continuous into the discrete space $S$, so it is constant, with the value $u_{s,0}(0)$ it takes at $(0,0)$.
+ \item By (a), the condition \eqref{eqn.zero_step}, that $u_{s,0}(\load)=s$ for every load $\load$, says exactly that $u_{s,0}(0)=s$ for every state $s$. Then by (a) again $u_{s,\duration}(\load)=s$ for every duration and load.
+ \item Its step of duration $\duration=0$ takes $s$ to $u_{s,0}(0)=s+1$ rather than to $s$, so it does not satisfy the zero-duration condition \eqref{eqn.zero_step}.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+For a unital integrator, the update and $\pi_S$ agree on the part of the bundle at duration zero, so at duration zero their differentials can differ only as the duration moves.
+
+\begin{proposition}[The derivative of an integrator]\label{prop.duration_tangent}
+Let $(Q,S,r,u)$ be a unital integrator, with projections $\pi_S$ and $\pi_{\durations}$ as in the diagram of pullbacks \eqref{eqn.bundle_of_loads}. At each state $s:S$ and load $\load:\tang^*_{r_{s,0}}Q$ there is exactly one vector $v_s(\load):\tang_sS$ with
+\begin{equation}\label{eqn.derivative_update}
+ \tang_{(s,0,\load)}u=\tang_{(s,0,\load)}\pi_S+v_s(\load)\,\tang_{(s,0,\load)}\pi_{\durations},
+\end{equation}
+and $(Q,S,\rbar,v)$ is an integrand, for $\rbar(s)\coloneqq r_{s,0}$.
+\end{proposition}
+\begin{proof}
+We take every differential at $(s,0,\load)$. In a trivialization near $(s,0)$ (\cref{sec.calculus_review}) the bundle is a product, so $\tang\pi_{\durations}$ is a surjection onto $\tang_0\durations\cong\rr$, and its kernel is the image of $\tang\mathrm{in}_0$. Since $u\circ\mathrm{in}_0=\pi_S\circ\mathrm{in}_0$ and $\tang$ is a functor, and both $u$ and $\pi_S$ send $(s,0,\load)$ to $s$, the linear map $\tang u-\tang\pi_S$ to $\tang_sS$ is zero on the kernel. In $\vect$ a surjection is the cokernel of its kernel, so this map factors through $\tang\pi_{\durations}$ in exactly one way, by a linear map $\rr\to\tang_sS$; such a map is multiplication by exactly one vector, and this is $v_s(\load)$.
+
+For smoothness, choose coordinate charts near $r_{s,0}$ in $Q$ and near $s$ in $S$. They induce a trivialization of $r^*(\tang^*Q)$ near $(s,0)$, in which a load $\load'$ at $r_{s',\duration}$ has coordinates $\check\load':\rr^n$, for $n$ the dimension of $Q$, and the update is a smooth map $(s',\duration,\check\load')\mapsto\check u(s',\duration,\check\load')$. Apply the derivative of the update \eqref{eqn.derivative_update} to the unit tangent vector in the direction of the duration, which $\tang\pi_S$ sends to $0$ and $\tang\pi_{\durations}$ sends to $1$: it says that $v_{s'}(\load')$ is the partial derivative of $\check u$ in $\duration$ at $\duration=0$, which is smooth in $(s',\check\load')$. So $v$ is smooth, and since $v_{s'}(\load'):\tang_{s'}S$, it lies over $S$.
+\end{proof}
+
+\begin{definitionx}[Derivative of an integrator]\label{def.derivative}
+The \emph{derivative} of a unital integrator $(Q,S,r,u)$ is the integrand $(Q,S,\rbar,v)$ of \cref{prop.duration_tangent}, with readout $\rbar(s)\coloneqq r_{s,0}$ and tangent response $v$ as in the derivative of the update \eqref{eqn.derivative_update}.
+\end{definitionx}
+
+So the tangent response is the derivative of the update as the duration alone moves. Fix a state $s:S$ and a load $\load:\tang^*_{r_{s,0}}Q$. To move the duration alone we need a load at each look-ahead, since $\load$ is not a load at $r_{s,\duration}$. The look-ahead at $s$ is a curve $r_{s,\blank}\colon\durations\to Q$, and the loads along it form the pullback bundle $r_{s,\blank}^*(\tang^*Q)\to\durations$ (\cref{sec.calculus_review}). Any section $\duration\mapsto\load_\duration$ of it over some $[0,\epsilon)$ with $\load_0=\load$ will do: along the curve $\duration\mapsto(s,\duration,\load_\duration)$ in $r^*(\tang^*Q)$, the projection $\pi_S$ is constant and $\pi_{\durations}$ is the inclusion, so by the derivative of the update \eqref{eqn.derivative_update} and the chain rule \eqref{eqn.chain_rule},
+\begin{equation}\label{eqn.tangent_response}
+ v_s(\load)=
+ \left.\frac{d}{d\duration}u_{s,\duration}(\load_\duration)\right|_{\duration=0}.
+\end{equation}
+So the updates along any two such sections $\load_\duration$ and $\load'_\duration$ leave $s$ in the same direction, because at duration zero the update does not move at all as the load moves:
+\[%\label{eqn.tangent_response_picture}
+\begin{tikzpicture}[font=\small, >={Stealth[length=7pt,width=5pt]}, baseline=(current bounding box.center)]
+ % the state space
+ \draw[rounded corners=14pt, fill=gray!8, draw=gray!60] (0,0) rectangle (4.4,3);
+ \node at (0.35,2.65) {$S$};
+ \coordinate (s) at (0.7,0.6);
+ \draw[gray!70, thin] (s) to[out=12,in=172] (4.1,0.72) node[below left=1pt and -10pt, text=gray!80!black]{$u_{s,\duration}(\frc{\load'_\duration})$};
+ \draw[thick] (s) to[out=12,in=255] node[pos=.45,coordinate](u1){} node[pos=.85,coordinate](u2){} (3.3,2.6);
+ \draw[->, very thick] (s) -- ++(12:2.2) node[right=1pt]{$v_s(\frc{\load})$};
+ \fill (s) circle(1.8pt) node[below left=-1pt]{$s$};
+ \fill (u1) circle(1.6pt) node[above left=-1pt]{$u_{s,\duration}(\frc{\load_\duration})$};
+ \fill (u2) circle(1.6pt);
+ % the configuration space
+ \begin{scope}[xshift=5.8cm]
+ \draw[rounded corners=14pt, fill=gray!8, draw=gray!60] (0,0) rectangle (4.2,3);
+ \node at (0.35,2.65) {$Q$};
+ \coordinate (r0) at (0.9,0.9);
+ \draw[thick, valuecolor] (r0) to[out=35,in=205] node[pos=.5,coordinate](q1){} node[pos=.88,coordinate](q2){} (3.7,2.3);
+ \draw[loadcolor, thick] ($(r0)+(-.12,.22)$) -- ($(r0)+(.12,-.22)$);
+ \draw[loadcolor, thick] ($(q1)+(-.16,.2)$) -- ($(q1)+(.16,-.2)$);
+ \draw[loadcolor, thick] ($(q2)+(-.18,.16)$) -- ($(q2)+(.18,-.16)$);
+ \fill[valuecolor] (r0) circle(1.8pt) node[below right=-1pt]{\val{$\rbar(s)$}} node[above left=1pt]{\frc{$\load$}};
+ \fill[valuecolor] (q1) circle(1.6pt) node[below right=-1pt]{\val{$r_{s,\duration}$}} node[above left=1pt]{\frc{$\load_\duration$}};
+ \fill[valuecolor] (q2) circle(1.6pt);
+ \end{scope}
+ \draw[->, dashed, valuecolor, shorten >=3pt] (s) to[out=-20,in=-120] node[below]{\val{$\rbar$}} (r0);
+ \draw[->, dashed, loadcolor, shorten >=3pt, shorten <=3pt] (q1) to[out=165,in=20] (u1);
+\end{tikzpicture}
+\]
+
+For the rod segment and the frictionless mass \eqref{eqn.rod_mass_recall}, the derivatives are the integrands of \cref{ex.tangent_heat} and \cref{exc.tangent_mass}:
+\begin{equation}\label{eqn.rod_mass_tangent}
+\begin{aligned}
+ &\text{rod segment:}& \rbar(\theta)&\coloneqq\theta,
+ &v_\theta(\load)&\coloneqq\sharpR_\theta(\load),\\
+ &\text{frictionless mass:}& \rbar(q,\mom)&\coloneqq q,
+ &v_{(q,\mom)}(\load)&\coloneqq(\mom/m,\load).
+\end{aligned}
+\end{equation}
+The frictionless mass's look-ahead tends to its stored position $q$. Even with no load $\load=0$, a frictionless mass with nonzero momentum moves by its instantaneous velocity, $\mom/m$.
+
+\subsection{The derivative as a composite of maps of polynomials}\label{sec.derivative_composite}
+
+An integrand is a map of polynomials. For a manifold $S$, write
+\begin{equation}\label{eqn.tangent_polynomial}
+ \defineTerm{tanpoly}(S)\coloneqq\sum_{s:S}\yon^{\tang_sS}
+\end{equation}
+for its \emph{tangent polynomial}. The diagram in \cref{def.integrand} is the diagram of a map of polynomials (\cref{def.poly_map}), so an integrand $(Q,S,\rbar,v)$ is a map $\hat v\colon\tanpoly(S)\to\cot(Q)$, with forward map the readout $\rbar$ and backward map the tangent response $v_s$ at $s$. An integrator $(Q,S,r,u)$ is a map $\hat u\colon\Store(S)\to\durpoly\tri\cot(Q)$ (\cref{prop.integrators_machines,prop.coalgebra_store}), whose forward map sends a state $s$ to its look-ahead $r_{s,\blank}\colon\durations\to Q$ and whose backward map sends a duration $\duration$ and a load $\load:\tang^*_{r_{s,\duration}}Q$ to $u_{s,\duration}(\load)$. In this subsection we obtain $\hat v$ from $\hat u$ by maps of polynomials. The duration has to move from the left of $\cot(Q)$ to its right, and what moves it is a distributive law of comonoids.
+
+Comonoids for $\tri$ in $\poly(\smooth)$ are categories internal to smooth sets~\cite[Thm.~5.6]{shapiro2023structures}. The polynomial $\durpoly$ is the monoid $(\durations,+,0)$ of \cref{sec.differentiating_integrators} as a category with one object: its counit $\varepsilon\colon\durpoly\to\yon$ picks the duration $0$ backward, and its comultiplication $\delta\colon\durpoly\to\durpoly\tri\durpoly$ adds two durations backward. For $\cot(Q)$ we use that $\otimes$ and $\tri$ share the unit $\yon$ and form a normal duoidal category~\cite[Thm.~4.5]{shapiro2023structures}: for polynomials $\polyp,\polyp':\poly(\smooth)$, the interchange $(\polyp\tri\yon)\otimes(\yon\tri\polyp')\to(\polyp\otimes\yon)\tri(\yon\otimes\polyp')$ is a natural map
+\begin{equation}\label{eqn.tensor_to_tri}
+ \polyp\otimes\polyp'\longrightarrow\polyp\tri\polyp',
+\end{equation}
+which sends a pair of positions $(i,i'):\polyp(1)\times\polyp'(1)$ to the position $i$ with $i'$ at each of its directions, and is the identity on directions.
+
+\begin{proposition}[The cotangent comonoid]\label{prop.cot_comonoid}
+For a manifold $Q$, the polynomial $\cot(Q)$ is a comonoid for $\tri$, with counit $\cot(!)\colon\cot(Q)\to\cot(1)=\yon$ and comultiplication the image $\cot(\diag_Q)$ of the diagonal $\diag_Q\colon Q\to Q\times Q$ under the strong monoidal functor $\cot$, followed by its comparison isomorphism (\cref{prop.cot_manifolds_monoidal}) and the map from tensor to composition product \eqref{eqn.tensor_to_tri},
+\[%\label{eqn.cot_comultiplication}
+ \cot(Q)\xrightarrow{\ \cot(\diag_Q)\ }\cot(Q\times Q)\cong\cot(Q)\otimes\cot(Q)\longrightarrow\cot(Q)\tri\cot(Q).
+\]
+As a category, its objects are the points $q:Q$, its morphisms out of $q$ are the covectors $\tang^*_qQ$, each from $q$ to $q$, its identity at $q$ is the zero covector, and its composition is addition.
+\end{proposition}
+\begin{proof}
+The comultiplication sends $q$ forward to $q$ with $q$ at every covector, so the codomain of each morphism out of $q$ is $q$; backward it sends a pair of covectors at $q$ to their sum, the transpose of the diagonal, and the counit picks $0$ backward, the transpose of $\tang_q!=0$. Read backward at $q$, the two counit laws say that $0$ is a unit for addition on $\tang^*_qQ$, and coassociativity says that addition is associative.
+\end{proof}
+
+The positions of $\durpoly\tri\cot(Q)$ are the curves $\gamma\colon\durations\to Q$, and its directions at $\gamma$ are the pairs of a duration $\duration$ and a covector at $\gamma(\duration)$ (the composite \eqref{eqn.durpoly_composite}). The positions of $\cot(Q)\tri\durpoly$ are the points $q:Q$, and its directions at $q$ are the pairs of a covector at $q$ and a duration.
+
+\begin{definitionx}[Timed transport]\label{def.timed_transport}
+A \emph{timed transport} on a manifold $Q$ is a distributive law $\rho\colon\durpoly\tri\cot(Q)\to\cot(Q)\tri\durpoly$ of the comonoid $\durpoly$ over the comonoid $\cot(Q)$ of \cref{prop.cot_comonoid} whose backward maps hand every duration back unchanged.
+\end{definitionx}
+
+\begin{lemma}[Timed transports as carried covectors]\label{lem.timed_transport_family}
+A timed transport $\rho$ on $Q$ sends each curve $\gamma\colon\durations\to Q$ forward to its start $\gamma(0)$, and its backward map at $\gamma$ is
+\[%\label{eqn.timed_transport_backward}
+ (\load,\duration)\mapsto\bigl(\duration,\rho_{\gamma,\duration}(\load)\bigr)
+\]
+for a family of maps $\rho_{\gamma,\duration}\colon\tang^*_{\gamma(0)}Q\to\tang^*_{\gamma(\duration)}Q$, smooth in the curve $\gamma$, the duration $\duration:\durations$ and the covector $\load:\tang^*_{\gamma(0)}Q$, that satisfies, for every curve $\gamma$ and durations $\duration,\duration':\durations$,
+\begin{equation}\label{eqn.timed_transport_laws}
+ \rho_{\gamma,0}=\id,
+ \qquad
+ \rho_{\gamma,\duration+\duration'}=\rho_{\gamma(\duration+\blank),\duration'}\circ\rho_{\gamma,\duration},
+ \qquad
+ \rho_{\gamma,\duration}\text{ is linear}.
+\end{equation}
+Every such family is a timed transport.
+\end{lemma}
+\begin{proof}
+Write $c\coloneqq\cot(Q)$, with counit $\varepsilon_c$ and comultiplication $\delta_c$ (\cref{prop.cot_comonoid}). A distributive law of the comonoid $(\durpoly,\varepsilon,\delta)$ over $(c,\varepsilon_c,\delta_c)$ is a map $\rho\colon\durpoly\tri c\to c\tri\durpoly$ for which the four equations
+\begin{align*}%\label{eqn.distributive_law_comonoids}
+ (c\tri\varepsilon)\circ\rho&=\varepsilon\tri c,
+ &(c\tri\delta)\circ\rho&=(\rho\tri\durpoly)\circ(\durpoly\tri\rho)\circ(\delta\tri c),\\
+ (\varepsilon_c\tri\durpoly)\circ\rho&=\durpoly\tri\varepsilon_c,
+ &(\delta_c\tri\durpoly)\circ\rho&=(c\tri\rho)\circ(\rho\tri c)\circ(\durpoly\tri\delta_c)
+\end{align*}
+hold, the unit isomorphisms $\yon\tri\polyp\cong\polyp\cong\polyp\tri\yon$ left unwritten. We read each one forward on positions and backward on directions, at a curve $\gamma$, writing the backward map of $\rho$ at $\gamma$ as $(\load,\duration)\mapsto\bigl(\duration,\rho_{\gamma,\duration}(\load)\bigr)$, since it hands the duration back. The first equation, forward, says that $\rho$ sends $\gamma$ to the position $\gamma(0)$ that $\varepsilon\tri c$ gives it, and backward at a covector $\load$ that $\rho_{\gamma,0}(\load)=\load$. The second, backward at $(\load,\duration,\duration')$, has left side $\bigl(\duration+\duration',\rho_{\gamma,\duration+\duration'}(\load)\bigr)$ and right side $\bigl(\duration+\duration',\rho_{\gamma(\duration+\blank),\duration'}(\rho_{\gamma,\duration}(\load))\bigr)$, since $\delta\tri c$ sends $\gamma$ to the curves $\gamma(\duration+\blank)$ that start where it is at each duration $\duration$. The third, backward at $\duration$, says $\rho_{\gamma,\duration}(0)=0$, since $\varepsilon_c$ picks $0$ backward. The fourth, backward at $(\load,\load',\duration)$, says $\rho_{\gamma,\duration}(\load+\load')=\rho_{\gamma,\duration}(\load)+\rho_{\gamma,\duration}(\load')$, since $\delta_c$ adds covectors backward. Forward, the last three equations then hold: the third lands in $\durpoly$, which has one position, and both sides of the second and the fourth send $\gamma$ to $\gamma(0)$, in the fourth with $\gamma(0)$ again at every covector. So the four equations are the three laws \eqref{eqn.timed_transport_laws}, linearity being the last two; and a map $\durpoly\tri c\to c\tri\durpoly$ that sends curves to their starts and hands durations back is exactly such a smooth family $\rho_{\gamma,\duration}$, by the forward and backward maps of \cref{def.poly_map}.
+\end{proof}
+
+In words, carrying a covector for no time leaves it alone, carrying it for $\duration$ and then for $\duration'$ along the rest of the curve is carrying it for $\duration+\duration'$, and carrying sends $0$ to $0$ and a sum to the sum. On $Q=\rr^n$ the map that keeps a covector's coordinates, $\rho_{\gamma,\duration}(\load)\coloneqq\load$, is a timed transport, and for a number $k:\rr$ so is $\rho_{\gamma,\duration}(\load)\coloneqq e^{-k\duration}\load$, which lets covectors fade while they wait. On any manifold, parallel transport for a linear connection on $\tang^*Q$ is a timed transport: such connections exist, and their parallel transport is defined along every curve, linear, smooth in the curve, and composes along it~\cite[Thm.~9.8, Lemma~11.3, Thm.~11.6, items 11.8 and 11.11]{kolar1993natural}.
+
+The duration that $\rho$ moves to the right is then curried into the directions. The functor $\blank\tri\durpoly$ has a left adjoint, $\polyp\mapsto\sum_{i:\polyp(1)}\yon^{\polyp[i]^{\durations}}$,
+\begin{equation}\label{eqn.curry_duration}
+ \poly(\smooth)\Bigl(\sum_{i:\polyp(1)}\yon^{\polyp[i]^{\durations}},\,\polyp'\Bigr)\cong\poly(\smooth)\bigl(\polyp,\,\polyp'\tri\durpoly\bigr),
+\end{equation}
+natural in $\polyp,\polyp':\poly(\smooth)$. Since $\polyp'\tri\durpoly$ has the positions $j:\polyp'(1)$ and the directions $\polyp'[j]\times\durations$ at $j$, a map $\varphi\colon\polyp\to\polyp'\tri\durpoly$ is a map $\varphi_1\colon\polyp(1)\to\polyp'(1)$ and, for each position $i:\polyp(1)$, a map $\polyp'[\varphi_1(i)]\times\durations\to\polyp[i]$, which is a map $\polyp'[\varphi_1(i)]\to\polyp[i]^{\durations}$ because $\smooth$ is cartesian closed (\cref{prop.smoothset_closed}); that is the backward map at $i$ of the corresponding map on the left. For $\polyp=\Store(S)$ the directions at $s$ become the curves of states $S^{\durations}$. The curves that start at $s$ form the polynomial
+\begin{equation}\label{eqn.based_polynomial}
+ \defineTerm{basedpoly}(S)\coloneqq\sum_{s:S}\yon^{\{c:S^{\durations}\,\mid\,c(0)=s\}},
+\end{equation}
+with a map $\mathrm{res}\colon\sum_{s:S}\yon^{S^{\durations}}\to\basedpoly(S)$ that is the identity on positions and the inclusion of curves backward, and a map $\defineTerm{velomap}\colon\tanpoly(S)\to\basedpoly(S)$ that is the identity on positions and sends a curve $c:S^{\durations}$ with $c(0)=s$ backward to its velocity $\dot c(0):\tang_sS$.
+
+\begin{proposition}[The derivative as a composite]\label{prop.derivative_composite}
+Let $(Q,S,r,u)$ be an integrator, $\rho$ a timed transport on $Q$, and $u^\rho\colon\sum_{s:S}\yon^{S^{\durations}}\to\cot(Q)$ the map that corresponds under the currying of durations \eqref{eqn.curry_duration} to $\rho\circ\hat u\colon\Store(S)\to\cot(Q)\tri\durpoly$. Then:
+\begin{enumerate}[label=(\alph*)]
+ \item the integrator is unital (\cref{def.unital_integrator}) if and only if $u^\rho$ factors through $\mathrm{res}$, as $u^\rho=\bar u^\rho\circ\mathrm{res}$, and the map $\bar u^\rho\colon\basedpoly(S)\to\cot(Q)$ is then unique;
+ \item if it is unital, its derivative (\cref{def.derivative}) is the composite
+ \begin{equation}\label{eqn.derivative_composite}
+  \hat v=\bar u^\rho\circ\velomap\colon\tanpoly(S)\to\basedpoly(S)\to\cot(Q),
+ \end{equation}
+ so this composite does not depend on $\rho$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The map $u^\rho$ sends $s$ forward to $r_{s,0}=\rbar(s)$, and backward it sends a load $\load:\tang^*_{\rbar(s)}Q$ to the curve of states
+\[%\label{eqn.transported_curve}
+ \duration\mapsto u_{s,\duration}\bigl(\rho_{r_{s,\blank},\duration}(\load)\bigr).
+\]
+(a) Since $\rho_{r_{s,\blank},0}=\id$ by the laws of a timed transport \eqref{eqn.timed_transport_laws}, this curve starts at $u_{s,0}(\load)$, so every such curve starts at $s$ exactly when the zero-duration condition \eqref{eqn.zero_step} holds. The backward maps of $\mathrm{res}$ are injective, so the factorization is unique. (b) Both sides of the composite \eqref{eqn.derivative_composite} send $s$ forward to $\rbar(s)$. Backward, the right side sends $\load$ to the velocity at $\duration=0$ of the curve above, and $\duration\mapsto\rho_{r_{s,\blank},\duration}(\load)$ is a section of the loads along the look-ahead that starts at $\load$; by the tangent response along any such section \eqref{eqn.tangent_response}, that velocity is $v_s(\load)$.
+\end{proof}
+
+So the derivative of a unital integrator is read in three moves: a timed transport moves the duration past the configuration, currying turns each load into a curve of states, which by unitality starts at the present state, and the velocity of that curve at its start is the tangent response. The proof uses only the first law of a timed transport and that it keeps the duration; the other laws make $\rho$ a distributive law, so that $\cot(Q)\tri\durpoly$ is again a comonoid. Keeping the duration is needed: on $Q=\rr^n$, for a fixed vector $a:\rr^n$, the map $\durpoly\tri\cot(Q)\to\cot(Q)\tri\durpoly$ that sends each curve to its start and has backward map $(\load,\duration)\mapsto\bigl(\duration e^{\langle\load,a\rangle},\load\bigr)$ satisfies all four equations of a distributive law in the proof of \cref{lem.timed_transport_family}, and with it the composite \eqref{eqn.derivative_composite} would multiply each tangent response $v_s(\load)$ by $e^{\langle\load,a\rangle}$. For the frictionless mass $m>0$ \eqref{eqn.rod_mass_recall}, at a state $(q,\mom):\tang^*\rr$ and a load $\load:\tang^*_q\rr$, the two timed transports on $\rr$ above give the curves of states
+\[%\label{eqn.mass_two_transports}
+ \duration\mapsto\bigl(q+\duration\mom/m,\ \mom+\duration\load\bigr)
+ \qquad\text{and}\qquad
+ \duration\mapsto\bigl(q+\duration\mom/m,\ \mom+\duration e^{-k\duration}\load\bigr),
+\]
+which differ, and leave $(q,\mom)$ with the same velocity $(\mom/m,\load)$, its tangent response in the derivatives of the rod segment and the frictionless mass \eqref{eqn.rod_mass_tangent}.
+
+\subsection{Differentiating arrangements}\label{sec.unital_arrangements}
+
+Integrands tensor and nest just as integrators do. The tensor of integrands $(Q,S,\rbar,v)$ and $(Q',S',\rbar',v')$ has configuration space $Q\times Q'$, state space $S\times S'$, readout and tangent response \[\rbar\otimes \rbar'\coloneqq \rbar\times \rbar'\colon S\times S'\to Q\times Q',\qquad v\otimes v'\coloneqq v\times v'\colon(\rbar\times \rbar')^*\bigl(\tang^*(Q\times Q')\bigr)\to \tang(S\times S')\]
+ or in formulas
+\begin{equation}\label{eqn.tangent_tensor}
+\begin{aligned}
+ (\rbar\otimes \rbar')(s,s')&\coloneqq\bigl(\rbar(s),\ \rbar'(s')\bigr) : Q\times Q',\\
+ (v\otimes v')_{(s,s')}(\load,\load')&\coloneqq\bigl(v_s(\load),\ v'_{s'}(\load')\bigr) : \tang_{(s,s')}(S\times S'),
+\end{aligned}
+\end{equation}
+and the unit integrand is $(1,1,!,0)$. A morphism $(f,g)\colon(Q,S,\rbar,v)\to(Q',S',\rbar',v')$ consists of smooth maps $f\colon Q\to Q'$ and $g\colon S\to S'$ with 
+the squares 
+\begin{equation}\label{eqn.tangent_map}
+\begin{tikzcd}
+ S \ar[r,"\rbar"] \ar[d,"g"'] & Q \ar[d,"f"] \\
+ S' \ar[r,"\rbar'"'] & Q'
+\end{tikzcd}
+\qquad
+\begin{tikzcd}[column sep=small]
+ (f\circ \rbar)^*(\tang^*Q') \ar[r,equal] \ar[d,"(\tang f)^\top"'] &g^*(\rbar')^*(\tang^*Q')\ar[r,"{(s,\load')\mapsto(g(s),\load')}"] &[45pt] (\rbar')^*(\tang^*Q') \ar[d,"v'"] \\
+ \rbar^*(\tang^*Q) \ar[r,"v"'] & \tang S \ar[r,"\tang g"'] & \tang S'
+\end{tikzcd}
+\end{equation}
+commuting or in formulas, $f\circ \rbar=\rbar'\circ g$ and for every $s:S$ and $\load':\tang^*_{f(\rbar(s))}Q'$,
+\begin{equation}\label{eqn.tangent_morphism}
+ \tang_sg\Bigl(v_s\bigl((\tang_{\rbar(s)}f)^\top\load'\bigr)\Bigr)=v'_{g(s)}(\load')
+\end{equation}
+and it is an isomorphism if $f$ and $g$ are diffeomorphisms. Integrands and their morphisms form the symmetric monoidal category $(\tanint,(1,1,!,0),\otimes)$, with tensor \eqref{eqn.tangent_tensor}. Their configuration functor is
+\begin{equation}\label{eqn.integrand_configuration}
+ \conffun\colon\tanint\to\mfd,\qquad
+ (Q,S,\rbar,v)\mapsto Q,\qquad(f,g)\mapsto f.
+\end{equation}
+It is strong symmetric monoidal, since the configuration space of a tensor of integrands \eqref{eqn.tangent_tensor} is the product of theirs, as required in \cref{def.arr_over_functor}.
+
+\begin{definitionx}[Tangent arrangement]\label{def.tangent_arrangement}
+A \emph{tangent arrangement} $\varphi\colon\lensob M\to\lensob N$, between interfaces $\lensob M$ and $\lensob N$, consists of an integrand $(Q,S,\rbar,v)$ and an inclined coupling $\stateless\varphi\colon\lensob M\ltens\binom1Q\to\lensob N$.
+\end{definitionx}
+
+In the terms of \cref{def.arr_over_functor}, a tangent arrangement is a $(\id_{\mfd},\conffun)$-arrangement, with value functor the identity: its integrand is an object of $\tanint$, and its inclined coupling is a transfer $Q\to\Lens{\mfd}(\lensob M,\lensob N)$, curried into a static arrangement $\lensob M\ltens\binom1Q\to\lensob N$ by the currying bijection of \cref{prop.smoothset_closed}, together with an inclination field. So tangent arrangements compose and tensor as in the composite and tensor of transfers \eqref{eqn.transfer_compose}, by the same formulas as arrangements, although they have an integrand rather than an integrator: those formulas read it only through its configuration functor. Unwound, for tangent arrangements
+$\varphi\colon\lensob L\to\lensob M$ and $\psi\colon\lensob M\to\lensob N$ with integrands $(Q_\varphi,\ldots)$ and $(Q_\psi,\ldots)$, the composite $\psi\circ\varphi$ has as its integrand the tensor of theirs, and as inclined coupling
+\begin{subequations}\label{eqn.tanarr_structure}
+\begin{equation}\label{eqn.tanarr_compose}
+ \stateless{\psi\circ\varphi}\coloneqq\stateless\psi\circ\Bigl(\stateless\varphi\ltens\binom1{Q_\psi}\Bigr)\colon
+ \lensob L\ltens\binom1{Q_\varphi}\ltens\binom1{Q_\psi}\to\lensob N.
+\end{equation}
+The identity on $\lensob M$ is
+\begin{equation}\label{eqn.tanarr_identity}
+ \id_M\coloneqq\bigl((1,1,!,0),\ \id_{\lensob M}\bigr),
+\end{equation}
+and the tensor of tangent arrangements $\varphi_1\colon\lensob{M_1}\to\lensob{N_1}$ and $\varphi_2\colon\lensob{M_2}\to\lensob{N_2}$, with integrands $(Q_1,\ldots)$ and $(Q_2,\ldots)$,
+tensors their integrands and their inclined couplings, after reordering the factors:
+\begin{equation}\label{eqn.tanarr_tensor}
+\begin{aligned}
+ \stateless{\varphi_1\ltens\varphi_2}\colon\lensob{M_1}\ltens\lensob{M_2}\ltens\binom1{Q_1}\ltens\binom1{Q_2}
+ &\cong\lensob{M_1}\ltens\binom1{Q_1}\ltens\lensob{M_2}\ltens\binom1{Q_2}\\
+ &\xrightarrow{\ \stateless{\varphi_1}\ltens\stateless{\varphi_2}\ }\lensob{N_1}\ltens\lensob{N_2}.
+\end{aligned}
+\end{equation}
+\end{subequations}
+Make sure you look at that long enough to see that it's not complicated.
+
+Recall the configuration functor $\conffun$ of integrands \eqref{eqn.integrand_configuration}.
+
+\begin{definitionx}[Category of tangent arrangements]\label{def.tanarr}
+The \emph{category of tangent arrangements} is $\defineTerm{imctan}\coloneqq\imc_{\id}^{\conffun}$ for the configuration functor $\conffun\colon\tanint\to\mfd$, the category of $(\id_{\mfd},\conffun)$-arrangements: it has the same objects as $\imc$ and its morphisms are isomorphism classes of tangent arrangements, with composition, identities, and tensor \eqref{eqn.tanarr_structure}.
+\end{definitionx}
+
+By \cref{thm.arr_over_functor}, $\imctan$ is a symmetric monoidal category.
+
+\begin{proposition}[Differentiation is a functor]\label{prop.differentiation_functor}
+The unital integrators form a full symmetric monoidal subcategory $\unitalint\ss\intcat$, closed under isomorphism. Sending each unital integrator $(Q,S,r,u)$ to its derivative $(Q,S,\rbar,v)$ and each morphism $(f,g)$ to itself gives a strict symmetric monoidal functor
+\[
+ \durationderivative\colon\unitalint\to\tanint
+\]
+that commutes with the configuration functors to $\mfd$.
+\end{proposition}
+\begin{proof}
+There are three things to show: that the trivial integrator and a tensor of unital integrators are unital, with derivatives the unit integrand and the tensor of their derivatives; that an integrator isomorphic to a unital one is unital; and that differentiation sends every morphism of unital integrators to a morphism of their derivatives.
+
+The trivial integrator $(1,1,!,!)$ is unital, with derivative the unit integrand $(1,1,!,0)$. The look-ahead and update for a tensor of integrators \eqref{eqn.integrator_tensor} are computed factor by factor:
+\[
+ (r\otimes r')_{(s,s'),\duration}=\bigl(r_{s,\duration},\ r'_{s',\duration}\bigr),
+ \qquad
+ (u\otimes u')_{(s,s'),\duration}(\load,\load')=\bigl(u_{s,\duration}(\load),\ u'_{s',\duration}(\load')\bigr).
+\]
+So their steps of duration zero are computed
+factor by factor too: a tensor of unital integrators is unital, and, applying \eqref{eqn.tangent_response} to a section $(\load_\duration,\load'_\duration)$ of the loads along its look-ahead, its derivative is the tensor \eqref{eqn.tangent_tensor} of their derivatives.
+
+Now we turn to isomorphisms. Let $(f,g)\colon(Q,S,r,u)\to(Q',S',r',u')$ be an isomorphism of integrators, and suppose $(Q,S,r,u)$ is unital. By the squares \eqref{eqn.integrator_morphism} that make $(f,g)$ a morphism, its look-ahead and update are carried to those of the target:
+\begin{equation}\label{eqn.morphism_carries_step}
+ r'_{g(s),\duration}=f\bigl(r_{s,\duration}\bigr),
+ \qquad
+ u'_{g(s),\duration}(\load')=g\Bigl(u_{s,\duration}\bigl((\tang_{r_{s,\duration}}f)^\top\load'\bigr)\Bigr).
+\end{equation}
+Since $f\colon Q\to Q'$ and $g\colon S\to S'$ are diffeomorphisms,
+every state of $(Q',S',r',u')$ is $g(s)$ for exactly one $s:S$,
+and at $\duration=0$ the second right-hand side is
+$g\bigl(u_{s,0}((\tang_{\rbar(s)}f)^\top\load')\bigr)=g(s)$ by the zero-duration condition \eqref{eqn.zero_step}, so a step of duration zero leaves $(Q',S',r',u')$ in the state $g(s)$ it started in, as the zero-duration condition \eqref{eqn.zero_step} requires. So $(Q',S',r',u')$ is unital too, which proves that $\unitalint$ is closed under isomorphism.
+
+Now let $(f,g)\colon(Q,S,r,u)\to(Q',S',r',u')$ be any morphism of unital integrators, with derivatives $(Q,S,\rbar,v)$ and $(Q',S',\rbar',v')$. The look-ahead and update equations \eqref{eqn.morphism_carries_step} hold for it too, and we will show that the squares \eqref{eqn.tangent_map} commute.
+
+Setting the duration to zero in the look-ahead equation of the carried step \eqref{eqn.morphism_carries_step} gives the first square $\rbar'\circ g=f\circ \rbar$ of the squares \eqref{eqn.tangent_map}. For the other square, fix $s:S$ and write $q_\duration\coloneqq r_{s,\duration}:Q$ for the look-ahead
+at $s$; by the look-ahead equation, the target integrator's look-ahead at $g(s)$ is $f(q_\duration)$.
+Let $\load'_\duration:\tang^*_{f(q_\duration)}Q'$ be a section of the loads along that look-ahead; then $\load_\duration\coloneqq(\tang_{q_\duration}f)^\top\load'_\duration:\tang^*_{q_\duration}Q$ is a section of the loads along $q_\duration$.
+Differentiating the update equation of the carried step \eqref{eqn.morphism_carries_step} at duration zero along these two sections, by the chain rule and the derivative formula \eqref{eqn.tangent_response}, gives $v'_{g(s)}(\load'_0)=\tang_sg\bigl(v_s(\load_0)\bigr)$, which is the right-hand square in the form \eqref{eqn.tangent_morphism}.
+Composition, identities, tensor and symmetries of morphisms are computed on the pairs $(f,g)$ by the same formulas in $\intcat$ and in $\tanint$, so sending each morphism $(f,g)$ to itself preserves them; and it keeps each configuration space $Q$ and each configuration map $f$, so it commutes with the configuration functors.
+\end{proof}
+
+So the unital integrators contain the unit and are closed under tensor and isomorphism, and by \cref{cor.arr_over_functor_classes}, with every inclination field, they cut out a symmetric monoidal subcategory $\defineTerm{imcu}\ss\imc$ with every interface as an object, whose morphisms are the classes of arrangements whose integrator is unital, the \emph{unital arrangements}.
+
+\begin{corollary}[Differentiation of arrangements]\label{cor.differentiation_arr}
+Sending a unital arrangement to the tangent arrangement whose integrand is the derivative of its integrator, with the same inclined coupling, gives a strict symmetric monoidal functor
+\[
+ \durationderivative\colon\imcu\to\imctan
+\]
+that is the identity on interfaces.
+\end{corollary}
+\begin{proof}
+Since $\unitalint$ is full in $\intcat$ and closed under isomorphism (\cref{prop.differentiation_functor}), two unital arrangements are related by an isomorphism of integrators exactly when they are related by one in $\unitalint$, so $\imcu=\imc_{\id}^{\conffun}$ for the configuration functor $\conffun\colon\unitalint\to\mfd$. The functor $\durationderivative\colon\unitalint\to\tanint$ commutes with the configuration functors, so the functoriality in \cref{thm.arr_over_functor}, with $H\coloneqq\durationderivative$ and the identity isomorphism, gives a strict symmetric monoidal functor $\imcu\to\imctan$. It applies $\durationderivative$ to the integrator and keeps the transfer and the inclination field, hence the inclined coupling.
+\end{proof}
+
+\subsection{The differential equation of a closed system}\label{sec.closed_system_ode}
+
+Using the rearrangement of \cref{prop.integrator_box}, a closed system with integrator $(Q,S,r,u)$ includes an inclined coupling $\binom1Q\to\lensunit$, which itself is completely determined by an inclination field $\effort\in\oneforms(Q)$. The system then acts as follows: given a state $s:S$ and a
+duration $\duration:\durations$,
+the integrator reads out $r_{s,\duration}:Q$, the system computes its inclination $\effort_{r_{s,\duration}}$, and the integrator updates to $s'\coloneqq u_{s,\duration}\bigl(\effort_{r_{s,\duration}}\bigr)$, i.e.\ the composite map $S\times\durations\to S$ in the left-hand diagram:
+\begin{equation}\label{eqn.closed_system_step}
+\begin{tikzcd}[row sep=large]
+S& r^*(\tang^*Q) \ar[l, "u"']\ar[r] \ar[d] \ar[dr, phantom, "\lrcorner", very near start] & \tang^*Q \ar[d] \\
+& S\times\durations \ar[r,"r"'] \ar[u, dashed, bend left=35, "\effort_r"] & Q \ar[u, bend right=35, "\effort"']
+\end{tikzcd}
+\qqand
+\begin{tikzcd}[row sep=large]
+\tang S\ar[d]& \rbar^*(\tang^*Q) \ar[l, "v"']\ar[r] \ar[d] \ar[dr, phantom, "\lrcorner", very near start] & \tang^*Q \ar[d] \\
+S\ar[r, equals]& S \ar[r,"\rbar"'] \ar[u, dashed, bend left=35, "\effort_{\rbar}"] & Q \ar[u, bend right=35, "\effort"']
+\end{tikzcd}
+\end{equation}
+In the same way, a closed tangent arrangement with integrand $(Q,S,\rbar,v)$ has an inclination field $\effort\in\oneforms(Q)$, and in state $s:S$ it reads out $\rbar(s)$, computes its inclination $\effort_{\rbar(s)}$, and returns the vector $v_s(\effort_{\rbar(s)})$ at $s$, the composite on the right. We refer to that composite vector field $v^\effort\colon S\to \tang S$ as the \emph{differential equation} associated to $\effort$. It is written symbolically as $v^\effort_s\coloneqq v_s\bigl(\effort_{\rbar(s)}\bigr):\tang_sS$.
+
+A \emph{solution} of it from a state $s_0:S$ is a smooth curve $s\colon[0,\infty)\to S$ with $s(0)=s_0$ whose derivative \eqref{eqn.curve_derivative} at each elapsed duration $\duration$ is the vector the field gives there:
+\begin{equation}\label{eqn.closed_system_ode}
+ \dot s(\duration)=v^\effort_{s(\duration)}.
+\end{equation}
+In diagrams it would be a diagram of pointed manifolds (the points $0$, $s_0$, and $v^\effort_{s_0}$ not shown):
+\[%\label{eqn.solution_triangle}
+\begin{tikzcd}
+ & \tang S\\
+{[0,\infty)}\ar[ur,"\dot s"]\ar[r,"s"'] & S\ar[u,"v^\effort"']
+\end{tikzcd}
+\]
+
+While we have not yet provided semantics for the tangent arrangements (we will in \cref{sec.solutions_modes}), we can give semantics for the closed systems among them, namely solutions to this differential equation. For a closed system $\varphi$ whose integrator $(Q,S,r,u)$ is unital, write $(Q,S,\rbar,v)$ for the integrand of its derivative $\durationderivative \varphi$. Then, since $\durationderivative \varphi$ has the same inclination field $\effort$, its differential equation \eqref{eqn.closed_system_ode} is the derivative at duration zero of the step \eqref{eqn.closed_system_step} of $\varphi$: applying \eqref{eqn.tangent_response} to the section $\effort_{r_{s,\duration}}$ along the look-ahead, the inclination field pulled back along the curve $r_{s,\blank}$ (\cref{sec.calculus_review}), we get for every state $s:S$
+\begin{equation}\label{eqn.closed_system_rate} 
+ \left.\frac{d}{d\duration}u_{s,\duration}\bigl(\effort_{r_{s,\duration}}\bigr)\right|_{\duration=0}=v_s\bigl(\effort_{\rbar(s)}\bigr).
+\end{equation}
+
+By \cref{cor.differentiation_arr}, a closed system assembled from parts whose integrators are unital has the same differential equation whether we differentiate it whole, or differentiate its parts and assemble their derivatives with the same inclined couplings.
+
+\begin{example}[Heat along three segments]\label{ex.tangent_heat_chain}
+In this example, we show the differential equation of three rod segments joined in a row, and that it does not depend on how the parts are grouped, as it must not, since composition in $\imctan$ is associative (\cref{def.tanarr}).
+
+Consider three rod segments with temperatures $\theta\coloneqq(\theta_1,\theta_2,\theta_3):\rr^3$, heat capacities $C_1,C_2,C_3>0$, and joints of conductance $\kappa>0$ between successive segments. The joint costs add, giving
+\[
+ \objective(\theta)\coloneqq\frac\kappa2(\theta_2-\theta_1)^2
+                   +\frac\kappa2(\theta_3-\theta_2)^2.
+\]
+The inclination field $\effort=-d\objective$ has components
+\[
+ (\load_1,\load_2,\load_3)
+ =\bigl(\kappa(\theta_2-\theta_1),\,
+        \kappa(\theta_1-\theta_2)+\kappa(\theta_3-\theta_2),\,
+        \kappa(\theta_2-\theta_3)\bigr).
+\]
+Each segment has tangent response $\load_i\mapsto\load_i/C_i$, the rod segment's derivative \eqref{eqn.rod_mass_tangent}, so
+a solution $\theta\colon[0,\infty)\to\rr^3$ of the system's differential equation satisfies
+\begin{equation}\label{eqn.three_segment_ode}
+\begin{aligned}
+ C_1\dot\theta_1&=\kappa(\theta_2-\theta_1),\\
+ C_2\dot\theta_2&=\kappa(\theta_1-\theta_2)+\kappa(\theta_3-\theta_2),\\
+ C_3\dot\theta_3&=\kappa(\theta_2-\theta_3).
+\end{aligned}
+\end{equation}
+If we first group the first two segments with their joint, their internal joint supplies the loads $\kappa(\theta_2-\theta_1)$ and $\kappa(\theta_1-\theta_2)$. 
+\[
+\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={0}{1}, fill=white, minimum width=1.1cm, align=center] (S1) {segment\\[-1pt]{\tiny $C_1$}};
+	\node[bb={0}{1}, fill=white, minimum width=1.1cm, align=center, below=7 of S1] (S2) {segment\\[-1pt]{\tiny $C_2$}};
+	\node[bb={0}{1}, fill=white, minimum width=1.1cm, align=center, below=7 of S2] (S3) {segment\\[-1pt]{\tiny $C_3$}};
+	\node[dot, right=4.2 of S2_out1] (d) {};
+	\node[bb port pad=1, bb={2}{0}, effort fill, minimum width=1cm, minimum height=7mm, align=center, anchor=west] (J1) at ($(S1_out1)+(10.4,-7mm/6)$) {$\boxname{joint}$\\[-1pt]{\tiny $\kappa$}};
+	\node[fit={(S1) (S2) (J1) (d) ($(S2.south)-(0,2)$)}] (G0) {};
+	\node[bb port pad=1, bb={2}{0}, effort fill, minimum width=1cm, minimum height=7mm, align=center, anchor=west] (J2) at ($(G0.east|-S2_out1)+(5,-7mm/6)$) {$\boxname{joint}$\\[-1pt]{\tiny $\kappa$}};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(S1) (S3) (J2) ($(S1.north)+(0,1)$) ($(S3.south)-(0,3)$)}] (Y) {};
+		\node[bb={0}{0}, arr fill, dashed, fit=(G0), inner xsep=0pt, inner ysep=0pt] (G) {};
+	\end{scope}
+	\draw[ar, string decoration pos=.6, load={$\load_1$}] (S1_out1) -- node[pos=.25, value label]{$\theta_1$} (J1_in1);
+	\draw[ar, string decoration pos=.72, load={$\load_2$}] (S2_out1) -- node[pos=.3, value label]{$\theta_2$} (d);
+	\draw[ar, string decoration pos=-5.4mm, load={$\kappa(\theta_1-\theta_2)$}] (d) to ($(J1_in2)-(7mm,0)$) -- (J1_in2);
+	\draw[ar, string decoration pos=.78, load={$\kappa(\theta_3-\theta_2)$}] (d) -- (J2_in1);
+	\draw[ar, string decoration pos=.45, load={$\load_3$}] let \p1=(S3_out1), \p3=(J2_in2) in (S3_out1) -- node[pos=.15, value label]{$\theta_3$} (\x3-3.9*\bbx,\y1) to (J2_in2);
+\end{tikzpicture}
+\]
+
+The second joint adds $\kappa(\theta_3-\theta_2)$ at the grouped pair's second segment, giving the same equations.
+\end{example}
+
+\begin{example}[Newton's second law]\label{ex.tangent_phase}
+In this example, we show that the derivative of the frictionless mass's symplectic Euler integrator, as the integrator of a closed system with a cost function, gives Hamilton's equations and Newton's second law.
+
+Consider the integrator of a frictionless mass $m>0$ on a line whose step is symplectic Euler, as in
+\eqref{eqn.rod_mass_integrators}.
+That is, in any state $(q,\mom):\tang^*\rr$ and for any 
+duration $\duration:\durations$,
+it reads out the position $q+\duration\mom/m$ it is headed to, and when it receives a load $\load:\tang^*_{q+\duration\mom/m}\rr$ there, it updates to $(q+\duration\mom/m,\ \mom+\duration\load)$.
+
+So over any duration $\duration$, its position moves by $\duration\mom/m$ and its momentum by $\duration\load$: the position changes at the rate $\mom/m$ and the momentum at the rate $\load$. As $\duration$ goes to $0$, the position it reads out goes to $q$. Thus its derivative \eqref{eqn.rod_mass_tangent} has readout $\rbar(q,\mom)=q$ and tangent response $v_{(q,\mom)}(\load)=(\mom/m,\load)$ for a load $\load:\tang^*_q\rr$. 
+
+Now suppose a closed system has this integrator and the inclination field $\effort=-d\objective$, for some smooth cost function $\objective\colon\rr\to\rr$. In a state $(q,\mom)$, the derivative reads out $\rbar(q,\mom)=q$ and the inclination is $-d\objective_q$, so the system's differential equation \eqref{eqn.closed_system_ode} is the vector field sending $(q,\mom)$ to $v_{(q,\mom)}(-d\objective_q)=(\mom/m,\,-d\objective_q)$. A solution is a position $q\colon[0,\infty)\to\rr$ and a momentum $\mom\colon[0,\infty)\to\rr$, each a function of the elapsed duration, whose velocity at each duration $\duration$ is this vector field evaluated at $(q(\duration),\mom(\duration))$. Writing $\dot q(\duration)$ and $\dot\mom(\duration)$ for the derivatives of these solutions $q$ and $\mom$ at $\duration$, this says
+\begin{equation}\label{eqn.mass_tangent_ode}
+ \dot q(\duration)=\mom(\duration)/m,\qquad \dot\mom(\duration)=-d\objective_{q(\duration)},
+ \qquad m\ddot q(\duration)=-d\objective_{q(\duration)},
+\end{equation}
+the last one given by differentiating the first and substituting the second.
+The first two are Hamilton's equations for the energy $\mom^2/(2m)+\objective(q)$, and the last equation is Newton's second law.
+\end{example}
+
+\begin{exercise}[Two frictionless masses exchange equal and opposite forces]\label{exc.tangent_two_masses}
+Consider two frictionless masses $m_1,m_2>0$, with positions $q_1,q_2:\rr$, momenta $\mom_1,\mom_2:\rr$, and tangent responses $v_{(q_i,\mom_i)}(\load_i)\coloneqq(\mom_i/m_i,\load_i)$. Join them by a spring with cost function
+\[
+ \objective(q_1,q_2)\coloneqq\frac\kappa2(q_2-q_1)^2,
+ \qquad\kappa>0.
+\]
+\begin{enumerate}[label=(\alph*)]
+ \item Find the loads $\load_i=-\partial_{q_i}\objective$ and the differential equations for both positions and momenta.
+ \item Show that the total momentum $\mom_1+\mom_2$ is constant along a solution.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+ \item Differentiating the cost gives $\load_1=\kappa(q_2-q_1)$ and $\load_2=\kappa(q_1-q_2)$. Returning these loads to the tangent
+responses, a solution $(q_1,\mom_1,q_2,\mom_2)\colon[0,\infty)\to\rr^4$ satisfies
+ \[
+  \dot q_1=\mom_1/m_1,\quad \dot\mom_1=\kappa(q_2-q_1),
+  \qquad
+  \dot q_2=\mom_2/m_2,\quad \dot\mom_2=\kappa(q_1-q_2).
+ \]
+ Equivalently, $m_1\ddot q_1=\kappa(q_2-q_1)$ and $m_2\ddot q_2=\kappa(q_1-q_2)$.
+ \item The two loads sum to zero, so
+$\dot\mom_1(\duration)+\dot\mom_2(\duration)=\load_1+\load_2=0$, with the loads that are read at $(q_1(\duration),q_2(\duration))$.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+With a cost function, rod segments only run downhill on it, as the three of \cref{ex.tangent_heat_chain} do. With their loads computed by copies of $\boxname{push}$, the stateless arrangement of Ch~3 that pushes back through one input whatever value arrives at the other \eqref{eqn.push}, they can be given any differential equation at all.
+
+\begin{proposition}[Every vector field is a differential equation]\label{prop.every_vector_field}
+Let $(Q,S,\rbar,v)$ be the tensor of $n$ rod segments, with heat capacities $C_1,\ldots,C_n>0$, so that $Q=S=\rr^n$ and $\rbar=\id_{\rr^n}$. Sending an inclination field $\effort:\oneforms(\rr^n)$ to the differential equation $v^\effort$ of the closed tangent arrangement with this integrand and inclination field $\effort$ is a bijection from the 1-forms on $\rr^n$ to the vector fields on $\rr^n$, linear over the smooth functions $\rr^n\to\rr$. In particular, every vector field on $\rr^n$ is the differential equation of a closed tangent arrangement whose integrand is this one and whose inclined coupling is a static arrangement composed with $n$ copies of $\boxname{push}$.
+\end{proposition}
+\begin{proof}
+A rod segment of heat capacity $C_i$ responds to a load $\load_i$ with $\load_i/C_i$, as in \cref{ex.tangent_heat_chain}, so for $\effort=\sum_i\effort_i\,dq_i$ the differential equation \eqref{eqn.closed_system_ode} is $v^\effort_q=(\effort_1(q)/C_1,\ldots,\effort_n(q)/C_n)$. This is linear over the smooth functions, and its inverse sends a vector field $X=(X_1,\ldots,X_n)$ to $\sum_iC_iX_i\,dq_i$. By \cref{prop.push_generates}, applied to the inclined coupling $\binom1{\rr^n}\to\lensunit$ with that inclination field, it is the composite of a static arrangement $\binom1{\rr^n}\ltens\binom{\rr^2}1^{\ltens n}\to\lensunit$ with $\binom1{\rr^n}\ltens\boxname{push}^{\ltens n}$, the static arrangement sending $q$ to $(C_iX_i(q),q_i)$ at the $i$th copy of $\boxname{push}$.
+\end{proof}
+
+So nothing about the category $\imctan$ limits which differential equations its closed systems have. Take two rod segments of heat capacity $1$ and $X(q_1,q_2)\coloneqq(-q_2,q_1)$: the inclination field $-q_2\,dq_1+q_1\,dq_2$ makes the two temperatures circle around $(0,0)$ forever. That field is not closed, since $\partial_{q_2}(-q_2)=-1$ while $\partial_{q_1}q_1=1$, so by \cref{prop.closed} it has no cost function. With a cost function $\objective$, along a solution $q$ the cost would change at the rate $-\sum_i(\partial_{q_i}\objective)^2$, the heat capacities being $1$, negative wherever $q$ moves (as after \cref{thm.energy_solutions}), so no solution could come back to where it started. What limits the differential equations is the cost functions, and $\boxname{push}$, which has none, is where an arrangement can leave them.
+
+\subsection{From integrands back to finite steps}\label{sec.integrands_to_steps}
+
+An integrand specifies a velocity. To take a finite step with that velocity, we supply extra data on its state space.
+
+\begin{definitionx}[Stepping structure]\label{def.stepping_structure}
+A \emph{stepping structure} on a manifold $S$ is an open subset $\dom\stepmap\subseteq\tang S\times\durations$ containing every pair $(w,0)$ and a morphism $\defineTerm{stepmap}\colon\dom\stepmap\to S$ in $\smooth$, written $\stepmap_{s,\duration}(w)$ for $w:\tang_sS$, such that
+\begin{equation}\label{eqn.stepping_structure}
+ \stepmap_{s,0}(w)=s,
+ \qquad
+ \left.\frac{d}{d\duration}\stepmap_{s,\duration}(w)\right|_{\duration=0}=w.
+\end{equation}
+It is \emph{total} if $\dom\stepmap=\tang S\times\durations$. A smooth map $g\colon S\to S'$ preserves stepping structures $\stepmap$ and $\stepmap'$ if $(\tang g\times\id_{\durations})^{-1}(\dom\stepmap')=\dom\stepmap$ and
+\begin{equation}\label{eqn.stepping_map}
+ g\circ\stepmap=\stepmap'\circ(\tang g\times\id_{\durations})\quad\text{on }\dom\stepmap.
+\end{equation}
+\end{definitionx}
+
+\begin{example}[Affine stepping]\label{ex.affine_stepping}
+In $\aff$, each vector space $S$ has the total stepping structure
+\begin{equation}\label{eqn.affine_stepping}
+ \stepmap_{s,\duration}(w)\coloneqq s+\duration w,
+ \qquad w:\tang_sS\cong S.
+\end{equation}
+Affine maps preserve this structure: translation changes the starting state, and the linear part carries the velocity. The readout and tangent response of an integrand with this state space can be arbitrary smooth maps. In the vector-space examples below, we use this stepping structure.
+On an open subset $U$ of a vector space, the same formula is a stepping structure where it lands in $U$, with $\dom\stepmap\coloneqq\{(w,\duration)\mid s+\duration w\in U\}$ for $w:\tang_sU$; it is open, and it contains every pair $(w,0)$ since $s\in U$. On $U=\rrpos$, the Euler integrator below of the integrand with readout $q$ and tangent response $\load\mapsto\load$ is each species in the chemical reaction network of \cref{ex.reaction_network}.
+\end{example}
+
+We can also go the other way, from an integrand with a stepping structure to a cautious integrator (\cref{def.cautious_integrator}), which is an integrator when the stepping structure is total.
+
+\begin{definitionx}[Euler integrator]\label{def.euler_integrator}
+The \emph{Euler integrator} of an integrand $(Q,S,\rbar,v)$ equipped with a stepping structure $\stepmap$ on $S$ is the cautious integrator $(Q,S,r,u)$ with allowed steps $\dom(u)\coloneqq\{(s,\duration,\load)\mid(v_s(\load),\duration)\in\dom\stepmap\}$, where
+\begin{equation}\label{eqn.euler_integrator}
+ r_{s,\duration}\coloneqq \rbar(s),
+ \qquad u_{s,\duration}(\load)\coloneqq\stepmap_{s,\duration}\bigl(v_s(\load)\bigr).
+\end{equation}
+\end{definitionx}
+The allowed steps are open, the preimage of the open set $\dom\stepmap$ under the smooth map $(s,\duration,\load)\mapsto(v_s(\load),\duration)$, and they contain every step of duration $0$.
+
+\begin{proposition}[Euler's step differentiates back]\label{prop.euler_derivative}
+The Euler integrator of an integrand $(Q,S,\rbar,v)$ equipped with a stepping structure is unital, and its derivative is $(Q,S,\rbar,v)$.
+\end{proposition}
+\begin{proof}
+The two conditions on a stepping structure \eqref{eqn.stepping_structure} say respectively that $u_{s,0}(\load)=s$ and that the duration derivative of $u_{s,\duration}(\load)$ at zero is $v_s(\load)$. The look-ahead is constant in the duration, so the derivative formula \eqref{eqn.tangent_response} applies with a constant load.
+\end{proof}
+
+The Euler integrator is not the only integrator with a given derivative: the frictionless mass \eqref{eqn.rod_mass_recall} has the same update as the Euler integrator of its derivative, but its look-ahead $q+\duration\mom/m$ moves with the duration, while the Euler integrator's stays at $q$.
+
+\begin{definitionx}[Integrands with stepping structures]\label{def.stepping_integrands}
+Let $\steptanint$ be the category whose objects are integrands $(Q,S,\rbar,v)$ equipped with a stepping structure on $S$, and whose morphisms are integrand morphisms $(f,g)$ whose state map $g$ preserves that structure. Identities and composition are those of $\tanint$. The tensor uses the tensor of integrands and the product stepping structure
+\begin{equation}\label{eqn.stepping_tensor}
+ (\stepmap\otimes\stepmap')_{(s,s'),\duration}(w,w')
+ \coloneqq\bigl(\stepmap_{s,\duration}(w),\ \stepmap'_{s',\duration}(w')\bigr),
+\end{equation}
+on the pairs $\bigl((w,w'),\duration\bigr)$ with $(w,\duration)\in\dom\stepmap$ and $(w',\duration)\in\dom\stepmap'$, and the unit has its unique stepping structure on $1$.
+\end{definitionx}
+
+\begin{proposition}[Stepping is functorial]\label{prop.stepping_functor}
+Sending an integrand with a stepping structure to its Euler integrator, and a morphism $(f,g)$ to itself, defines a strong symmetric monoidal functor $\eulerfamily\colon\steptanint\to\cautint$ to cautious integrators (\cref{def.cautious_morphism}), landing in the unital ones, and in $\unitalint$ on the integrands whose stepping structures are total. Differentiating its image gives the underlying integrand, with the same morphism $(f,g)$; thus $\durationderivative\circ\eulerfamily$ is the forgetful functor $\steptanint\to\tanint$.
+\end{proposition}
+\begin{proof}
+The Euler integrator is unital by \cref{prop.euler_derivative}. An integrand morphism intertwines tangent responses by the morphism condition \eqref{eqn.tangent_morphism}, $\tang_sg\bigl(v_s((\tang f)^\top\load')\bigr)=v'_{g(s)}(\load')$; applying its state map after the source step equals stepping after applying its differential, by the stepping-preservation condition \eqref{eqn.stepping_map}. Together these give the update condition for an integrator morphism. The allowed steps correspond, as \cref{def.cautious_morphism} asks: $(s,\duration,(\tang f)^\top\load')$ is allowed exactly when $\bigl(v_s((\tang f)^\top\load'),\duration\bigr)\in\dom\stepmap$, which by the domain condition of \cref{def.stepping_structure} holds exactly when $\bigl(v'_{g(s)}(\load'),\duration\bigr)\in\dom\stepmap'$, that is, when $(g(s),\duration,\load')$ is allowed. The readout condition is unchanged. Identities and composition keep the same pair of maps. The product structure \eqref{eqn.stepping_tensor} computes the Euler update factor by factor, its domain gives the allowed steps of the tensor of cautious integrators (\cref{prop.cautious_tensor}), and the unit has one state. Differentiation returns the underlying integrand by \cref{prop.euler_derivative}, and keeps the same maps by \cref{prop.differentiation_functor}.
+\end{proof}
+
+Under the product stepping structure \eqref{eqn.stepping_tensor}, $\steptanint$ is a symmetric monoidal category, since the coherence isomorphisms of $\tanint$ reorder factors and so preserve product stepping structures; and sending an integrand with a stepping structure to its configuration space is the configuration functor of integrands \eqref{eqn.integrand_configuration} after forgetting the stepping structure, a strong symmetric monoidal functor $\conffun\colon\steptanint\to\mfd$.
+
+\begin{definitionx}[Stepped tangent arrangements]\label{def.stepped_tangent_arrangements}
+The category of \emph{stepped tangent arrangements} is $\defineTerm{imcsteptan}\coloneqq\imc_{\id}^{\conffun}$ for the configuration functor $\conffun\colon\steptanint\to\mfd$.
+\end{definitionx}
+
+So a stepped tangent arrangement is a tangent arrangement whose integrand is equipped with a stepping structure, an isomorphism preserves the stepping structures, and a composite or tensor uses the product stepping structure on its integrands. The integrands whose stepping structures are total form a full subcategory of $\steptanint$ that contains the unit and is closed under tensor, so by \cref{cor.arr_over_functor_classes}(a) the stepped tangent arrangements whose stepping structures are total form a wide symmetric monoidal subcategory $\imcsteptan_{\mathrm{tot}}$ of $\imcsteptan$.
+
+\begin{corollary}[Euler's functor on arrangements]\label{cor.stepping_arrangements}
+Euler's functor $\eulerfamily\colon\steptanint\to\cautint$ of \cref{prop.stepping_functor} induces a strong symmetric monoidal functor $\eulerfamily\colon\imcsteptan\to\imccaut$, the identity on interfaces, sending each stepped tangent arrangement to the arrangement with its Euler integrator and the same inclined coupling. It sends $\imcsteptan_{\mathrm{tot}}$ into $\imcu\ss\imc$, and differentiating its image forgets the stepping structure:
+\begin{equation}\label{eqn.stepping_arrangements}
+\begin{tikzcd}
+ \imcsteptan_{\mathrm{tot}}\ar[r,"\eulerfamily"]\ar[dr,"\mathrm{forget}"']
+ &\imcu\ar[r,hook]\ar[d,"\durationderivative"] &\imc\\
+ &\imctan &
+\end{tikzcd}
+\end{equation}
+\end{corollary}
+\begin{proof}
+Euler's functor keeps configuration spaces and configuration maps, so it commutes with the configuration functors of $\steptanint$ and $\cautint$, and the functoriality in \cref{thm.arr_over_functor}, with $H\coloneqq\eulerfamily$ and the identity isomorphism, gives a strong symmetric monoidal functor $\imcsteptan\to\imccaut$. It applies $\eulerfamily$ to the integrand and keeps the transfer and the inclination field, hence the inclined coupling. On total stepping structures $\eulerfamily$ lands in $\unitalint$ (\cref{prop.stepping_functor}), so the same functoriality, with $H$ the restriction of $\eulerfamily$, sends $\imcsteptan_{\mathrm{tot}}$ into $\imcu=\imc_{\id}^{\conffun}$ (\cref{cor.differentiation_arr}). Since the construction is functorial in the datum and $\durationderivative\circ\eulerfamily$ is the forgetful functor $\steptanint\to\tanint$ (\cref{prop.stepping_functor}), differentiation after Euler is the functor induced by forgetting the stepping structure, so the triangle commutes.
+\end{proof}
+
+\begin{exercise}[One kind of step for every part]\label{exc.coast_push}
+Throughout, let $(Q,S,\rbar,v)$ be an integrand equipped with a total stepping structure $\stepmap$, write $\defineTerm{zeroloadresponse}(s)\coloneqq v_s(0)$ for the vector its tangent response returns at a state $s:S$ under the zero load, and fix a fraction $\alpha:[0,1]$. Consider the step that lets the state coast for the fraction $\alpha$ of a duration $\duration:\durations$, reads out the configuration $\rbar(\tilde s)$, takes the push that a load $\load:\tang^*_{\rbar(\tilde s)}Q$ adds for the whole duration, and coasts for the rest:
+\begin{equation}\label{eqn.coast_push}
+\begin{aligned}
+ \tilde s&\coloneqq\stepmap_{s,\alpha\duration}\bigl(\zeroloadresponse(s)\bigr),
+ &\hat s&\coloneqq\stepmap_{\tilde s,\duration}\bigl(v_{\tilde s}(\load)-\zeroloadresponse(\tilde s)\bigr),\\
+ r_{s,\duration}&\coloneqq\rbar(\tilde s),
+ &u_{s,\duration}(\load)&\coloneqq\stepmap_{\hat s,(1-\alpha)\duration}\bigl(\zeroloadresponse(\hat s)\bigr).
+\end{aligned}
+\end{equation}
+\begin{enumerate}[label=(\alph*)]
+ \item Show that $(Q,S,r,u)$ is a unital integrator whose derivative is $(Q,S,\rbar,v)$.
+ \item Use the affine stepping structure of \cref{ex.affine_stepping}. Take the derivative of the frictionless mass $m>0$, with readout $\rbar(q,\mom)\coloneqq q$ and tangent response $v_{(q,\mom)}(\load)\coloneqq(\mom/m,\load)$ as in the derivatives of the rod segment and the frictionless mass \eqref{eqn.rod_mass_tangent}. Find the look-ahead and update of the coast-and-push integrator \eqref{eqn.coast_push} at $\alpha=1$ and at $\alpha=\tfrac12$. Which masses of the book are they?
+ \item For a fixed $\alpha$, show that the coast-and-push construction \eqref{eqn.coast_push} sends the tensor \eqref{eqn.stepping_tensor} of two integrands with stepping structures to the tensor of their steps, and the unit integrand to the trivial integrator.
+ \item Use (c) and \cref{cor.arr_over_functor_classes} to show that the arrangements whose integrator is isomorphic to one of these steps, for a fixed $\alpha$, form a symmetric monoidal subcategory of $\imcu$ with every interface as an object. Does the same hold for the Euler integrator \eqref{eqn.euler_integrator}?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+ \item The maps of the coast-and-push integrator \eqref{eqn.coast_push} are smooth, since $\rbar$, $v$, $\zeroloadresponse$, and $\stepmap$ are. At duration zero $\tilde s=\hat s=s$, so the update is $s$ and the integrator is unital, with duration-zero look-ahead $\rbar(s)$. Take a section $\load_\duration$ of the loads along the look-ahead with $\load_0=\load$. At duration zero, the stepping map is the tangent-bundle projection, so varying its tangent-vector argument contributes only the motion of the base state. Its duration derivative is the supplied tangent vector by the stepping conditions \eqref{eqn.stepping_structure}. Thus at duration zero $\tilde s$ moves at $\alpha\zeroloadresponse(s)$, $\hat s$ moves at $\alpha\zeroloadresponse(s)+v_s(\load)-\zeroloadresponse(s)$, and the update moves at that plus $(1-\alpha)\zeroloadresponse(s)$, which is $v_s(\load)$. By the derivative formula \eqref{eqn.tangent_response}, the derivative of the integrator is $(Q,S,\rbar,v)$.
+ \item The zero-load vector is $\zeroloadresponse(q,\mom)=(\mom/m,0)$, so $\tilde s=(q+\alpha\duration\mom/m,\ \mom)$, and the push is $(\mom/m,\load)-(\mom/m,0)=(0,\load)$, so $\hat s=(q+\alpha\duration\mom/m,\ \mom')$ with $\mom'\coloneqq\mom+\duration\load$. Thus the look-ahead is $q+\alpha\duration\mom/m$ and the update is $\bigl(q+\alpha\duration\mom/m+(1-\alpha)\duration\mom'/m,\ \mom'\bigr)$. At $\alpha=1$ this is the frictionless mass \eqref{eqn.rod_mass_recall}, which is symplectic Euler, and at $\alpha=\tfrac12$ it is the leapfrog mass of \cref{ex.leapfrog}.
+ \item By the tensor of integrands \eqref{eqn.tangent_tensor} and product stepping structure \eqref{eqn.stepping_tensor}, the tangent response of a tensor at the zero load is the pair of the factors' responses at the zero load, so $\zeroloadresponse$ of a tensor is the pair of the factors' $\zeroloadresponse$. Hence $\tilde s$, $\hat s$, the look-ahead and the update are each computed factor by factor, which is the tensor of integrators \eqref{eqn.integrator_tensor}. The unit integrand has only one state, so its step is the trivial integrator $(1,1,!,!)$.
+ \item The integrators isomorphic to one of these steps contain the unit by (c), are closed under isomorphism by construction, and are closed under tensor since the tensor of two such integrators is isomorphic to the tensor of the steps, which by (c) is the step of a tensor. So \cref{cor.arr_over_functor_classes}, with every inclination field, gives a symmetric monoidal subcategory of $\imc$ with every interface as an object. It lies in $\imcu$, since by (a) the steps are unital and by \cref{prop.differentiation_functor} an integrator isomorphic to a unital one is unital. The same holds for the Euler integrator: its update on a tensor is the pair of the updates by the product stepping formula \eqref{eqn.stepping_tensor}, the Euler integrator of the unit integrand is the trivial integrator, and it is unital by \cref{prop.euler_derivative}.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+A unital integrator agrees with its derivative $(Q,S,\rbar,v)$ at $\duration=0$: its look-ahead there is $r_{s,0}=\rbar(s)$, and at a state $s:S$, along any section $\load_\duration$ of the loads along its look-ahead,
+\[
+ u_{s,0}(\load_0)=s
+ \qqand
+ \left.\frac{d}{d\duration}u_{s,\duration}(\load_\duration)\right|_{\duration=0}=v_s(\load_0),
+\]
+by the zero-duration condition \eqref{eqn.zero_step} and the derivative formula \eqref{eqn.tangent_response}. At positive durations it may step however it likes. For example, two successive steps need not equal one step of their combined duration.
+
+\begin{exercise}[Step durations need not add]\label{exc.duration_subdivision}
+Consider an integrator with configuration space $Q=1$, state space $S=\rr$, and update $u_{s,\duration}(0)\coloneqq s/(1+\duration)$ at a state $s:\rr$ and a 
+duration $\duration:\durations$;
+its look-ahead is the unique map to $1$, and $0$ is the only load there.
+\begin{enumerate}[label=(\alph*)]
+ \item Show that it is unital and find its derivative $v_s(0)$.
+ \item Find the state after two steps of duration $1$, and after one step of duration $2$. Do they agree?
+ \item
+Find the solution (\cref{eqn.closed_system_ode}) of the resulting differential equation with initial state $s_0:\rr$, and compare its value at elapsed duration $\duration=2$ with the two answers in (b).
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+ \item The formula $s/(1+\duration)$ 
+is smooth, and at $\duration=0$ it gives $s$, so the integrator is unital.
+Differentiating gives $-s/(1+\duration)^2$, so $v_s(0)=-s$.
+ \item Two duration-one steps take $s_0$ to $s_0/2$ and then to $s_0/4$. One duration-two step takes it to $s_0/3$. They agree only when $s_0=0$.
+ \item
+The differential equation is $v^\effort_s=v_s(0)=-s$, and its solution from $s_0$ is $s(\duration)=s_0e^{-\duration}$, since then $\dot s(\duration)=-s(\duration)$.
+At elapsed duration $2$ it gives $s_0e^{-2}$, different from both answers in (b) unless $s_0=0$.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+The comparison with many short steps will be discussed in \cref{sec.splitting}.
+
+
+
+% sec.integrators_back (From integrands back to integrators) removed 2026-11-03 at David's "sounds good" (Claude Opus 5.5, d853bd1b): affine tangent groupings, correction rules and lifts are in notes/archive/integrators-back-2026-11-03.tex; what it said of steps is exc.coast_push.
+%----------------------------------------------------------------------%
+\section{Rest and energy through ports}\label{sec.arrangements_at_rest}
+%----------------------------------------------------------------------%
+
+Two springs joined by a frictionless mass put loads on their two free ends. When the frictionless mass is at rest, the loads on it cancel.
+\begin{equation}\label{eqn.two_springs_at_rest}
+\begin{tikzpicture}[font=\scriptsize, baseline=(current bounding box.center), >={Stealth[length=5pt,width=4pt]},
+	spring/.style={decorate, decoration={coil, aspect=.45, segment length=3.2pt, amplitude=3.2pt, pre length=2pt, post length=2pt}},
+	mass/.style={draw, thick, fill=gray!25, minimum width=.6cm, minimum height=1.4cm, inner sep=0pt},
+	load arrow/.style={->, thick, loadcolor}]
+	\def\pull{.6cm}
+	\def\lift{.25cm}
+	\def\liftin{.6cm}
+	\node[mass, anchor=south] (m) at (0,0) {$m$};
+	\coordinate (e1) at ($(m.west)-(2.5,0)$);
+	\coordinate (e2) at ($(m.east)+(2.5,0)$);
+	\draw[thick] ($(e1|-m.south)-(.15,0)$) -- ($(e2|-m.south)+(.15,0)$);
+	\draw[spring] (e1) -- (m.west);
+	\draw[spring] (m.east) -- (e2);
+	\fill[valuecolor] (e1) circle (1.5pt);
+	\fill[valuecolor] (e2) circle (1.5pt);
+	\draw[load arrow] ($(e1)+(0,\lift)$) -- +(\pull,0);
+	\draw[load arrow] ($(e2)+(0,\lift)$) -- +(-\pull,0);
+	\draw[load arrow] ($(m.west)+(0,\liftin)$) -- +(-\pull,0);
+	\draw[load arrow] ($(m.east)+(0,\liftin)$) -- +(\pull,0);
+	\node[above=1pt] at (m.north) {\val{$q$}};
+	\node[below=4.5pt, inner sep=0pt] at ($(e1)!.5!(m.west)$) {$\kappa_1$};
+	\node[below=4.5pt, inner sep=0pt] at ($(m.east)!.5!(e2)$) {$\kappa_2$};
+	\node[below=2pt] at (m.south) {both springs stretched: \val{$x_1$}${}<{}$\val{$q$}${}<{}$\val{$x_2$}};
+	\node[anchor=south, inner sep=2pt] at ($(e1)+(\pull/2,\lift)$) {\frc{$\kappa_1(q-x_1)$}};
+	\node[anchor=south, inner sep=2pt] at ($(e2)+(-\pull/2,\lift)$) {\frc{$\kappa_2(q-x_2)$}};
+	\node[anchor=south east, inner xsep=0pt, inner ysep=2pt] at ($(m.west)+(-.08,\liftin)$) {\frc{$\kappa_1(x_1-q)$}};
+	\node[anchor=south west, inner xsep=0pt, inner ysep=2pt] at ($(m.east)+(.08,\liftin)$) {\frc{$\kappa_2(x_2-q)$}};
+	\node[left=2pt] at (e1) {\val{$x_1$}};
+	\node[right=2pt] at (e2) {\val{$x_2$}};
+\end{tikzpicture}
+\enskip
+\twospringspic
+\end{equation}
+We can find the resulting relation between the end positions and end loads either from the entire arrangement or by joining the relations of its parts. \Cref{prop.rest_composition} says these give the same answer.
+
+\subsection{Port data and the rest relation}\label{sec.rest_relation}
+
+A state is a \emph{rest state} when, at every positive duration $\duration:\durations$, it reads out the same configuration and its update leaves it fixed. This doesn't say anything about whether a run approaches that state, but knowing which states are rest states is useful information because if a run converges in steps of duration $\duration$, it can only converge to a state fixed at $\duration$.%
+\footnote{For the rod segment and frictionless mass of \cref{eqn.rod_mass_integrators}, being fixed at one positive duration is equivalent to being fixed at every positive duration, so that state is a rest state, though an arbitrary integrator need not have this property.}
+
+At the ports we record the values entering or leaving as well as the \emph{inward loads}: minus a part's load pushed back through an input port, and its received load through an output port.
+\begin{equation}\label{eqn.inward_loads}
+\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={1}{1}, fill=white, minimum width=.9cm] (M) {$\lensob M$};
+	\draw[ar, string decoration pos=.3, load={$-\load_{\inpt m}$}] ($(M_in1)-(4.2,0)$) -- node[value label, pos=.68]{$\inpt m$} (M_in1);
+	\draw[ar, string decoration pos=.3, load={$\load_{\outp m}$}] (M_out1) -- node[value label, pos=.68]{$\outp m$} ($(M_out1)+(4.2,0)$);
+\end{tikzpicture}
+\end{equation}
+Thus an interface $\lensob M=\binom{\inpt M}{\outp M}$ has \emph{port data} in
+\begin{equation}\label{eqn.port_data}
+ \defineTerm{portdata}\lensob M\coloneqq \tang^*(\inpt M\times\outp M).
+\end{equation}
+Write such data as $(\inpt m,\outp m,\load_{\inpt m},\load_{\outp m})$, where $\inpt m:\inpt M$, $\outp m:\outp M$, and each load is an inward load, a covector at its named value: $-\load_{\inpt m}$ is the load pushed back through the input port and $\load_{\outp m}$ is the load received through the output port. Each red arrow in the picture \eqref{eqn.inward_loads} points the way its wire carries a load, so the one at the input port is $-\load_{\inpt m}$.
+
+Consider an arrangement $\varphi\colon\lensob M\to\lensob N$, with integrator $(Q,S,r,u)$ and inclined coupling $\stateless\varphi\colon\lensob M\ltens\binom1Q\to\lensob N$. Its maps have signatures
+\[
+ \outp\varphi\colon\outp M\times Q\to\outp N,
+ \qquad
+ \inpt\varphi\colon\outp M\times Q\times\inpt N\to\inpt M.
+\]
+
+The coupling of $\varphi$ is a lens from $\lensob M\ltens\binom1Q$ to $\lensob N$, and we refer to the port data of its domain and codomain as the \emph{port data of $\varphi$}:
+\begin{equation}\label{eqn.port_data_arrangement}
+ \portdata_\varphi\coloneqq\portdata\lensob M\times\tang^*Q\times\portdata\lensob N.
+\end{equation}
+The integrator's box has one output port, at which the inward load is the load received. So, naming that load $\load_q$, we write a point of $\portdata_\varphi$ as $x=\bigl(m,(q,\load_q),n\bigr)$, with $m:\portdata\lensob M$ and $n:\portdata\lensob N$. For a stateless arrangement, $Q=1\cong\tang^*Q$ is a point, so $\portdata_\varphi=\portdata\lensob M\times\portdata\lensob N$.
+
+\begin{definition}[Port relation]\label{def.port_relation}
+The \emph{port relation} $\defineTerm{portrel}_\varphi\subseteq\portdata_\varphi$ of $\varphi$ consists of the points $\bigl((\inpt m,\outp m,\load_{\inpt m},\load_{\outp m}),(q,\load_q),(\inpt n,\outp n,\load_{\inpt n},\load_{\outp n})\bigr):\portdata_\varphi$ that satisfy the following two conditions:
+\begin{enumerate}[label=(\roman*)]
+\item The values are those passed by the lens:
+\begin{equation}\label{eqn.rest_values}
+ \outp n=\outp\varphi(\outp m,q),\qquad
+ \inpt m=\inpt\varphi(\outp m,q,\inpt n).
+\end{equation}
+\item The loads are the components of the total load \eqref{eqn.total_load} at the values $y\coloneqq(\outp m,q,\inpt n)$ entering $\varphi$:
+\begin{equation}\label{eqn.rest_loads}
+ (\load_{\outp m},\load_q,-\load_{\inpt n})=\totload\varphi_y(-\load_{\inpt m},\load_{\outp n})=(\effort_\varphi)_y-(\tang_y\inpt\varphi)^\top\load_{\inpt m}+(\tang_y\outp\varphi)^\top\load_{\outp n}.
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+This is the relation that would hold if all the propagation of values and covectors were instantaneous, as it is within a step of an arrangement: the inclined coupling carries values forward and loads back before any integrator responds, so the values and loads that cross the ports of $\varphi$ in a step form a point of its port relation. This sort of propagation is not instantaneous, even ideally, in physics, but at rest the delay would not show. The condition of being at rest adds one more constraint.
+
+\begin{definition}[Rest relation]\label{def.rest_relation}
+The \emph{rest relation} of $\varphi$, written $\defineTerm{restrel}(\varphi)\subseteq\portdata\lensob M\times\portdata\lensob N$, consists of the pairs $(m,n)$ of internal and external port data for which there are a configuration $q:Q$, a load $\load_q:\tang^*_qQ$ and a state $s:S$ such that $\bigl(m,(q,\load_q),n\bigr):\portrel_\varphi$ and the integrator is at rest---i.e.\ it reads out $q$ and the state stays fixed at the total inclination $\load_q$---at every positive duration $\duration:\durations$:
+\begin{equation}\label{eqn.rest_fixed}
+ r_{s,\duration}=q,\qquad u_{s,\duration}(\load_q)=s.
+\end{equation}
+\end{definition}
+
+For a system $\varphi\colon\lensunit\to\lensob N$, the rest relation is a subset of $\portdata\lensob N$.%
+\footnote{For open discrete dynamical systems, which have no loads and whose inputs enter the update directly, the number of steady states at each input and output forms a matrix, and wiring acts on these matrices by matrix arithmetic~\cite[Definition~4.21 and Theorem~4.29; Corollary~4.33 for continuous systems]{Spivak:2015a}. The rest relation records which port data occur at rest rather than how many states give them, and its data include loads.}
+
+Recording the inward load at an input port, which is where the minus signs in the picture \eqref{eqn.inward_loads} and the load condition \eqref{eqn.rest_loads} come from, doesn't change the information, but it makes a port's direction invisible at rest. We will use this twice: to compare wires with the circuits of Baez and Fong, whose ports have no direction, in \cref{prop.rest_composition}(iii), and, in \cref{prop.rest_composition}(iv), to make the graph of $d\objective$ for a quadratic cost $\objective$, where $d\objective$ is minus the exact inclination, a Lagrangian relation for the symplectic pairing \eqref{eqn.port_symplectic}, which is a real-valued function of two port data whose formula is the same at input ports as it is at output ports.
+
+\begin{example}[Beads at rest]\label{ex.bead_rest}
+In this example, we show that a bead's rest relation is the graph of the differential of its cost function, and that two beads in a row at rest carry the same load through them.
+
+Consider the bead of \cref{ex.bead}, with input $x$, output $y$, and cost function $\objective(x,y)\coloneqq\frac\kappa2(x-y)^2$. It pushes back a load of $\kappa(y-x)$ through its input. The load $\load$ it receives through its output is not the bead's to choose---whatever reads that output sends it---but the rest relation says what it needs to be in order to be compatible with resting. 
+
+By the bead's step \eqref{eqn.bead_step} from a state $(q,\mom)$, with $y\coloneqq q+\duration\mom/m$,
+\[%\label{eqn.bead_step_recalled}
+ q'\coloneqq y,\qquad\mom'\coloneqq\mom+\duration\bigl(\kappa(x-y)+\load\bigr),
+\]
+at every positive duration the state stays fixed exactly when the momentum $\mom$ and the total load $\kappa(x-y)+\load$ are both $0$, so the received load at rest must be $\load\coloneqq\kappa(y-x)$, the same as the pushback:
+\[%\label{eqn.bead_at_rest}
+\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center=Y]
+	\node[bb={1}{1}, part fill, minimum width=1.2cm, align=center] (b) {$\boxname{bead}$\\[-1pt]{\tiny $m,\kappa$}};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(b) ($(b_in1)-(4.2,0)$) ($(b_out1)+(4.2,0)$) ($(b.north)+(0,1.5)$) ($(b.south)-(0,3)$)}] (Y) {};
+	\end{scope}
+	\coordinate (Yi) at (Y.west|-b_in1);
+	\coordinate (Yo) at (Y.east|-b_out1);
+	\draw[ar, string decoration pos=.32, load={$\kappa(y-x)$}] (Yi) -- node[value label, pos=.7]{$x$} (b_in1);
+	\draw[ar, string decoration pos=.32, load={$\kappa(y-x)$}] (b_out1) -- node[value label, pos=.7]{$y$} (Yo);
+\end{tikzpicture}
+\,\colon\lensunit\to\binom\rr\rr
+\]
+The inward load at the input is $\kappa(x-y)$. Thus the graph of $d\objective\colon\rr^2\to\tang^*\rr^2$ is
+\[%\label{eqn.bead_rest}
+ \restrel(\boxname{bead})=\bigl\{\bigl(x,y,\kappa(x-y),\kappa(y-x)\bigr)\bigm|x,y:\rr\bigr\}\subseteq\tang^*\rr^2,
+\]
+which records neither the frictionless mass $m$ nor which end is an output. Recording the inward load at $x$, rather than the pushback, is what makes this the graph of $d\objective$: otherwise the entry at $x$ would be $\kappa(y-x)$.
+
+Now let's wire the output of one bead, with mass $m_1$ and spring constant $\kappa_1$, to the input of another, with mass $m_2$ and spring constant $\kappa_2$, and write $x$, $y$, and $z$ for the position of the first spring's free end, the position of the first mass, and the position of the second mass, i.e.\ the values on the three wires. The second bead pushes back $\kappa_2(z-y)$ through its input, and the wire between the beads carries this load back to the first bead's output. By the bead's step \eqref{eqn.bead_step}, at rest each bead receives what it pushes back. The first bead pushes back $\kappa_1(y-x)$ and receives $\kappa_2(z-y)$, so these are equal; the second pushes back $\kappa_2(z-y)$, so must receive the same thing. Thus all three wires carry the same load $\load$:
+\begin{equation}\label{eqn.two_beads_at_rest}
+\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center=Y]
+	\node[bb={1}{1}, part fill, minimum width=1.2cm, align=center] (b1) {$\boxname{bead}$\\[-1pt]{\tiny $m_1,\kappa_1$}};
+	\node[bb={1}{1}, part fill, minimum width=1.2cm, align=center, right=4.2 of b1_out1] (b2) {$\boxname{bead}$\\[-1pt]{\tiny $m_2,\kappa_2$}};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(b1) (b2) ($(b1_in1)-(2.8,0)$) ($(b2_out1)+(2.8,0)$) ($(b1.north)+(0,.5)$) ($(b1.south)-(0,.5)$)}] (Y) {};
+	\end{scope}
+	\coordinate (Yi) at (Y.west|-b1_in1);
+	\coordinate (Yo) at (Y.east|-b2_out1);
+	\draw[ar, load={$\load$}] (Yi) -- node[value label, pos=.7]{$x$} (b1_in1);
+	\draw[ar, load={$\load$}] (b1_out1) -- node[value label, pos=.7]{$y$} (b2_in1);
+	\draw[ar, load={$\load$}] (b2_out1) -- node[value label, pos=.7]{$z$} (Yo);
+	\node[below=2pt] at (Y.south) {at rest: \frc{$\load=\kappa_1(y-x)=\kappa_2(z-y)$}};
+\end{tikzpicture}
+\,\colon\lensunit\to\binom\rr\rr
+\end{equation}
+The combined system's port data are $(x,z,-\load,\load)$, with inward load $-\load$ at the input $x$.\footnote{The companion code runs a bead and the two beads to these data, \arrcode{tests/test_rest_output_sign.py}.} On the wire between the beads, the inward load is $-\load$ at the second bead's input port and $\load$ at the first bead's output port, so the two sum to $0$, as we will see in general in \cref{prop.rest_composition}(iii).
+\end{example}
+
+\subsection{Lagrangian relations}\label{sec.lagrangian_relations}
+
+The port and rest relations of an arrangement can have one further property when they are linear. For a finite-dimensional real vector space $V$, its cotangent bundle is $\tang^*V=V\times V^*$, so its cotangent space at every point is the dual space $V^*$. The canonical \emph{symplectic pairing} is the nondegenerate alternating bilinear map
+\begin{equation}\label{eqn.port_symplectic}
+ \defineTerm{portsymp}\bigl((v,\xi),(v',\xi')\bigr)
+ \coloneqq \xi'(v)-\xi(v'),
+ \qquad v,v':V,\quad \xi,\xi':V^*.
+\end{equation}
+
+\begin{definition}[Lagrangian relation]\label{def.port_lagrangian}
+When the sides of $\lensob M$ and $\lensob N$ are finite-dimensional real vector spaces, a \emph{Lagrangian relation} between their port-data spaces is a linear subspace of $\portdata\lensob M\times\portdata\lensob N$ of half its dimension, on which $-\portsymp_M+\portsymp_N$ vanishes.
+\end{definition}
+This is the convention of Baez and Fong~\cite[Lemma~5.11 and Definition~5.13]{baez2018compositional}. For a system the domain has dimension zero, so its rest relation is Lagrangian when it has half the dimension of its external port-data space and the pairing vanishes on it.
+
+Let $(\defineTerm{relcat},1,\times)$ be the usual symmetric monoidal category of relations: its objects are sets, its morphisms are relations, and its tensor is the Cartesian product. A port-data space $\portdata\lensob M=\tang^*(\inpt M\times\outp M)$ is a symplectic vector space under the symplectic pairing \eqref{eqn.port_symplectic}. The identity relation on it is Lagrangian, and so is the graph of any symplectomorphism, such as a symmetry; a composite of Lagrangian relations is Lagrangian~\cite[Lemma~5.14 and the paragraph after it]{baez2018compositional}; and a product of Lagrangian subspaces is Lagrangian~\cite[the sentence after Lemma~5.11]{baez2018compositional}.
+
+\begin{definitionx}[Category of Lagrangian relations]\label{def.lagrel}
+The symmetric monoidal category $(\defineTerm{lagrelcat},1,\times)$ is the subcategory of $\relcat$ whose objects are the port-data spaces $\portdata\lensob M$, for $\lensob M$ an object of $\imclin$ (\cref{def.imclin}), and whose morphisms are the Lagrangian relations.
+\end{definitionx} 
+
+The graph of $d\objective$ for a quadratic cost $\objective$ on $V$ is the simplest example of a Lagrangian relation. In coordinates on $V$, the second partial derivatives of $\objective$ form its \emph{Hessian} $H_\objective\colon V\to V^*$, a linear map with $d\objective_v=H_\objective v$. Since $d\objective$ is exact, hence closed (\cref{prop.closed}), $H_\objective$ is its own transpose, and that makes the symplectic pairing \eqref{eqn.port_symplectic} vanish on the graph:
+\[%\label{eqn.hessian_symmetric}
+ \begin{gathered}
+ (H_\objective)_{ij}=\partial_{v_j}(d\objective)_i=\partial_{v_i}(d\objective)_j=(H_\objective)_{ji},\\
+ \portsymp\bigl((v,H_\objective v),(v',H_\objective v')\bigr)=v^\top H_\objective v'-v'^\top H_\objective v=0.
+ \end{gathered}
+\]
+Here, for a vector $v:V$, the map $v^\top\colon V^*\to\rr$ is the transpose of the linear map $\rr\to V$ sending $1$ to $v$, so that $v^\top\xi=\xi(v)$ for $\xi:V^*$. The graph has half the dimension of $\tang^*V=V\times V^*$, since $v\mapsto(v,H_\objective v)$ is a linear isomorphism from $V$ onto it.
+
+By \cref{prop.closed}, and as just noted, the inclination field of an exact-inclination arrangement is closed. More generally, the graph of a 1-form in a cotangent bundle is Lagrangian exactly when the 1-form is closed~\cite[\S3.2, Proposition~3.4 and its consequence on pp.~16--17]{cannasdasilva2008lectures}.
+
+The cost function of a linear exact-inclination arrangement (\cref{def.arr_vocabulary}) with inclination field $y\mapsto Ay$ and value $0$ at $0$ is the quadratic form
+\[%\label{eqn.linear_cost}
+ \objective_\varphi(y)=-\tfrac12y^\top Ay,\qquad y:\ent_\varphi.
+\]
+
+\begin{proposition}[When a port relation is Lagrangian]\label{prop.port_lagrangian}
+Let $\varphi\colon\lensob M\to\lensob N$ be a stateless arrangement whose sides are finite-dimensional real vector spaces.
+\begin{enumerate}[label=(\roman*)]
+\item The port relation $\portrel_\varphi$ has half the dimension of $\portdata_\varphi$.
+\item On two vectors tangent to $\portrel_\varphi$ at a point over the values $y$ entering $\varphi$, with components $v$ and $v'$ at $y$, the pairing $-\portsymp_M+\portsymp_N$ is
+\begin{equation}\label{eqn.port_pairing}
+ \sum_{i,j}\bigl(\partial_{y_i}\effort_{\varphi,j}-\partial_{y_j}\effort_{\varphi,i}\bigr)\,v_i\,v'_j.
+\end{equation}
+So it vanishes on $\portrel_\varphi$ exactly when $\effort_\varphi$ is closed.
+\item If $\varphi$ is linear (\cref{def.arr_vocabulary}) with inclination field $y\mapsto Ay$, then $\portrel_\varphi$ is Lagrangian exactly when $A$ is its own transpose.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The values entering $\varphi$ and the loads at the values exiting it determine a point of $\portrel_\varphi$, so we sort its port data that way. Write $\defineTerm{exits}_\varphi\coloneqq\inpt M\times\outp N$ for the values exiting $\varphi$, $t_\varphi\coloneqq(\inpt\varphi,\outp\varphi)\colon\ent_\varphi\to\exits_\varphi$ for its transfer, with $\outp\varphi$ being read as a function of $y$ that ignores $\inpt n$, $z\coloneqq(\inpt m,\outp n)$, and $\load_y\coloneqq(\load_{\outp m},-\load_{\inpt n})$ and $\load_z\coloneqq(-\load_{\inpt m},\load_{\outp n})$ for the two covectors in the load condition \eqref{eqn.rest_loads}. The sort doesn't change the relation or the pairing: $\portdata_\varphi\cong\tang^*\ent_\varphi\times\tang^*\exits_\varphi$, and the pairing $-\portsymp_M+\portsymp_N$ becomes $-\portsymp_{\ent_\varphi}+\portsymp_{\exits_\varphi}$, since an input port changes sides and negating its load changes its sign back. In these terms, \cref{def.port_relation} says
+\begin{equation}\label{eqn.port_relation_graph}
+ \portrel_\varphi\cong\bigl\{(y,z,\load_y,\load_z)\;\big|\;z=t_\varphi(y),\ \load_y=(\effort_\varphi)_y+(\tang_yt_\varphi)^\top\load_z\bigr\}.
+\end{equation}
+
+For (i), $y$ and $\load_z$ can be chosen freely, so $\portrel_\varphi$ has dimension $\dim\ent_\varphi+\dim\exits_\varphi$. A vector space and its dual have the same dimension, so $\tang^*\ent_\varphi\times\tang^*\exits_\varphi$ has twice that.
+
+For (ii), a vector tangent to the graph \eqref{eqn.port_relation_graph} has components $v$ at $y$, $\tang_yt_\varphi v$ at $z$, $w$ at $\load_z$, and, differentiating \eqref{eqn.port_relation_graph}, $\partial_v((\effort_\varphi)_y)+(\partial_v\tang_yt_\varphi)^\top\load_z+(\tang_yt_\varphi)^\top w$ at $\load_y$; and likewise $v'$ and $w'$ for a second vector. Put these into $-\portsymp_{\ent_\varphi}+\portsymp_{\exits_\varphi}$, using the symplectic pairing \eqref{eqn.port_symplectic}. The terms in $w$ and $w'$ cancel against their transposes, and the terms in $\load_z$ cancel since the second derivative of $t_\varphi$ is symmetric. This leaves $v'^\top\partial_v((\effort_\varphi)_y)-v^\top\partial_{v'}((\effort_\varphi)_y)$, which is the pairing on tangent vectors \eqref{eqn.port_pairing}.
+
+For (iii), the graph \eqref{eqn.port_relation_graph} is then a linear subspace, its own tangent space, of half the dimension by (i), and the pairing on tangent vectors \eqref{eqn.port_pairing} is $v'^\top Av-v^\top Av'$, which vanishes for all $v$ and $v'$ exactly when $A$ is its own transpose.
+\end{proof}
+
+So every port relation has one half of being Lagrangian, the half dimension, whatever its transfer and its inclination field, and the other half is exactly the closedness of its inclination field. The transfer doesn't appear in the pairing on tangent vectors \eqref{eqn.port_pairing}. We will use (iii) to show in \cref{prop.rest_composition}(iv) that the rest relation of a linear critical arrangement is Lagrangian.
+
+\subsection{Critical integrators}\label{sec.critical_integrators}
+
+A \emph{critical point} of a smooth function $\objective\colon Q\to\rr$ is a point $q:Q$ with $d\objective_q=0$. Integrators are supposed to change the state with respect to a push, but at critical points there is no push. So we want an integrator that can rest exactly at the critical points of every cost function on its configuration space; our goal is to characterize that.
+
+Let $(Q,S,r,u)$ be an integrator. The pairs of a configuration and a load at which the integrator can rest form a subset of the cotangent bundle $\tang^*Q$,
+\begin{equation}\label{eqn.rest_pairs}
+ R\coloneqq\bigl\{(q,\load):\tang^*Q\;\big|\;\text{there is $s:S$ with $r_{s,\duration}=q$ and $u_{s,\duration}(\load)=s$ for every $\duration>0$}\bigr\}.
+\end{equation}
+This is a rest relation: that of the integrator considered as a system $(Q,S,r,u)\colon\lensunit\to\binom1Q$ (\cref{sec.integrator_inclination_boxes}). Its inclined coupling is the identity and its inclination field is $0$, so the value condition \eqref{eqn.rest_values} and the load condition \eqref{eqn.rest_loads} say only that its output value is the configuration and that the load it receives through its output port is the load at its configuration. Thus $\restrel\bigl((Q,S,r,u)\bigr)=R$ as subsets of $\portdata\binom1Q=\tang^*Q$. We will see in the factorization of the rest relation \eqref{eqn.rest_from_port} that, as in the integrator normal form (\cref{prop.integrator_box}), the rest relation of any arrangement with this integrator is its port relation composed with $R$.
+
+Let $\varphi\colon\lensunit\to\lensunit$ be a closed exact-inclination system (\cref{def.arr_vocabulary}) with this integrator and cost function $\objective\colon Q\to\rr$. At a configuration $q$ its total inclination \eqref{eqn.rest_loads} is $\load_q=-d\objective_q$, so $q$ is read out at a rest state exactly when $(q,-d\objective_q)$ lies in $R$. Thus the subset $Q_\objective\ss Q$ of configurations that are read out at rest states is the pullback of $R$ along the section $-d\objective\colon Q\to\tang^*Q$, and the subset $\mathrm{Crit}(\objective)\ss Q$ of critical points is the pullback along the same section of the \emph{zero section} $\defineTerm{zerosec}(Q)\coloneqq\{(q,0)\mid q:Q\}\ss\tang^*Q$, the graph of the 1-form $0$. These are the following two pullbacks of sets:
+\begin{equation}\label{eqn.rest_critical_squares}
+\begin{tikzcd}
+ Q_\objective\ar[r]\ar[d,hook]\ar[dr,phantom,very near start,"\lrcorner"]&R\ar[d,hook]\\
+ Q\ar[r,"-d\objective"']&\tang^*Q
+\end{tikzcd}
+\qquad\qquad
+\begin{tikzcd}
+ \mathrm{Crit}(\objective)\ar[r]\ar[d,hook]\ar[dr,phantom,very near start,"\lrcorner"]&\zerosec(Q)\ar[d,hook]\\
+ Q\ar[r,"-d\objective"']&\tang^*Q
+\end{tikzcd}
+\end{equation}
+Preimage along a fixed map preserves inclusions. So an inclusion between $R$ and $\zerosec(Q)$, as subsets of $\tang^*Q$, gives the same inclusion between $Q_\objective$ and $\mathrm{Crit}(\objective)$, for every cost function $\objective$. We ask for the inclusion in each direction: the integrator only rests when the load is $0$, and it can rest when the load is $0$.
+
+\begin{definition}[Critical integrator, critical arrangement]\label{def.critical}
+An integrator $(Q,S,r,u)$ is \emph{critical} when the pairs at which it can rest \eqref{eqn.rest_pairs} are exactly the zero section:
+\begin{equation}\label{eqn.rest_critical}
+ R=\zerosec(Q).
+\end{equation}
+That is, the following two inclusions hold, where each equation is asked at every positive duration $\duration$:
+\begin{enumerate}[label=(\roman*)]
+\item $R\ss\zerosec(Q)$: for every state $s:S$, configuration $q:Q$ and load $\load:\tang^*_qQ$, if $r_{s,\duration}=q$ and $u_{s,\duration}(\load)=s$ then $\load=0$.
+\item $\zerosec(Q)\ss R$: for every configuration $q:Q$ there is a state $s:S$ with $r_{s,\duration}=q$ and $u_{s,\duration}(0)=s$.
+\end{enumerate}
+
+A \emph{critical arrangement} is an exact-inclination arrangement (\cref{def.arr_vocabulary}) whose integrator is critical.
+\end{definition}
+By the two pullbacks \eqref{eqn.rest_critical_squares}, condition (i) gives $Q_\objective\ss\mathrm{Crit}(\objective)$, so a closed system with this integrator rests only at critical points of its cost function, and condition (ii) gives the other direction, $\mathrm{Crit}(\objective)\ss Q_\objective$, so it can rest at every critical point. Condition (ii) asks for some state with each configuration, not every state with it, since the load $0$ does not hold a moving frictionless mass fixed. A frictionless mass is critical, since by its update a state is fixed at any positive duration exactly when its momentum and its load are both $0$. So is a configuration update on the circle, $S=Q=\circlemfd$ with $r_{s,\duration}\coloneqq s$ and $u_{s,\duration}(\load)\coloneqq s+\duration\load$, even though the load $2\pi/\duration$ holds a state fixed at the one duration $\duration$, by turning it a whole turn each step. That is why being at rest asks for every positive duration.
+
+So a closed system that is a critical arrangement, with cost function $\objective$, has $Q_\objective=\mathrm{Crit}(\objective)$.
+
+This equality is the reason for the word \emph{critical}. An integrator has no cost function of its own; it is critical when it rests exactly at the critical points of whichever cost function it is given. A single cost function detects an integrator that is not critical: one that fails (i), such as one whose update leaves every state fixed under every load, rests where some cost function still slopes, and one that fails (ii) misses a critical point of the cost function $0$, as in \cref{exc.rest_configurations}.
+
+The equality \eqref{eqn.rest_critical} is also the integrator's contribution to a Lagrangian rest relation. When $Q$ is a finite-dimensional real vector space, the zero section is a Lagrangian relation (\cref{def.port_lagrangian}) from $\lensunit$ to $\binom1Q$: it has half the dimension of $\tang^*Q$, since $q\mapsto(q,0)$ is a linear isomorphism onto it, and the pairing \eqref{eqn.port_symplectic} vanishes on it, since its loads are $0$. So a critical integrator, considered as a system, has a Lagrangian rest relation, and \cref{prop.rest_composition}(iv) will compose this one with a Lagrangian port relation (\cref{prop.port_lagrangian}(iii)) to show the same of a linear critical arrangement. Neither inclusion can be dropped: the integrator above whose update does nothing, taken with $S=Q$ and look-ahead $r_{s,\duration}\coloneqq s$, has $R=\tang^*Q$, which is too large, and that of \cref{exc.rest_configurations} has $R$ too small.
+
+\begin{exercise}[Can the second condition on the integrator be dropped?]\label{exc.rest_configurations}
+Consider an integrator with $Q=S=\rr$, look-ahead $r_{s,\duration}\coloneqq0$, identity response $\sharpR_s(\load)\coloneqq\load$, and update $u_{s,\duration}(\load)\coloneqq s+\duration\sharpR_s(\load)$, where $s:\rr$, $\duration:\durations$, and $\load:\tang_0^*\rr\cong\rr$, with $\tang_s\rr\cong\rr$. Regard it as a system $\varphi\colon\lensunit\to\binom1\rr$ whose inclined coupling is the identity and whose inclination field is zero.
+\begin{enumerate}[label=(\alph*)]
+\item Which of the conditions (i) and (ii) of \cref{def.critical} does it satisfy?
+\item Find its rest relation in $\tang^*\rr$, and decide whether it is Lagrangian using \cref{def.port_lagrangian}.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+\item A state is fixed precisely when $\load=0$, since $\duration>0$, so condition (i) holds. Every state reads out zero, so no nonzero configuration is read out at a fixed state, and condition (ii) fails.
+\item Its output value must be zero. At rest the received load, its inward load, must also be zero. Thus $\restrel(\varphi)=\{(0,0)\}\subseteq \tang^*\rr$. It has dimension zero, whereas a Lagrangian subspace of $\tang^*\rr$ has dimension one. It is therefore not Lagrangian.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\subsection{The rest functor}\label{sec.rest_functor}
+
+\begin{lemma}[Stateless arrangements act on port data]\label{lem.port_relation}
+Sending an interface $\lensob M$ to $\portdata\lensob M$ and a stateless arrangement $\varphi$ to $\portrel_\varphi$ defines a strong symmetric monoidal functor 
+\[\portrel\colon\statelesscat\to\relcat.\] 
+For stateless arrangements $\varphi\colon\lensob L\to\lensob M$ and $\psi\colon\lensob M\to\lensob N$, each point of $\portrel_{\psi\circ\varphi}$ comes from unique port data at $\lensob M$.
+\end{lemma}
+
+\begin{proof}
+Let $\varphi\colon\lensob L\to\lensob M$ and $\psi\colon\lensob M\to\lensob N$ be stateless arrangements. Relational composition means that some port data at $\lensob M$ satisfy both port relations. The intermediate values are forced to be
+\[%\label{eqn.intermediate_values}
+ \outp m=\outp\varphi(\outp l),\qquad
+ \inpt m=\inpt\psi(\outp m,\inpt n).
+\]
+The intermediate inward load at an input is minus the pushback of $\varphi$, and at an output it is the load sent by $\psi$, each a component of the load condition \eqref{eqn.rest_loads}. This looks like a loop, each load needing the other. There is none, since $\outp\varphi$ does not read $\inpt m$, so the first does not depend on $\load_{\outp m}$. Here ${\outp l}^*(\effort_\varphi)_{\inpt m}$ is the component of $\effort_\varphi$ at $\inpt m$, ${\inpt n}^*\effort_\psi|_{\outp m}$ is the component of $\effort_\psi$ at $\outp m$, and each partial differential is taken at the values entering its stateless arrangement:
+\[%\label{eqn.intermediate_loads_solved}
+ \begin{aligned}
+ -\load_{\inpt m}
+   &={\outp l}^*(\effort_\varphi)_{\inpt m}
+      -(\partial_{\inpt m}\inpt\varphi)^\top\load_{\inpt l},\\
+ \load_{\outp m}
+   &={\inpt n}^*\effort_\psi|_{\outp m}
+      -(\partial_{\outp m}\inpt\psi)^\top\load_{\inpt m}
+      +(\partial_{\outp m}\outp\psi)^\top\load_{\outp n}.
+ \end{aligned}
+\]
+So the port data at $\lensob M$ are unique. Substitute them into the conditions for $\varphi$ and $\psi$. The value equations give the composite's out-transfer and in-transfer. By the chain rule, its inclination field is the sum of the two pulled-back inclination fields, exactly \cref{eqn.stateless_composite_effort}. In the load sent to $\outp l$, the contributions through $\psi$ are the second right-hand side pulled back along $\partial_{\outp l}\outp\varphi$. The first equation supplies the load at $\inpt m$, giving precisely the component at $\outp l$ of $\varphi$'s equation \eqref{eqn.rest_loads}. The same substitution in the $\inpt n$ component gives $\psi$'s external pushback. Thus the conditions for the composite are equivalent to the conditions for the two stateless arrangements with these intermediate data, and $\portrel_{\psi\circ\varphi}=\portrel_\psi\circ\portrel_\varphi$. Identity lenses give equal port data. Tensor products separate both conditions into independent factors, so the bijection $\portdata\lensob M\times\portdata\lensob N\cong\portdata(\lensob M\ltens\lensob N)$ that reorders the factors, the cotangent space of a product being the product of the cotangent spaces \eqref{eqn.T_products}, has a graph that is an isomorphism in $\relcat$ and is natural; and $\portdata\lensunit=\tang^*1$ is the one-point set, the unit of $\relcat$. Permuting factors permutes their data, so the functor is strong symmetric monoidal.
+\end{proof}
+
+Every port of a wiring diagram $\varphi\colon\lensob M\to\lensob N$ lies on one wire, and we name a wire by the port that feeds it, so the set of wires is $\outp M+\inpt N$. Let $\funname{wire}_M\colon\inpt M+\outp M\to\outp M+\inpt N$ be $\inpt\varphi$ on $\inpt M$ and the inclusion on $\outp M$, let $\funname{wire}_N\colon\inpt N+\outp N\to\outp M+\inpt N$ be the inclusion on $\inpt N$ and $\outp\varphi$ on $\outp N$, and let $\funname{wire}\coloneqq\copair{\funname{wire}_M,\funname{wire}_N}$ send each port to its wire. For an assignment $V\colon\tt\to\mfd$ of a manifold to each type, a value $x_p:V_{\porttype(p)}$ and an inward load $\load_p$ at each port $p$, the \emph{wire equalities} are
+\begin{equation}\label{eqn.wire_equalities}
+ x_p=x_{\funname{wire}(p)}\ \text{ for every port $p$,}
+ \qquad
+ \sum_{\funname{wire}_M(p)=w}\load_p=\sum_{\funname{wire}_N(p)=w}\load_p\ \text{ for every wire $w$.}
+\end{equation}
+
+\begin{proposition}[Rest is compositional]\label{prop.rest_composition}
+The rest relation (\cref{def.rest_relation}) has the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item It defines a strong symmetric monoidal functor $\restrel\colon\imc\to\relcat$, sending an interface $\lensob M$ to $\portdata\lensob M$ and an arrangement $\varphi$ to $\restrel(\varphi)$.
+\item When $\varphi$ is stateless, $\restrel(\varphi)=\portrel_\varphi$.
+\item Let $\varphi\colon\lensob M\to\lensob N$ be a wiring diagram, regarded as a static arrangement by an assignment $V$ (\cref{prop.wiring_to_static}). Its rest relation consists exactly of the port data for which, on each wire, the values agree and the inward loads at the internal ports sum to those at the external ports, \eqref{eqn.wire_equalities}. For real-valued ports, this is the ideal-wire relation~\cite[Propositions~7.1--7.2 and Theorem~7.3]{baez2018compositional} of the cospan $(\funname{wire}_M,\funname{wire}_N)$, which forgets the wire directions.
+\item Let $\varphi\colon\lensob M\to\lensob N$ be a linear critical arrangement (\cref{def.arr_vocabulary,def.critical}). Then $\restrel(\varphi)$ is Lagrangian. In particular, its cost function need not be nondegenerate for this to hold.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), the inward loads at the integrator's box are the loads it receives, so its rest pairs \eqref{eqn.rest_pairs} are a subset $R$ of $\portdata\binom1Q=\tang^*Q$ and so a relation from the one-point set to it. By \cref{def.rest_relation}, the rest relation of $\varphi$ is its port relation composed with this relation:
+\begin{equation}\label{eqn.rest_from_port}
+ \restrel(\varphi)=\portrel_{\stateless\varphi}\circ\bigl(\portdata\lensob M\times R^\varphi\bigr).
+\end{equation}
+The integrator of $\psi\circ\varphi$ is the tensor of the two, by \cref{eqn.arr_compose}, and its look-ahead and update act factor by factor \eqref{eqn.integrator_tensor}, so its rest pairs are $R^\varphi\times R^\psi$. Hence, by the composite of arrangements \eqref{eqn.arr_compose} and \cref{lem.port_relation},
+\[%\label{eqn.rest_composite_chain}
+ \begin{aligned}
+ \restrel(\psi\circ\varphi)
+   &=\portrel_{\stateless\psi}\circ\Bigl(\portrel_{\stateless\varphi}\times\tang^*Q_\psi\Bigr)\circ\bigl(\portdata\lensob L\times R^\varphi\times R^\psi\bigr)\\
+   &=\portrel_{\stateless\psi}\circ\bigl(\portdata\lensob M\times R^\psi\bigr)\circ\portrel_{\stateless\varphi}\circ\bigl(\portdata\lensob L\times R^\varphi\bigr)\\
+   &=\restrel(\psi)\circ\restrel(\varphi).
+ \end{aligned}
+\]
+An identity has the trivial integrator, whose rest pairs are all of the point $\tang^*1$, so its rest relation is $\portrel_{\id_{\lensob M}}$, the identity. Tensoring separates the port relations by \cref{lem.port_relation} and the rest pairs as above, so the functor is strong symmetric monoidal. It is defined on classes: an isomorphism $(f,g)\colon\varphi\to\varphi'$ has $\stateless\varphi=\stateless{\varphi'}\circ\bigl(\lensob M\ltens\binom1f\bigr)$ by the condition on a morphism of arrangements \eqref{eqn.arr_morphism}, and the squares \eqref{eqn.integrator_morphism} with $f$ and $g$ invertible says that $(q,\load):R^\varphi$ exactly when $(f(q),\load'):R^{\varphi'}$ for $\load=(\tang_qf)^\top\load'$, that is, $R^{\varphi'}=\portrel_{\binom1f}\circ R^\varphi$.
+
+For (ii), the integrator of a stateless arrangement is the trivial integrator, whose rest pairs are all of the point $\tang^*1$, so the factorization of the rest relation \eqref{eqn.rest_from_port} is $\portrel_\varphi$.
+
+For (iii), the out-transfer and in-transfer of a wiring diagram select values. Their transposes sum loads over the ports fed by each wire, as in \cref{exc.copy_drop_load}. Its own inclination field is zero. Then the components of the load condition \eqref{eqn.rest_loads} at an external input $p:\inpt N$ and at an internal output $p:\outp M$ read, in inward loads,
+\[
+ \load_p=\sum_{\inpt\varphi(p')=p}\load_{p'}
+ \qqand
+ \load_p=\sum_{\outp\varphi(p'')=p}\load_{p''}\;-\sum_{\inpt\varphi(p')=p}\load_{p'},
+\]
+the sums running over the internal inputs $p':\inpt M$ and the external outputs $p'':\outp N$ that the wire from $p$ feeds.
+These are exactly the claimed equalities, including zero load on an unused wire, whose sums are empty. Forgetting directions gives the cospan $(\funname{wire}_M,\funname{wire}_N)$, whose apex is the set of wires; the equalities are Baez and Fong's ideal-wire relation.
+
+For (iv), the inclined coupling of $\varphi$ is linear and exact-inclination, so its inclination field $y\mapsto Ay$ is closed by \cref{prop.closed}, which says that $A$ is its own transpose, and $\portrel_{\stateless\varphi}$ is Lagrangian by \cref{prop.port_lagrangian}(iii). By the criticality condition \eqref{eqn.rest_critical}, $R$ is the zero section $\zerosec(Q)$, a Lagrangian subspace of $\tang^*Q$. The identity relation on $\portdata\lensob M$ is Lagrangian, and so is its product with this subspace~\cite[the sentence after Lemma~5.11]{baez2018compositional}. Thus the factorization of the rest relation \eqref{eqn.rest_from_port} writes $\restrel(\varphi)$ as a composite of Lagrangian relations, which is Lagrangian~\cite[Lemma~5.14 and the paragraph after it]{baez2018compositional}. Composing linear Lagrangian relations asks for no transversality, and that is why the cost function need not be nondegenerate.
+\end{proof}
+
+\subsection{Linear arrangements at rest}\label{sec.linear_rest}
+
+Nesting linear critical arrangements gives a linear critical arrangement, so \cref{prop.rest_composition}(iv) extends to a functorial statement. Recall the category $\imclin$ of linear arrangements, which counts two as the same when an isomorphism between them has a linear configuration map (\cref{def.imclin}), with its functor to $\imc$ (\cref{prop.arrlin}), and the category $\lagrelcat$ of Lagrangian relations (\cref{def.lagrel}). By the factorization of the rest relation \eqref{eqn.rest_from_port} and the criticality condition \eqref{eqn.rest_critical}, the rest relation of a critical arrangement reads only its inclined coupling and its configuration space.
+
+\begin{proposition}[Linear arrangements at rest]\label{prop.linear_rest}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item The linear critical arrangements form a symmetric monoidal subcategory $\imclin^{\mathrm c}\ss\imclin$ with the same objects.
+\item The functor $\restrel$ restricts to a strong symmetric monoidal functor $\imclin^{\mathrm c}\to\lagrelcat$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (a), a quadratic form pulled back along a linear map is a quadratic form, $d$ commutes with pullback \eqref{eqn.pullback_incline}, and sums of quadratic forms are quadratic forms, so composites and tensors keep exact inclination with a quadratic cost; the identities have cost $0$. For the integrators, the trivial integrator satisfies the criticality condition \eqref{eqn.rest_critical}, since its only load is $0$. The tensor of two integrators looks ahead and updates factor by factor \eqref{eqn.integrator_tensor}, so its rest pairs are the product of the two, and the product of two zero sections is the zero section of the product. An isomorphism $(f,g)$ of integrators keeps both conditions: $g(s)$ is fixed under $\load'$ exactly when $s$ is fixed under $(\tang f)^\top\load'$, which forces $\load'=0$ since $\tang f$ is invertible, and $f(q)$ is read out at $g(s)$ whenever $q$ is read out at $s$. So these classes contain the identities and are closed under composite and tensor.
+
+For (b), by \cref{prop.arrlin}, $\restrel$ of \cref{prop.rest_composition}(i) composed with the forgetting functor is a symmetric monoidal functor $\imclin\to\relcat$; by (a) and \cref{prop.rest_composition}(iv), it sends each morphism of $\imclin^{\mathrm c}$ to a Lagrangian relation, so on $\imclin^{\mathrm c}$ it lands in $\lagrelcat$.
+\end{proof}
+
+Without linearity, a closed inclination field still makes the values and loads at rest pair to zero (\cref{exc.rest_isotropic}). The other half of \cref{prop.rest_composition}(iv), that the rest relation has half the dimension of the port data, is not settled without linearity (\cref{sec.open_questions}): a port relation always has it, by \cref{prop.port_lagrangian}(i), but composing it with the rest pairs need not keep it. A non-closed inclination field, such as the waterfall's (\cref{exc.waterfall_cost}), can make the pairing nonzero.\footnote{The companion code checks \cref{exc.rest_isotropic} on a nonlinear system, and its failure when a waterfall term is added, \arrcode{tests/test_p53l_families.py}.}
+
+\begin{exercise}[Closed inclination fields rest isotropically]\label{exc.rest_isotropic}
+Let the sides of $\lensob M$ and $\lensob N$ and the configuration space $Q$ be finite-dimensional real vector spaces, let the out-transfer and the in-transfer of the arrangement $\varphi$ be any smooth maps, and let its inclination field $\effort_\varphi$ be smooth and closed. Let a point of the port relation $\portrel_\varphi$ depend smoothly on two parameters, with its total inclination $\load_q$ equal to $0$ at each of them.
+\begin{enumerate}[label=(\alph*)]
+\item Show that the pairing $-\portsymp_M+\portsymp_N$ of the two partial derivatives of its port data is zero.
+\item Suppose the integrator is critical. Why does (a) give the vanishing of the pairing in \cref{prop.rest_composition}(iv), without linearity?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+\item The inclined coupling of $\varphi$ has a closed inclination field, so by \cref{prop.port_lagrangian}(ii) the pairing of its domain and codomain is zero on the two partial derivatives. That pairing is $-\portsymp_M+\portsymp_N$ plus the terms at $Q$. Those terms vanish, since each has a derivative of $\load_q$ as a factor and $\load_q$ is constantly $0$.
+\item By the criticality condition \eqref{eqn.rest_critical}, the rest relation of $\varphi$ consists of the port data of the points of $\portrel_\varphi$ with $\load_q=0$. So the families of (a) are the families of rest data, and by bilinearity the pairing vanishes on what is tangent to them.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\subsection{Energy through ports}\label{sec.energy_ports}
+
+Here we follow a run away from rest and ask where its energy goes. We do it because the cancellation on a wire that \cref{prop.rest_composition}(iii) gives at rest holds at every step of a run, and that says energy moves between parts only through their ports.
+
+\Cref{sec.waves} left a gap. A chain's Hamiltonian, its frictionless masses' kinetic energies plus its springs' potential energies at the masses' positions, changes a little at each step. For the block on a spring of \cref{exc.waves_one_spring}, whose position and momentum go through $(1,0)$, $(1,-1)$, $(0,-1)$, $(-1,0)$, $(-1,1)$, and $(0,1)$, it goes through $\tfrac12$, $1$, $\tfrac12$, $\tfrac12$, $1$, and $\tfrac12$. Yet something is kept exactly. If we take the spring's potential energy between the position $q$ and the position $x\coloneqq q+\mom$ the block is headed to, then $\tfrac12\mom^2+\tfrac12qx$ is $\tfrac12$ at all six. We now find this kept energy for every linear arrangement of frictionless masses, and it turns out to be compositional.
+
+A linear exact-inclination arrangement (\cref{def.arr_vocabulary}) has an inclination field $y\mapsto Ay$ with $A$ its own transpose (\cref{prop.closed}), and its cost function is $\objective(y)=-\tfrac12y^\top Ay$. Let $\defineTerm{imcmass}$ consist of those whose integrator is a tensor of frictionless masses \eqref{eqn.rod_mass_integrators}, up to a linear configuration map. So a state is a list of positions and momenta $(q_i,\mom_i)_i$, and it reads out $x_i\coloneqq q_i+\duration\mom_i/m_i$ at a duration $\duration$; the trivial integrator is the empty tensor.
+
+\begin{definitionx}[Runs]\label{def.runs}
+Let $\duration>0$ be a duration. The category $\defineTerm{runcat}_\duration$ has as objects the pairs $(\lensob L,l)$ of an interface $\lensob L$ of $\imclin$ and a sequence $l\colon\zz\to\portdata\lensob L$. Its unit is the closed interface with its one sequence. A morphism $(\lensob L,l)\to(\lensob M,m)$, a \emph{run}, is an isomorphism class of an arrangement $\varphi\colon\lensob L\to\lensob M$ whose class is a morphism of $\imcmass$, with integrator $(Q,S,r,u)$, together with states $s_t:S$ and loads $\load_t:\tang^*_{x_t}Q$ at $x_t\coloneqq r_{s_t,\duration}$, for $t:\zz$, such that
+\begin{equation}\label{eqn.run}
+ \bigl(l_t,(x_t,\load_t),m_t\bigr):\portrel_\varphi\qquad\text{and}\qquad s_{t+1}=u_{s_t,\duration}(\load_t).
+\end{equation}
+An isomorphism $(f,g)\colon\varphi\cong\varphi'$ (\cref{def.arr_morphism}) identifies the states $s_t$ and loads $(\tang_{x_t}f)^\top\load'_t$ of $\varphi$ with the states $g(s_t)$ and loads $\load'_t$ of $\varphi'$. The composite of runs of $\varphi\colon\lensob L\to\lensob M$ and $\psi\colon\lensob M\to\lensob N$ is $\psi\circ\varphi$ with the pairs of their states and of their loads. The identity on $(\lensob L,l)$ is $\id_{\lensob L}$, and the tensor takes pairs.
+\end{definitionx}
+
+The composite, identity, and tensor are defined on isomorphism classes, as for arrangements (\cref{exc.arr_iso}), and the laws of a symmetric monoidal category hold for the classes, since on representatives they hold up to the reassociations of states and loads that are such isomorphisms.
+
+We index by $\zz$ rather than $\nn$ since the kept energy at a step will read the step before it, and the work at a step will read both neighbors, so on $\zz$ each holds at every step, with no first step to treat apart. Nothing is lost: a step of a frictionless mass can be undone, since $x_t=q_{t+1}$ gives the load, then $\mom_t=\mom_{t+1}-\duration\load_t$ and $q_t=x_t-\duration\mom_t/m$, so a closed system's run from any state extends back through every earlier step.
+
+Along a run of $\varphi\colon(\lensob L,l)\to(\lensob M,m)$, write $y_t\coloneqq(\outp l_t,x_t,\inpt m_t):\ent_\varphi$ for the values entering $\varphi$ at step $t$. Its \emph{kept energy} is the sequence
+\begin{equation}\label{eqn.kept_energy}
+ \defineTerm{keptenergy}^\duration_\varphi(t)\coloneqq\sum_i\frac{\mom_{i,t}^2}{2m_i}-\tfrac12y_t^\top Ay_{t-1},
+\end{equation}
+kinetic energy plus the cost's symmetric form between one step's values and the next's, computed on a representative whose integrator is a tensor of frictionless masses. It depends only on the run: an isomorphism between two such representatives has a linear configuration map $f$ with $f^\top D'f=D$ for their diagonal matrices of masses $D$ and $D'$, by the two squares of \cref{def.integrator_morphism}, so it preserves the kinetic energy, and it pulls one cost's form back to the other's. We call it kept since only work through the ports changes it (\cref{thm.energy_ports}). A frictionless mass's values follow the St\"ormer--Verlet method, $x_{i,t+1}-2x_{i,t}+x_{i,t-1}=\duration^2\load_{i,t}/m_i$~\cite[\S3.1, Eq.~(18)]{bilbao2022explicit}, which conserves the Hamiltonian only approximately; on a closed linear system, the kept energy \eqref{eqn.kept_energy} is the \emph{numerical energy} that it conserves exactly~\cite[\S3.4, Eq.~(37) with $\psi=0$, and \S3.5, ``Linear Conditions'']{bilbao2022explicit}.
+
+The \emph{work} of a sequence $l$ of port data, with its inward loads, is
+\begin{equation}\label{eqn.port_work}
+ \defineTerm{portwork}_l(t)\coloneqq\load_{\inpt l_t}\Bigl(\frac{\inpt l_{t+1}-\inpt l_{t-1}}2\Bigr)+\load_{\outp l_t}\Bigl(\frac{\outp l_{t+1}-\outp l_{t-1}}2\Bigr),
+\end{equation}
+which reads only the interface: a port's inward load, against the central difference of its value. Where the value is a position and the load a force, this is force times distance: the load at $x_t$ acts while the value moves from halfway between $x_{t-1}$ and $x_t$ to halfway between $x_t$ and $x_{t+1}$, a distance of the central difference. The same pairing, a step's change of momentum against the central difference of position, is how conservation of the numerical energy is proved~\cite[\S3.3, Eq.~(30), and \S3.4]{bilbao2022explicit}, as pairing with the velocity proves that of the Hamiltonian~\cite[\S2.4, p.~8]{gauckler2017dynamics}. For one frictionless mass,
+\[%\label{eqn.kept_work_picture}
+\begin{tikzpicture}[x=1cm, y=1cm, font=\small, baseline=(current bounding box.center)]
+	\coordinate (a) at (0,.3);
+	\coordinate (b) at (2.6,1);
+	\coordinate (c) at (5.2,2.5);
+	\coordinate (p) at ($(a)!.5!(b)$);
+	\coordinate (r) at ($(b)!.5!(c)$);
+	\draw[thin, black!50] (-.3,-.25) -- (5.5,-.25);
+	\foreach \x/\t in {0/{t-1},2.6/{t},5.2/{t+1}} {
+		\draw[thin, black!50] (\x,-.3) -- (\x,-.2);
+		\node[below, font=\scriptsize] at (\x,-.28) {$\t$};
+	}
+	\draw[thick] (a) -- (b);
+	\draw[thick] (b) -- (c);
+	\node[font=\scriptsize, below=3pt] at (1.3,.45) {rise $\duration\mom_t/m$};
+	\node[font=\scriptsize, right=3pt] at (4,1.45) {rise $\duration\mom_{t+1}/m$};
+	\draw[densely dotted] (p) -- (6.6,0 |- p);
+	\draw[densely dotted] (r) -- (6.6,0 |- r);
+	\draw[<->, >=Stealth, valuecolor] (6.5,0 |- p) -- node[right, font=\scriptsize]{$\tfrac12(x_{t+1}-x_{t-1})$} (6.5,0 |- r);
+	\fill[white, draw=black] (p) circle (1.6pt);
+	\fill[white, draw=black] (r) circle (1.6pt);
+	\draw[->, >=Stealth, loadcolor, thick] (b) -- ++(0,.75) node[above]{\frc{$\load_t$}};
+	\fill[valuecolor] (a) circle (2pt) node[above=2pt]{\val{$x_{t-1}$}};
+	\fill[valuecolor] (b) circle (2pt) node[below right=0pt]{\val{$x_t$}};
+	\fill[valuecolor] (c) circle (2pt) node[above=2pt]{\val{$x_{t+1}$}};
+\end{tikzpicture}
+\]
+the momentum sets the rise of each segment, $x_t-x_{t-1}=\duration\mom_t/m$, and the load bends the line at $x_t$. So the kept energy at $t$ reads one segment, its rise and its two ends, and the work at $t$ reads one corner, its load and the rise between the midpoints of the two segments beside it.
+
+Sequences of reals under pointwise sum form a commutative monoid $(\rr^\zz,0,+)$, which we read as a one-object symmetric monoidal category: its morphisms are the sequences, composite and tensor are both the pointwise sum, and the identity of its one object, the monoidal unit, is the sequence $0$.
+
+\begin{theorem}[Energy through ports]\label{thm.energy_ports}
+The linear exact-inclination arrangements whose integrator is a tensor of frictionless masses, $\imcmass$, form a symmetric monoidal subcategory of $\imclin$ with the same objects, and at every duration $\duration>0$:
+\begin{enumerate}[label=(\alph*)]
+	\item Sending a run to its kept energy is a strict symmetric monoidal functor $\keptenergy^\duration\colon\runcat_\duration\to(\rr^\zz,0,+)$.
+	\item In a run of $\varphi\colon(\lensob L,l)\to(\lensob M,m)$, the kept energy changes at each step by the work done on $\varphi$ through its codomain, minus the work it does on what fills its domain:
+	\begin{equation}\label{eqn.energy_balance}
+	 \keptenergy^\duration_\varphi(t+1)-\keptenergy^\duration_\varphi(t)=\portwork_m(t)-\portwork_l(t).
+	\end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For the subcategory, a tensor of two tensors of frictionless masses is again one, the trivial integrator is the empty tensor, and exactness and linearity are kept by the arguments for \cref{prop.arrlin} and \cref{prop.linear_rest}(a). An isomorphism of such integrators with linear configuration map $f$ sends $(q,\mom)$ to $(fq,(f^\top)^{-1}\mom)$, by its look-ahead and its update, so it keeps the kinetic energy, and everything below is defined on classes.
+
+For (a), the composite's integrator is the tensor, so its kinetic energies add. Its inclination field, as in the proof of \cref{prop.arrlin}, has $A=h_\varphi^\top A_\varphi h_\varphi+h_\psi^\top A_\psi h_\psi$ for linear maps $h_\varphi$ and $h_\psi$, which along a run send the composite's $y_t$ to the parts' by \cref{lem.port_relation}. So the symmetric forms add. The identity has no state and $A=0$, and a tensor of runs adds in the same way, since a tensor's inclination field is the sum of the two pulled back along the projections \eqref{eqn.effort_tensor}.
+
+For (b), put $\delta\coloneqq(y_{t+1}-y_{t-1})/2$. The transfer is linear, so $\delta$ moves the exiting values by their central differences. Pairing \eqref{eqn.rest_loads} with $\delta$ at $y_t$ gives
+\[%\label{eqn.balance_pairing}
+ \load_t\Bigl(\frac{x_{t+1}-x_{t-1}}2\Bigr)-\delta^\top Ay_t=\portwork_m(t)-\portwork_l(t).
+\]
+Since $A$ is its own transpose, $-\tfrac12y_{t+1}^\top Ay_t+\tfrac12y_t^\top Ay_{t-1}=-\delta^\top Ay_t$, the change in the second term of the kept energy \eqref{eqn.kept_energy}. For the first term, each frictionless mass has $\mom_{i,t+1}=\mom_{i,t}+\duration\load_{i,t}$ and $q_{i,t+1}=x_{i,t}$, so $\duration\mom_{i,t}/m_i=x_{i,t}-x_{i,t-1}$ and the kinetic energy changes by
+\[%\label{eqn.kinetic_change}
+ \duration\load_{i,t}\,\frac{\mom_{i,t}+\mom_{i,t+1}}{2m_i}=\load_{i,t}\,\frac{x_{i,t+1}-x_{i,t-1}}2.\qedhere
+\]
+\end{proof}
+
+There is no bound on the duration in \cref{thm.energy_ports}. By (b), in the composite of $\varphi\colon\lensob L\to\lensob M$ and $\psi\colon\lensob M\to\lensob N$, the work at $\lensob M$ appears once with each sign and cancels; on a wire, that is the wire equalities of \cref{prop.rest_composition}(iii), holding at every step and not only at rest. So a closed system keeps its kept energy, which is then a function of the state, since $x_{t-1}=q_t$:
+\begin{equation}\label{eqn.kept_closed}
+ \keptenergy^\duration(q,\mom)=\sum_i\frac{\mom_i^2}{2m_i}-\tfrac12x^\top Aq,\qquad x_i\coloneqq q_i+\duration\mom_i/m_i.
+\end{equation}
+Along the solutions of tangent arrangements, where there is no step, energy balances in the same way with neither linearity nor frictionless masses (\cref{thm.energy_solutions}).
+
+\begin{example}[Energy along a row of beads]\label{ex.bead_energy}
+In this example, we show that a bead's kept energy moves only through its two ports, and that a row of beads keeps the total where its Hamiltonian moves.
+
+Consider the bead of \cref{ex.bead}, with mass $m$, spring constant $\kappa$, input $x$, position $y$ that is read out at its output, and load $\load$ received at that output. Its cost function is $\tfrac\kappa2(x-y)^2$, so its kept energy is $\frac{\mom_t^2}{2m}+\frac\kappa2(x_{t-1}-y_{t-1})(x_t-y_t)$. Its inward load at the input is $\kappa(x_t-y_t)$, minus its pushback, so \cref{thm.energy_ports}(b) says that this kept energy changes by
+\[%\label{eqn.bead_balance}
+ \kappa(x_t-y_t)\,\frac{x_{t+1}-x_{t-1}}2+\load_t\,\frac{y_{t+1}-y_{t-1}}2.
+\]
+In the row of \cref{ex.bead_chain}, the second bead's inward load at its input is minus the load at the first bead's output, and both central differences are of one value, so these two terms cancel. With $m_i=1$, $\kappa_i=\tfrac14$ and $\duration=1$, from the positions $(8,0,0)$ at rest, the states have positions $(8,0,0)$, $(8,0,0)$, $(6,2,0)$ and momenta $(0,0,0)$, $(-2,2,0)$, $(-3,\tfrac52,\tfrac12)$. Their Hamiltonian is $8$, $12$, $\tfrac{41}4$, and by the formula $\keptenergy^\duration(q,\mom)$ \eqref{eqn.kept_closed} their kept energy is $8$ at all three.\footnote{The companion code runs this row, a composite with two inputs, and the two regions of \cref{ex.light_energy} through the dynamics functor, \arrcode{tests/test_energy_ports.py}.}
+\end{example}
+
+\begin{exercise}[What a block on a spring keeps]\label{exc.kept_block}
+Consider a frictionless mass $m>0$ joined by a spring of constant $\kappa>0$ to a wall at $0$, a closed system with state $(q,\mom)$, stepped at a duration $\duration>0$: it reads out $x\coloneqq q+\duration\mom/m$ and updates to $q'\coloneqq x$, $\mom'\coloneqq\mom-\duration\kappa x$.
+\begin{enumerate}[label=(\alph*)]
+	\item Use the formula $\keptenergy^\duration(q,\mom)$ \eqref{eqn.kept_closed} to write its kept energy as a function of $(q,\mom)$.
+	\item For which durations is that function positive at every state but $(0,0)$?
+	\item Take $m=\kappa=1$ and $\duration=3$, and start from $(1,0)$. Find the next two states and the kept energy at each. Is this run bounded?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The cost function is $\tfrac\kappa2q^2$, so $A=-\kappa$, and the kept energy is $\frac{\mom^2}{2m}+\frac\kappa2q\bigl(q+\duration\mom/m\bigr)$.
+	\item It is the quadratic form $\frac\kappa2q^2+\frac{\kappa\duration}{2m}q\mom+\frac1{2m}\mom^2$, which is positive at every nonzero state exactly when $\bigl(\frac{\kappa\duration}{2m}\bigr)^2<4\cdot\frac\kappa2\cdot\frac1{2m}$, that is, when $\duration^2\kappa/m<4$. So the kept energy bounds the run for these durations, the step that is ``not too big'' of \cref{sec.waves}.
+	\item The next two states are $(1,-3)$ and $(-8,21)$. The kept energy at $(1,0)$ is $\tfrac12$; at $(1,-3)$ it is $\tfrac92+\tfrac12(1)(1-9)=\tfrac12$; and at $(-8,21)$ it is $\tfrac{441}2+\tfrac12(-8)(-8+63)=\tfrac12$. It is kept, as \cref{thm.energy_ports} says at every duration, but the run grows: past the bound of (b) the form is not positive, so keeping it does not hold the state in.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\subsection{Systems wired together at rest}\label{sec.rest_wiring}
+
+Let $\varphi\colon\lensob M\to\lensob N$ be a wiring diagram regarded as a static arrangement and $\psi\colon\lensunit\to\lensob M$ a system that fills its internal boxes. By \cref{prop.rest_composition}(i) and (iii), $\varphi\circ\psi$ can rest with port data $n:\portdata\lensob N$ exactly when $\psi$ can rest with some port data $m:\portdata\lensob M$ such that $(m,n)$ satisfies the wire equalities \eqref{eqn.wire_equalities}, with no linearity or exactness needed. When $\psi=\psi_1\ltens\cdots\ltens\psi_n$ fills the internal boxes with one system each, \cref{prop.rest_composition}(i) also gives $\restrel(\psi)=\restrel(\psi_1)\times\cdots\times\restrel(\psi_n)$. For example, let one output of $\psi_1$ feed an input of $\psi_2$ and the external output:
+\[%\label{eqn.rest_wiring_fork}
+\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center=Y]
+	\node[bb={0}{1}, part fill, minimum width=.9cm] (p1) {$\psi_1$};
+	\node[dot, right=4.2 of p1_out1] (d) {};
+	\coordinate (t) at ($(d)+(4.2,-9)$);
+	\node[bb={1}{0}, part fill, minimum width=.9cm, right=4.6 of t] (p2) {$\psi_2$};
+	\coordinate (o) at ($(p2.east)+(1,9)$);
+	\draw[ar, string decoration pos=.3, load={$\load_1$}] (p1_out1) -- node[value label, pos=.68]{$x$} (d);
+	\draw[ar, string decoration pos=-12.26mm, load={$-\load_2$}] (d) to (t) -- node[value label, pos=.68]{$x$} (p2_in1);
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(p1) (p2) (o) (current bounding box.south) ($(p1.north)+(0,7)$)}] (Y) {};
+	\end{scope}
+	\node[below=2pt] at (Y.north) {\small $\lensob N$};
+	\coordinate (Y_out1') at (Y.east|-d);
+	\draw[ar, string decoration pos=.3, load={$\load_3$}] (d) -- node[value label, pos=.68]{$x$} (Y_out1');
+\end{tikzpicture}
+\]
+This wire carries one value $x$, and $\load_1+\load_2=\load_3$: the load that the output of $\psi_1$ receives is the load from outside, $\load_3$, plus the pushback of $\psi_2$, $-\load_2$. So the two parts can rest together exactly when each can rest at the same $x$ with loads that add up this way.
+
+\begin{example}[Springs in series act as one spring at rest]\label{ex.springs_rest}
+In this example, we show that two springs in series, joined at a frictionless mass, rest exactly as one spring of stiffness $\kappa_1\kappa_2/(\kappa_1+\kappa_2)$ does, and that the junction need not be a frictionless mass: any uninclined part whose integrator is critical (\cref{def.critical}) gives the same rest relation.
+
+Consider two springs of stiffnesses $\kappa_1,\kappa_2>0$, with their end positions measured from an unstretched configuration. Denote their free end displacements by $x_1,x_2:\rr$ and their common junction displacement by $q:\rr$. The junction is a frictionless mass $m>0$ with state $(q,\mom):\tang^*\rr$ and the integrator of \cref{eqn.rod_mass_integrators}. 
+\[
+\boxname{two\_springs}={}\twospringspic
+\]
+The springs are stateless systems receiving their endpoint displacements, with costs
+\[
+ \objective_1(x_1,q)\coloneqq\tfrac12\kappa_1(q-x_1)^2,
+ \qquad
+ \objective_2(q,x_2)\coloneqq\tfrac12\kappa_2(x_2-q)^2.
+\]
+By the frictionless mass's update, rest requires zero momentum and zero total load at the junction:
+\[
+ \mom=0,\qquad
+ \kappa_1(x_1-q)+\kappa_2(x_2-q)=0.
+\]
+Eliminating the junction displacement gives
+\begin{equation}\label{eqn.springs_series_rest}
+ \begin{gathered}
+ q=\frac{\kappa_1x_1+\kappa_2x_2}{\kappa_1+\kappa_2},
+ \qquad \kappa_{\mathrm{eff}}\coloneqq\frac{\kappa_1\kappa_2}{\kappa_1+\kappa_2},\\
+ \load_{x_1}=\kappa_{\mathrm{eff}}(x_1-x_2),\qquad
+ \load_{x_2}=\kappa_{\mathrm{eff}}(x_2-x_1).
+ \end{gathered}
+\end{equation}
+The pair of inward loads at rest \eqref{eqn.springs_series_rest} is the value at $(x_1,x_2)$ of the differential of the effective cost $\objective_{\mathrm{eff}}(x_1,x_2)\coloneqq\tfrac12\kappa_{\mathrm{eff}}(x_2-x_1)^2$. Hence the entire arrangement has the rest relation of a single spring, a Lagrangian subspace of $\tang^*\rr^2$. For stiffnesses $\kappa_1=1$ and $\kappa_2=3$, and end displacements $(x_1,x_2)=(0,1)$, the junction rests at $q=3/4$ and the inward end loads are $(-3/4,3/4)$. Replacing the junction's frictionless mass by a configuration update $u_{q,\duration}(\load_q)\coloneqq q+\duration\sharpR_q(\load_q)$ with $\sharpR_q$ multiplication by $\etaLR>0$ gives the same rest relation, since both integrators are critical.
+\end{example}
+
+%-------------------------------------------------------%
+\section{Solutions and modes}\label{sec.solutions_modes}
+%-------------------------------------------------------%
+
+% Rewritten from the Linear tangent groupings placeholder (David, 5ce803db, 2026-11-03: "either you can draft 5.2 or a new task can take it"); the handover is notes/runs/section-5-2-5ce803db/START.md. All of it is proposed and not independently reviewed.
+In \cref{sec.closed_system_ode} we gave semantics for the closed tangent arrangements, namely their solutions. In this section we do the same for every tangent arrangement, where a solution also says what happens at the ports over time. In \cref{sec.solutions} we show that solutions compose, by agreeing at the ports that two parts share, and in \cref{sec.energy_solutions} that when each part stores energy and has a cost function, a solution's energy rises no faster than the power through its ports. In \cref{sec.linear_tangent} we restrict to linear tangent arrangements, whose solutions can be added, and in \cref{sec.modes} we ask what such an arrangement does when it is pushed at one rate.
+
+\subsection{Solutions}\label{sec.solutions}
+
+At each time, the ports of an interface $\lensob M$ carry port data, a point of $\portdata\lensob M=\tang^*(\inpt M\times\outp M)$ as in the port data \eqref{eqn.port_data}: a value and an inward load at each port. So what happens at those ports over time is a smooth curve $m\colon\durations\to\portdata\lensob M$, with $m(\duration)=\bigl(\inpt m(\duration),\outp m(\duration),\load_{\inpt m}(\duration),\load_{\outp m}(\duration)\bigr)$. Such curves are the points of the smooth set $(\portdata\lensob M)^{\durations}$ of \cref{prop.smoothset_closed}, where $\durations$ is the smooth set whose plots are the smooth maps $\rr^n\to\rr$ that land in $[0,\infty)$; along these plots, smooth means smooth up to zero~\cite[\S25]{iglesias2020introduction}.
+
+Given a curve, we can wait. Waiting for a duration $\duration':\durations$ sends the curve $m$ to the curve $m\cdot\duration'$ with $(m\cdot\duration')(\duration)\coloneqq m(\duration+\duration')$. Waiting for $0$ leaves a curve as it is, and waiting for $\duration$ and then for $\duration'$ is waiting for $\duration+\duration'$. These are the two laws of an action of the durations, and the second is the one we found too much to ask of a step, after \cref{def.unital_integrator}.
+
+\begin{definitionx}[Smooth set with waiting]\label{def.duration_set}
+A \emph{smooth $\durations$-set} is a smooth set $X$ with a map of smooth sets $X\times\durations\to X$, written $(x,\duration)\mapsto x\cdot\duration$, such that $x\cdot0=x$ and $(x\cdot\duration)\cdot\duration'=x\cdot(\duration+\duration')$. A map of smooth $\durations$-sets is a map of smooth sets $f$ with $f(x\cdot\duration)=f(x)\cdot\duration$. We write $\defineTerm{durset}$ for their category.
+\end{definitionx}
+
+Limits in $\durset$ are computed in $\smooth$, with waiting acting on each coordinate. Forgetting the action has a right adjoint, which sends a smooth set $X$ to its curves $X^{\durations}$ with waiting as above:
+\begin{equation}\label{eqn.curves_adjunction}
+\adj{\text{forget}}{\durset}{\smooth}{(\blank)^{\durations}}
+\end{equation}
+A map of smooth sets $\alpha\colon A\to X$ corresponds to the map of smooth $\durations$-sets sending $a:A$ to the curve $\duration\mapsto\alpha(a\cdot\duration)$, and in the other direction one reads a curve at $\duration=0$. Being a right adjoint, $(\blank)^{\durations}$ preserves products.
+
+For a category $\cat C$ with finite limits, we write $\defineTerm{spancat}(\cat C)$ for the symmetric monoidal category with the objects of $\cat C$, whose morphisms $X\to Y$ are isomorphism classes of spans $X\leftarrow A\to Y$; composition is by pullback, the identity on $X$ is $X=X=X$, and the tensor is the product, on objects and on apexes.
+
+Now let $\varphi\colon\lensob M\to\lensob N$ be a tangent arrangement, with integrand $(Q,S,\rbar,v)$ and inclined coupling $\stateless\varphi$. The port relation of \cref{def.port_relation} reads only the inclined coupling, so it makes sense for tangent arrangements.
+
+\begin{definitionx}[Solution of a tangent arrangement]\label{def.tangent_solution}
+A \emph{solution} of $\varphi$ is a triple of smooth curves $s\colon\durations\to S$, $m\colon\durations\to\portdata\lensob M$ and $n\colon\durations\to\portdata\lensob N$ such that, at every $\duration:\durations$, the port data $m(\duration)$ and $n(\duration)$ satisfy conditions (i) and (ii) of \cref{def.port_relation} at the configuration $q(\duration)\coloneqq\rbar(s(\duration))$, and
+\begin{equation}\label{eqn.open_ode}
+ \dot s(\duration)=v_{s(\duration)}\bigl(\load_q(\duration)\bigr),
+\end{equation}
+where $\load_q(\duration)$ is the load in the load condition \eqref{eqn.rest_loads} at that port data.
+\end{definitionx}
+
+Neither condition mentions the time itself, so waiting for any duration sends a solution to a solution. Thus the solutions of $\varphi$ form a smooth $\durations$-set $\defineTerm{solfun}(\varphi)$, a subobject of $S^{\durations}\times(\portdata\lensob M)^{\durations}\times(\portdata\lensob N)^{\durations}$ whose plots are the plots of this product that are a solution at each parameter. Projecting a solution to $m$ and to $n$ gives a span
+\begin{equation}\label{eqn.solution_span}
+ (\portdata\lensob M)^{\durations}\leftarrow\solfun(\varphi)\to(\portdata\lensob N)^{\durations}.
+\end{equation}
+We keep the state curve in the apex, rather than only relating port curves, since a closed system has no ports and its state curves are all it has.
+
+\begin{proposition}[Solutions compose]\label{prop.solutions_functor}
+Sending an interface $\lensob M$ to $\solfun\lensob M\coloneqq(\portdata\lensob M)^{\durations}$ and a tangent arrangement to the span \eqref{eqn.solution_span} defines a symmetric monoidal functor
+\[%\label{eqn.solutions_functor}
+ \solfun\colon\imctan\to\spancat(\durset).
+\]
+\end{proposition}
+\begin{proof}
+First, the span depends only on the class of $\varphi$. An isomorphism $(f,g)\colon\varphi\to\varphi'$ sends a solution $(s,m,n)$ to $(g\circ s,m,n)$: conditions (i) and (ii) are unchanged, since $\stateless\varphi=\stateless{\varphi'}\circ\bigl(\lensob M\ltens\binom1f\bigr)$ by the condition on a morphism of arrangements \eqref{eqn.arr_morphism}, the chain rule gives $\load_q=(\tang_qf)^\top\load_{f(q)}$, and then the condition on a morphism of integrands \eqref{eqn.tangent_morphism} says that $g\circ s$ satisfies the differential equation of an open arrangement \eqref{eqn.open_ode}. This commutes with waiting and with the legs.
+
+The identity tangent arrangement \eqref{eqn.tanarr_identity} has one state and tangent response $0$, and (i) and (ii) say that $m=n$, so its span is the identity span. For a composite \eqref{eqn.tanarr_compose} of $\varphi\colon\lensob L\to\lensob M$ and $\psi\colon\lensob M\to\lensob N$, send a pair of solutions $(s_\varphi,l,m)$ and $(s_\psi,m,n)$ that agree on $m$ to $\bigl((s_\varphi,s_\psi),l,n\bigr)$. By \cref{lem.port_relation}, applied to the inclined couplings of the composite \eqref{eqn.tanarr_compose}, at each time this is a bijection onto the solutions of the composite: the intermediate $m(\duration)$ is unique, and it is smooth in the data of $l$, $n$, and the configurations, and hence in time and in a plot's parameters, and the total inclinations of the two integrands are the same in the composite as in the parts. So the pullback is isomorphic to the composite's apex in $\durset$. For the tensor, \eqref{eqn.tangent_tensor} and \eqref{eqn.tanarr_tensor} separate the conditions into independent factors, and $\portdata(\lensob M\ltens\lensob{M'})^{\durations}\cong(\portdata\lensob M)^{\durations}\times(\portdata\lensob{M'})^{\durations}$ by the adjunction \eqref{eqn.curves_adjunction}. Permuting factors permutes the data.
+\end{proof}
+
+Morphisms in $\spancat(\durset)$ are isomorphism classes, and that is why we kept the waiting. For a closed system $\varphi\colon\lensunit\to\lensunit$, conditions (i) and (ii) are empty and the feet are $1$, so the span is its apex $\solfun(\varphi)$ up to isomorphism in $\durset$. Up to bijection alone, this apex would say only how many solutions there are, and a motionless rod segment has as many as a frictionless mass on a spring.\footnote{A solution here lasts for all time, as in the differential equation of a closed system \eqref{eqn.closed_system_ode}, so $\dot y=1+y^2$ has no solutions, and neither does any closed system containing it. Keeping the solutions over each $[0,\ell]$, as a sheaf on intervals, keeps them; a machine is then a span of such sheaves~\cite[Def.~4.1.1, Prop.~5.1.2 and Rem.~5.1.3]{schultz2016dynamical}.}
+
+\begin{proposition}[Closed systems]\label{prop.closed_solutions}
+Let $\varphi\colon\lensunit\to\lensunit$ be a closed tangent arrangement with state space $S$, such that its differential equation \eqref{eqn.closed_system_ode} has a solution from every state. Write $s_0\cdot\duration\coloneqq s(\duration)$ for the state that the solution from $s_0:S$ reaches at $\duration$. Then $s\mapsto s(0)$ is an isomorphism from $\solfun(\varphi)$ to $S$ with this action. So two such closed systems are equal morphisms exactly when a diffeomorphism between their state spaces commutes with waiting.
+\end{proposition}
+\begin{proof}
+Solutions of the differential equation of an open arrangement \eqref{eqn.open_ode} are here those of a closed system \eqref{eqn.closed_system_ode}, since $\load_q=\effort_q$. A solution from a given state is unique, and its value depends smoothly on that state and the time~\cite[Ch.~9]{lee2013smooth}, so $s_0\mapsto(\duration\mapsto s_0\cdot\duration)$ is an inverse map of smooth sets. It commutes with waiting, since $(s\cdot\duration)(0)=s(\duration)$. The last sentence holds since a span $1\leftarrow A\to1$ is its apex $A$, and manifolds are fully faithful in $\smooth$.
+\end{proof}
+
+\begin{example}[Waiting tells a rod segment from a frictionless mass]\label{ex.waiting_rod_mass}
+In this example, we show two closed systems whose solutions are equally many and are told apart by waiting.
+
+The rod segment of \cref{ex.tangent_heat} with inclination field $0$ has state space $\rr$, and each of its solutions is constant, so waiting leaves every solution where it is. The frictionless mass $m>0$ of \cref{ex.tangent_phase} with cost $\objective(q)\coloneqq\tfrac\kappa2q^2$, for $\kappa>0$, has state space $\tang^*\rr$, and with its angular frequency $\nu\coloneqq\sqrt{\kappa/m}$, waiting for $\duration$ sends the state $(q,\mom)$ to
+\[%\label{eqn.mass_spring_waiting}
+ \bigl(q\cos\nu\duration+\tfrac{\mom}{m\nu}\sin\nu\duration,\ \mom\cos\nu\duration-m\nu q\sin\nu\duration\bigr).
+\]
+Every state moves except $(0,0)$, and each returns after the duration $2\pi/\nu$.\footnote{The companion code runs both at shrinking durations, and checks one step at a time that one run of a composite is two runs of its parts agreeing on the shared port, \arrcode{tests/test_solutions_waiting.py}.}
+\end{example}
+
+\begin{exercise}[Why smooth sets?]\label{exc.decay_growth}
+Consider two closed tangent arrangements, each with configuration space and state space $\rr$, identity readout, tangent response $v_s(\load)\coloneqq\load$, and inclination field $-d\objective$: the first with cost $\objective(s)\coloneqq\tfrac12s^2$, the second with cost $\objective(s)\coloneqq-\tfrac12s^2$.
+\begin{enumerate}[label=(\alph*)]
+ \item Find what waiting for $\duration$ does to a state of each, using \cref{prop.closed_solutions}.
+ \item Show that the function $h\colon\rr\to\rr$ with $h(s)\coloneqq1/s$ for $s\neq0$ and $h(0)\coloneqq0$ is a bijection that commutes with waiting, from the first to the second.
+ \item Find every continuous function from the first to the second that commutes with waiting. Are the two closed systems the same morphism of $\spancat(\durset)$?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+ \item The first has differential equation $\dot s=-s$, so waiting sends a state $s_0$ to $s_0e^{-\duration}$. The second has $\dot s=s$, so waiting sends a state $s_0$ to $s_0e^{\duration}$.
+ \item The function $h$ is its own inverse. For $s\neq0$ we have $h(se^{-\duration})=e^{\duration}/s=h(s)e^{\duration}$, and $h$ sends $0$ to $0$, which waiting fixes in both.
+ \item Let $h\colon\rr\to\rr$ be continuous and commute with waiting, so $h(se^{-\duration})=h(s)e^{\duration}$ for every $s$ and $\duration$. As $\duration$ grows, the left side tends to $h(0)$, so the right side stays bounded, which forces $h(s)=0$. So the only such function is $0$. A diffeomorphism is continuous and is not $0$, so by \cref{prop.closed_solutions} the two are different morphisms, although (b) shows they would be the same had we used sets rather than smooth sets.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+We can read solutions through any fixed smooth $\durations$-set $A$, by asking for the maps out of it. The functor $\durset(A,\blank)\colon\durset\to\setcat$ preserves limits, so it sends spans to spans and pullbacks to pullbacks; and sending a span of sets to the image of its apex in the product of its feet is a symmetric monoidal functor $\spancat(\setcat)\to\relcat$.
+
+\begin{definitionx}[Reading solutions through a smooth $\durations$-set]\label{def.sol_read}
+For a smooth $\durations$-set $A$, the symmetric monoidal functor $\defineTerm{solread}_A$ is the composite
+\begin{equation}\label{eqn.sol_read}
+ \imctan\To{\solfun}\spancat(\durset)\To{\durset(A,\blank)}\spancat(\setcat)\To{\mathrm{image}}\relcat.
+\end{equation}
+\end{definitionx}
+It sends an interface $\lensob M$ to the set $\durset\bigl(A,(\portdata\lensob M)^{\durations}\bigr)\cong\smooth(A,\portdata\lensob M)$, by the adjunction \eqref{eqn.curves_adjunction}, and a tangent arrangement $\varphi$ to the pairs of such maps that come from one map $A\to\solfun(\varphi)$. For the circle of circumference $p>0$, with waiting going around it, this functor reads the solutions that repeat with period $p$. For $A=1$ it reads the solutions fixed by waiting, the constant ones, and its objects are the port data itself, since by the adjunction \eqref{eqn.curves_adjunction} a map $1\to(\portdata\lensob M)^{\durations}$ is a map $1\to\portdata\lensob M$.
+
+\begin{corollary}[Rest of a tangent arrangement]\label{cor.tangent_rest}
+Let $\varphi\colon\lensob M\to\lensob N$ be a tangent arrangement with integrand $(Q,S,\rbar,v)$, and let $R^\varphi\coloneqq\bigl\{(\rbar(s),\load)\;\big|\;s:S,\ \load:\tang^*_{\rbar(s)}Q,\ v_s(\load)=0\bigr\}\ss\tang^*Q$. Then
+\[%\label{eqn.tangent_rest}
+ \solread_1(\varphi)=\portrel_{\stateless\varphi}\circ\bigl(\portdata\lensob M\times R^\varphi\bigr).
+\]
+If $S$ is a vector space equipped with the affine stepping structure of \cref{ex.affine_stepping}, this is the rest relation of the arrangement with the same inclined coupling and the Euler integrator \eqref{eqn.euler_integrator}.
+\end{corollary}
+\begin{proof}
+A map $1\to\solfun(\varphi)$ is a solution fixed by waiting, so a constant one. A constant curve has derivative zero, so the differential equation \eqref{eqn.open_ode} says $v_s(\load_q)=0$, and conditions (i) and (ii) of \cref{def.port_relation} say that $\bigl(m,(q,\load_q),n\bigr):\portrel_{\stateless\varphi}$. For the second statement, the Euler integrator's look-ahead is $\rbar$, and for $\duration>0$ we have $s+\duration v_s(\load)=s$ exactly when $v_s(\load)=0$, so its rest pairs \eqref{eqn.rest_pairs} are $R^\varphi$, and the factorization of the rest relation \eqref{eqn.rest_from_port} applies.
+\end{proof}
+
+\subsection{Energy along solutions}\label{sec.energy_solutions}
+
+In \cref{sec.energy_ports}, the kept energy of a run changed at each step only by the work through its ports, for linear arrangements whose integrator is a tensor of frictionless masses. Along solutions there is no step, and energy balances without either restriction: it is enough that each integrand stores at most what its loads put in, and that the inclination field is minus the differential of a cost function.
+
+Consider the frictionless mass of \cref{exc.tangent_mass}, in a state $(q,\mom)$ and receiving a load $\load$. Its kinetic energy $\mom^2/2m$ changes at the rate $\load\,\mom/m$: the load times the velocity $\mom/m$ at which the configuration it reads out moves. A rod segment of heat capacity $C>0$ receiving $\load$ reads out a temperature that moves at $\load/C$, so the load times that velocity is $\load^2/C\geq0$, and the rod segment keeps none of it.
+
+\begin{definitionx}[Storage]\label{def.storage}
+A \emph{storage} for an integrand $(Q,S,\rbar,v)$ is a smooth function $\storage\colon S\to\rr$ such that for every state $s:S$ and load $\load:\tang^*_{\rbar(s)}Q$,
+\begin{equation}\label{eqn.storage}
+ d\storage_s\bigl(v_s(\load)\bigr)\leq\load\Bigl(\tang_s\rbar\bigl(v_s(\load)\bigr)\Bigr);
+\end{equation}
+it is \emph{lossless} when equality holds for every $s$ and $\load$. The category $\defineTerm{storint}$ has as objects the integrands with a storage, $(Q,S,\rbar,v,\storage)$, and as morphisms $(Q,S,\rbar,v,\storage)\to(Q',S',\rbar',v',\storage')$ the morphisms $(f,g)$ of integrands \eqref{eqn.tangent_map} with $\storage'\circ g=\storage$.
+\end{definitionx}
+
+The left-hand side of the storage inequality \eqref{eqn.storage} is the rate at which the storage changes, and the right-hand side is the load paired with the velocity of the configuration. The frictionless mass with $\storage(q,\mom)\coloneqq\mom^2/2m$ is lossless, and for the rod segment $\storage\coloneqq0$ is a storage that is not lossless; indeed every storage of the rod segment is constant, since $\storage'(\theta)\load/C\leq\load^2/C$ for loads $\load$ of either sign near $0$ forces $\storage'(\theta)=0$. With the tensor of integrands \eqref{eqn.tangent_tensor} and $(\storage\otimes\storage')(s,s')\coloneqq\storage(s)+\storage'(s')$, and the unit integrand with storage $0$, $(\storint,(1,1,!,0,0),\otimes)$ is a symmetric monoidal category: a tensor's tangent response and the pairing of a load with a velocity both act factor by factor, so the two inequalities add. Forgetting the storage is a strict symmetric monoidal functor $\storint\to\tanint$, and following it by the configuration functor \eqref{eqn.integrand_configuration} gives $\storint$ a configuration functor, which we also write $\conffun\colon\storint\to\mfd$.
+
+\begin{definitionx}[Passive arrangement]\label{def.passive_arrangement}
+The category of \emph{passive arrangements} is $\defineTerm{imcpass}\coloneqq\imc_{\id}^{\conffun,\costfun}$, for the configuration functor $\conffun\colon\storint\to\mfd$ and the cost functions $\costfun\colon\mfd\op\to\cmon$ as decorations.
+\end{definitionx}
+
+So a passive arrangement $\varphi\colon\lensob L\to\lensob M$ has an integrand with a storage $\storage_\varphi$, a transfer, and a cost function $\objective_\varphi\colon\ent_\varphi\to\rr$ on the values entering it, and $\imcpass$ is a symmetric monoidal category by \cref{thm.arr_over_functor}. By the functoriality in that theorem, applied to the forgetful functor $\storint\to\tanint$ and to the natural transformation $\costfun\Rightarrow\oneforms$ sending a cost function $\objective$ to $-d\objective$, sending $\varphi$ to the tangent arrangement with the same integrand and transfer and the inclination field $-d\objective_\varphi$ is a strong symmetric monoidal functor $\imcpass\to\imctan$. The solutions of $\varphi$ are those (\cref{def.tangent_solution}) of that tangent arrangement. Along a solution $(s,l,m)$, the values entering $\varphi$ are $y(\duration)\coloneqq\bigl(\outp l(\duration),\rbar(s(\duration)),\inpt m(\duration)\bigr):\ent_\varphi$, and the function $\storage_\varphi(s(\duration))+\objective_\varphi(y(\duration))$ of the elapsed duration $\duration$ is called the \emph{energy} of the solution.
+
+The work \eqref{eqn.port_work} paired each inward load with a central difference of its value. Along a smooth curve $m\colon\durations\to\portdata\lensob M$ of port data, that difference becomes a velocity, and the \emph{power} through $\lensob M$ is
+\begin{equation}\label{eqn.port_power}
+ \defineTerm{portpower}_m(\duration)\coloneqq\load_{\inpt m}(\duration)\Bigl(\frac{d}{d\duration}\inpt m(\duration)\Bigr)+\load_{\outp m}(\duration)\Bigl(\frac{d}{d\duration}\outp m(\duration)\Bigr).
+\end{equation}
+
+\begin{theorem}[Energy along solutions]\label{thm.energy_solutions}
+Let $\varphi\colon\lensob L\to\lensob M$ and $\psi\colon\lensob M\to\lensob N$ be passive arrangements.
+\begin{enumerate}[label=(\alph*)]
+ \item Along a solution of the composite $\psi\circ\varphi$, the energy is the sum of the energies along the two solutions, of $\varphi$ and of $\psi$, that correspond to it by \cref{prop.solutions_functor}. Along a solution of a tensor it is likewise the sum over the two factors, and along a solution of an identity it is $0$.
+ \item Along a solution $(s,l,m)$ of $\varphi$, the energy changes at most at the power through $\lensob M$ minus the power through $\lensob L$:
+ \begin{equation}\label{eqn.power_balance}
+  \frac{d}{d\duration}\Bigl(\storage_\varphi\bigl(s(\duration)\bigr)+\objective_\varphi\bigl(y(\duration)\bigr)\Bigr)\leq\portpower_m(\duration)-\portpower_l(\duration),
+ \end{equation}
+ where $y(\duration):\ent_\varphi$ are the values entering $\varphi$, with equality when $\storage_\varphi$ is lossless.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For (a), the composite's integrand is the tensor of the two in $\storint$, so its storage is $\storage_\varphi\otimes\storage_\psi$, and its cost function is $h_\varphi^*\objective_\varphi+h_\psi^*\objective_\psi$, the two cost functions pulled back along the maps $h_\varphi$ and $h_\psi$ that compute the values entering each part and added, by the formula for a composite's decoration \eqref{eqn.interface_composite_field}. Along a solution of the composite, $h_\varphi$ and $h_\psi$ send the values entering it to the values entering $\varphi$ and $\psi$ in the two solutions it corresponds to, since both are computed by the same transfers, as in the proof of \cref{prop.solutions_functor}. So the storages add and the costs add. A tensor is the same, with the tensor's decoration in \cref{thm.arr_over_functor}, and an identity has the unit integrand, storage $0$ and cost $0$.
+
+For (b), write $q\coloneqq\rbar\circ s$, so $y=(\outp l,q,\inpt m)$. At each $\duration$ the load condition \eqref{eqn.rest_loads} holds at $y$ with the inclination field $-d\objective_\varphi$. Apply both sides to the velocity $\dot y$. Since $\inpt l=\inpt\varphi(y)$ and $\outp m=\outp\varphi(\outp l,q)$ by the value condition \eqref{eqn.rest_values}, the chain rule sends $\dot y$ to the velocities $\frac{d}{d\duration}\inpt l$ and $\frac{d}{d\duration}\outp m$, and the load condition becomes
+\[%\label{eqn.power_pairing}
+ \load_q(\dot q)=-\frac{d}{d\duration}\objective_\varphi(y)-\portpower_l+\portpower_m.
+\]
+By the differential equation of an open arrangement \eqref{eqn.open_ode}, $\dot s=v_s(\load_q)$, and $\dot q=\tang_s\rbar(\dot s)$, so the storage inequality \eqref{eqn.storage} says $\frac{d}{d\duration}\storage_\varphi(s)\leq\load_q(\dot q)$, an equality for a lossless storage. Adding the two gives the balance \eqref{eqn.power_balance}.
+\end{proof}
+
+By (b), in a composite of $\varphi\colon\lensob L\to\lensob M$ and $\psi\colon\lensob M\to\lensob N$ the power through $\lensob M$ appears once with each sign and cancels, just like the work in \cref{thm.energy_ports}. A closed system has no ports, so its energy never increases along a solution and is constant when its storage is lossless; by (a), that energy is the sum of its parts' storages and costs, so it is found by looking at each part. For a frictionless mass with a cost function $\objective$, as in \cref{ex.tangent_phase}, it is the energy $\mom^2/2m+\objective(q)$ of Hamilton's equations, and it is constant. For the three rod segments of \cref{ex.tangent_heat_chain}, with storage $0$, it is the joints' cost $\objective(\theta)$, and it decreases at the rate $\sum_i\load_i^2/C_i$.
+
+The storage inequality \eqref{eqn.storage} measures what a load puts in by pairing it with the velocity of the configuration. An integrand $(\rr,\rr,\id,v)$ that keeps count of energy, reading out the count and receiving its rate of change as its load, has $v_s(\load)=\load$, and the count $\storage(s)\coloneqq s$ changes at $\load$ while the pairing is $\load^2$; at $\load=\tfrac12$ the inequality fails. So such a count is not a storage, and an energy kept that way is not covered by \cref{thm.energy_solutions}.
+
+\subsection{Linear tangent arrangements}\label{sec.linear_tangent}
+
+% All of it proposed and not independently reviewed; run in ../arrangements/tests/test_linear_superposition.py. David, 18e9ed1c: "please draft sec.linear_tangent. use the drafting skill". Drafts and flags: notes/runs/linear-tangent-18e9ed1c/draft.tex.
+For rod segments and frictionless masses joined by quadratic costs, the sum of two solutions is a solution. This is a fact about the functor $\solfun$ of \cref{prop.solutions_functor}, whose spans on these arrangements are spans of vector spaces.
+
+\begin{definitionx}[Linear tangent arrangement]\label{def.linear_tangent}
+An integrand $(Q,S,\rbar,v)$ is \emph{linear} if $Q,S:\vect$ and the maps $\rbar\colon S\to Q$ and $S\times Q^*\to S$, $(s,\load)\mapsto v_s(\load)$, are linear. A tangent arrangement is \emph{linear} if its integrand is linear and its inclined coupling satisfies the conditions of \cref{def.arr_vocabulary}(viii). The category $\defineTerm{imctanlin}$ has the objects of $\imclin$ (\cref{def.imclin}). Its morphisms are the linear tangent arrangements between them, two being the same when an isomorphism $(f,g)$ between them has $f$ and $g$ linear. Composition, identities, and tensor are those of tangent arrangements \eqref{eqn.tanarr_structure}.
+\end{definitionx}
+
+The rod segment of \cref{ex.tangent_heat} has a linear integrand, its tangent response multiplying a load by $1/C$, and so does the frictionless mass of \cref{exc.tangent_mass}, whose tangent response sends $(q,\mom,\load)$ to $(\mom/m,\load)$. A tensor of linear integrands is linear by the tensor of integrands \eqref{eqn.tangent_tensor}, and so is the unit integrand. Inclined couplings compose by the proof of \cref{prop.arrlin}, which reads nothing of the integrators but their configuration spaces. So $(\imctanlin,\lensunit,\ltens)$ is a symmetric monoidal category, and forgetting the linear structure is a strict symmetric monoidal functor to $\imctan$.
+
+The linearity of a transfer is in the side and the configuration together. An out-transfer $\outp\varphi(x,q)\coloneqq qx$, just like a weight of a linear neural network, is linear in $x:\rr$ at each $q:\rr$. But the load condition \eqref{eqn.rest_loads} gives it the load $\load_q=x\load_{\outp n}$, so doubling $x$ and $\load_{\outp n}$ quadruples $\load_q$, and its solutions do not add. And linear transfers are what keep an inclination field linear: a cost function $\tfrac12x^2$ on the value $x:\rr$ that an internal box receives becomes $\tfrac12n^4$ when the arrangement around it transfers in $x\coloneqq n^2$.\footnote{The companion code checks \cref{prop.solutions_add} on a rod segment and a frictionless mass under one coupler, and both failures, \arrcode{tests/test_linear_superposition.py}.}
+
+\begin{definitionx}[Linear smooth $\durations$-set]\label{def.linear_duration_set}
+A \emph{linear smooth $\durations$-set} is a smooth $\durations$-set $X$ with a real vector space structure whose addition $X\times X\to X$ and scaling $\rr\times X\to X$ are maps of smooth $\durations$-sets, where waiting leaves each point of $\rr$ where it is. A map of linear smooth $\durations$-sets is a map of smooth $\durations$-sets that is linear. We write $\defineTerm{lindurset}$ for their category.
+\end{definitionx}
+
+These are the vector space objects of $\durset$, and waiting for any duration is a linear map of $X$. For $V:\vect$, the curves $V^{\durations}$ with pointwise addition and scaling are one. Limits in $\lindurset$ are computed in $\durset$, so forgetting the addition and scaling preserves finite limits, and it induces a strict symmetric monoidal functor on spans.
+
+\begin{proposition}[Solutions add]\label{prop.solutions_add}
+The functor $\solfun$ lifts to a symmetric monoidal functor from linear tangent arrangements to spans of linear smooth $\durations$-sets:
+\[%\label{eqn.solutions_add}
+\begin{tikzcd}
+ (\imctanlin,\lensunit,\ltens)\ar[r,"\solfun"]\ar[d] & (\spancat(\lindurset),1,\times)\ar[d]\\
+ (\imctan,\lensunit,\ltens)\ar[r,"\solfun"'] & (\spancat(\durset),1,\times)
+\end{tikzcd}
+\]
+\end{proposition}
+\begin{proof}
+At an object $\lensob M$ of $\imctanlin$ the port data $\portdata\lensob M$ form a vector space, so $\solfun\lensob M=(\portdata\lensob M)^{\durations}$ is a linear smooth $\durations$-set. Let $\varphi$ be a linear tangent arrangement with integrand $(Q,S,\rbar,v)$. In \cref{def.tangent_solution}, the configuration $q=\rbar(s)$ is linear in $s$, and condition (i) is linear since the transfers are. Condition (ii) is linear since the differential of a linear map is that same map at every point, so $\tang_y\inpt\varphi$ and $\tang_y\outp\varphi$ in the load condition \eqref{eqn.rest_loads} do not depend on $y$. Equation \eqref{eqn.open_ode} is linear since $v$ is. So $\solfun(\varphi)$ is a linear subspace of $S^{\durations}\times(\portdata\lensob M)^{\durations}\times(\portdata\lensob N)^{\durations}$, closed under waiting, and its legs are linear. The maps in the proof of \cref{prop.solutions_functor} are linear: $(s,m,n)\mapsto(g\circ s,m,n)$ for $g$ linear, and the bijection from the pullback onto the composite's apex, whose inverse is then linear too. So that proof gives the functor, and both ways around the square give the same span.
+\end{proof}
+
+Since $\durset(A,\blank)$ preserves products, it sends a linear smooth $\durations$-set to a vector space, so each $\solread_A$ (\cref{def.sol_read}) sends a linear tangent arrangement to a linear relation. At $A=1$ this is, by \cref{cor.tangent_rest}, the rest relation of the linear arrangement with the same inclined coupling and the Euler integrator, which is Lagrangian when that arrangement is critical (\cref{prop.linear_rest}).
+
+Expanding a tangent arrangement to second order at a critical point should give a linear tangent arrangement, but we have not proved that this is a functor (\cref{sec.open_questions}). What we use next is the addition: if a load is a sum of loads at single rates, the sum of the solutions under each is a solution under it, so in \cref{sec.modes} we will ask what a linear tangent arrangement does at one rate.
+
+\subsection{Modes}\label{sec.modes}
+
+% All of it proposed and not independently reviewed: notes/runs/modes-d4e65d6e/ (modes_check.py, 68 checks), ../arrangements/tests/test_modes.py. David, d4e65d6e: "please draft sec.modes".
+In \cref{ch.introduction}, a child on a swing went much higher when pushed at the pace of the swing than when pushed just as hard at the wrong times. Here we ask what a linear tangent arrangement does when everything in it, its state as well as its ports, changes at one rate.
+
+We read solutions through a line, as \cref{def.sol_read} reads them through a fixed smooth $\durations$-set, now keeping only the linear maps out of it. For a complex number $\lambda:\cc$, which we refer to as a \emph{complex rate}, or here simply a rate, let $\cc_\lambda$ be the complex line $\cc$ with waiting $z\cdot\duration\coloneqq e^{\lambda\duration}z$. At a negative rate, waiting shrinks the line. At the rate $\mathrm i\nu$, it turns the line and returns after the duration $2\pi/\nu$. So one line serves for what decays and for what swings.
+
+Let $\defineTerm{modefun}_\lambda$ be the functor that sends a linear smooth $\durations$-set $X:\lindurset$ to the linear maps of smooth $\durations$-sets $\cc_\lambda\to X$, and a linear map out of $X$ to composition with it. Multiplying by $c:\cc$ commutes with waiting on $\cc_\lambda$, so these maps form a complex vector space, with $(cf)(z)\coloneqq f(cz)$. Being represented by $\cc_\lambda$, the functor $\modefun_\lambda$ preserves limits. On curves it is complexification: by the adjunction \eqref{eqn.curves_adjunction}, a linear map $\cc_\lambda\to Y^{\durations}$, for a real vector space $Y$, is a real-linear map $\alpha\colon\cc\to Y$, and such a map is $\alpha(z)=\repart(z\hat y)$ for exactly one $\hat y:Y_\cc\coloneqq Y\otimes\cc$, namely $\hat y=\alpha(1)-\mathrm i\alpha(\mathrm i)$. We refer to $\hat y$ as the \emph{complex amplitude} of the real curve $\duration\mapsto\repart(e^{\lambda\duration}\hat y)$, the curve to which the map sends $1:\cc_\lambda$.
+
+\begin{definitionx}[Mode]\label{def.mode}
+Let $\varphi\colon\lensob M\to\lensob N$ be a linear tangent arrangement. A \emph{mode of $\varphi$ at the rate $\lambda$} is a point of $\modefun_\lambda(\varphi)\coloneqq\modefun_\lambda(\solfun(\varphi))$.
+\end{definitionx}
+
+Let $(Q,S,\rbar,v)$ be the integrand of $\varphi$. Since $\solfun(\varphi)$ is a subobject of $S^{\durations}\times(\portdata\lensob M)^{\durations}\times(\portdata\lensob N)^{\durations}$, a mode has three complex amplitudes $(\hat s,\hat m,\hat n)$. It lands in the solutions when the curves $\repart(ze^{\lambda\duration}\hat s)$, $\repart(ze^{\lambda\duration}\hat m)$, and $\repart(ze^{\lambda\duration}\hat n)$ form a solution for every $z:\cc$. The conditions of \cref{def.tangent_solution} are real-linear, and $\repart(zw)=0$ for every $z$ exactly when $w=0$. So these are the same conditions on the amplitudes, with the derivative replaced by $\lambda$:
+\begin{equation}\label{eqn.mode}
+ \bigl(\hat m,(\rbar\hat s,\hat\load_q),\hat n\bigr):(\portrel_\varphi)_\cc,\qquad\lambda\hat s=v_{\hat s}(\hat\load_q),
+\end{equation}
+where $(\portrel_\varphi)_\cc\ss(\portdata_\varphi)_\cc$ is the port relation with complex amplitudes, and $\rbar$ and $v$ are extended complex-linearly. A solution whose ports change at one rate need not be a mode, since its state must change at that rate too. The integrand with state $(q,h)$ and tangent response $v_{(q,h)}(\load)\coloneqq(\load,q)$ has a solution with $q$ constant and nonzero and with load $0$. Its ports are constant while $h$ grows, and it is not a mode at the rate $0$.
+
+\begin{proposition}[Modes compose]\label{prop.modes_functor}
+Let $\lambda:\cc$.
+\begin{enumerate}[label=(\alph*)]
+\item Sending an interface $\lensob M$ to $(\portdata\lensob M)_\cc$ and a linear tangent arrangement $\varphi\colon\lensob M\to\lensob N$ to the span $(\portdata\lensob M)_\cc\leftarrow\modefun_\lambda(\varphi)\to(\portdata\lensob N)_\cc$ defines a strong symmetric monoidal functor
+\[%\label{eqn.modes_functor}
+ \modefun_\lambda\colon(\imctanlin,\lensunit,\ltens)\to(\spancat(\vect_\cc),1,\times).
+\]
+\item Let $R^\varphi_\lambda\coloneqq\{(\rbar\hat s,\hat\load)\mid\lambda\hat s=v_{\hat s}(\hat\load)\}\ss(\tang^*Q)_\cc$. The image of $\modefun_\lambda(\varphi)$ in the product of its feet, which we refer to as the \emph{mode relation} of $\varphi$, is
+\begin{equation}\label{eqn.mode_from_port}
+ \defineTerm{moderel}_\lambda(\varphi)=(\portrel_{\stateless\varphi})_\cc\circ\bigl((\portdata\lensob M)_\cc\times R^\varphi_\lambda\bigr).
+\end{equation}
+\item If $\varphi$ has exact inclination and $R^\varphi_\lambda$ is Lagrangian, then $\moderel_\lambda(\varphi)$ is Lagrangian, for the complex-bilinear extension of the symplectic pairing \eqref{eqn.port_symplectic}.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (a), $\solfun$ sends a morphism of $\imctanlin$ to a span of linear smooth $\durations$-sets, by \cref{prop.solutions_add}. The functor $\modefun_\lambda$ preserves pullbacks and products, so it sends these spans to spans of complex vector spaces, composites to composites, and tensors to tensors, and isomorphic spans to isomorphic spans. Its values on interfaces are the complexifications above, and the unit goes to $1$.
+
+For (b), the mode relation forgets $\hat s$ from the mode equations \eqref{eqn.mode}, which is the relational composite.
+
+For (c), $(\portrel_{\stateless\varphi})_\cc$ is Lagrangian, since by \cref{prop.port_lagrangian}(iii) the real relation is, and complexifying changes neither its dimension nor the vanishing of the pairing. The proof of \cref{prop.rest_composition}(iv), with $R^\varphi_\lambda$ in place of the zero section, then applies, since what it cites holds over any field~\cite[Definition~5.8, the sentence after Lemma~5.11, and Lemma~5.14]{baez2018compositional}.
+\end{proof}
+
+By (b), the wiring and the inclination field are the same at every rate, and only the matter's $R^\varphi_\lambda$ depends on it. A rod segment with heat capacity $C$ has $\lambda\hat\theta=\hat\load/C$ by the rod segment's derivative \eqref{eqn.rod_mass_tangent}. A frictionless mass $m$ has $\lambda\hat q=\hat\mom/m$ and $\lambda\hat\mom=\hat\load$. Eliminating $\hat\mom$, the two relations are the graphs
+\begin{equation}\label{eqn.matter_stiffness}
+ \hat\load=C\lambda\,\hat\theta,\qquad\hat\load=m\lambda^2\,\hat q.
+\end{equation}
+A spring of stiffness $k$ with its other end held at $0$ has cost function $\tfrac k2x^2$, and the graph of its differential is the graph of $x\mapsto kx$. So at the rate $\lambda$ a rod segment has the relation of such a spring with $k=C\lambda$, and a frictionless mass the relation with $k=m\lambda^2$.\footnote{A rod segment is here the analog of a capacitor, whose current is its capacitance times the derivative of its voltage. Baez and Fong work over the field $\rr(s)$ of rational functions rather than at one rate, and over that field the impedances of a capacitor and an inductor are $1/(sC)$ and $sL$~\cite[\S3.1]{baez2018compositional}.} At $\lambda=0$ both are the zero section, and in general $\moderel_0$ is the complexified relation $\solread_1$ of \cref{cor.tangent_rest}, since waiting leaves each point of $\cc_0$ where it is. Both graphs \eqref{eqn.matter_stiffness} are Lagrangian at every rate, so by (c) every exact-inclination arrangement of rod segments and frictionless masses has a Lagrangian mode relation at every rate. The integrand with state $(q,h)$ above does not, since its $R^\varphi_0$ is $\{(0,0)\}$.
+
+\begin{example}[One cost, rod segments or frictionless masses]\label{ex.modes_chain}
+In this example, we show that one wiring and one cost, filled with rod segments or with frictionless masses, have modes of the same shapes: the shape comes from the cost, and what it does comes from the matter.
+
+Consider the closed system of \cref{ex.tangent_heat_chain} with joints of conductance $\kappa\coloneqq1$. Its cost function is $\objective(x)=\tfrac12x^\top Kx$ with
+\[%\label{eqn.chain_stiffness}
+ K\coloneqq\begin{pmatrix}1&-1&0\\-1&2&-1\\0&-1&1\end{pmatrix},
+\]
+and its total inclination is $-Kx$, whatever fills it. Let each of the three parts be a rod segment with heat capacity $1$, or a frictionless mass $1$. Then the mode equations \eqref{eqn.mode} and the graphs of the rod segment and the frictionless mass \eqref{eqn.matter_stiffness} say $\lambda\hat x=-K\hat x$ for the rod segments and $\lambda^2\hat x=-K\hat x$ for the frictionless masses. So in both cases the amplitudes $\hat x$ are eigenvectors of $K$:
+\[%\label{eqn.chain_modes}
+ \begin{array}{cccc}
+ \text{shape }\hat x & \text{eigenvalue of }K & \text{rate, rod segments} & \text{rates, frictionless masses}\\\hline
+ (1,1,1) & 0 & 0 & 0\\
+ (1,0,-1) & 1 & -1 & \pm\mathrm i\\
+ (1,-2,1) & 3 & -3 & \pm\mathrm i\sqrt3
+ \end{array}
+\]
+Started at $(1,0,-1)$, the rod segments keep that shape and shrink as $e^{-\duration}$: heat evens out between the ends, and the middle does not change. The frictionless masses keep the same shape and swing as $\cos\duration$.\footnote{The companion code runs this one wiring with each matter at shrinking durations, and the swing of \cref{ex.swing} with a part that has a clock, \arrcode{tests/test_modes.py}.}
+\end{example}
+
+\begin{example}[Pushing a swing]\label{ex.swing}
+In this example, we show why a push at the pace of a swing takes it higher: at that rate the frictionless mass's stiffness cancels the spring's, and the relation from load to value stops being a function.
+
+We model a swing at small angles as the frictionless mass $m$ on a spring of stiffness $\kappa>0$ of \cref{ex.waiting_rod_mass}, with its own angular frequency $\nu_0\coloneqq\sqrt{\kappa/m}$, as a system $\varphi\colon\lensunit\to\binom1\rr$ that transfers out its position $x$ and receives a load $\load$, the push. By the load condition \eqref{eqn.rest_loads}, its total inclination is $-\kappa x+\load$, and by the frictionless mass's graph \eqref{eqn.matter_stiffness} that is $m\lambda^2x$ in a mode. So at every rate the mode relation is a line:
+\begin{equation}\label{eqn.swing_mode}
+ \moderel_\lambda(\varphi)=\bigl\{(\hat x,\hat\load)\bigm|\hat\load=(m\lambda^2+\kappa)\hat x\bigr\}\ss\cc^2.
+\end{equation}
+At the rate $\mathrm i\nu$ this line is $\hat\load=(\kappa-m\nu^2)\hat x$, with a real coefficient:
+\[%\label{eqn.swing_lines}
+\begin{tikzpicture}[font=\scriptsize, baseline=(current bounding box.center), >={Stealth[length=4pt,width=3pt]},
+	spring/.style={decorate, decoration={coil, aspect=.45, segment length=3.2pt, amplitude=3.2pt, pre length=2pt, post length=2pt}},
+	mass/.style={draw, thick, fill=gray!25, minimum width=.8cm, minimum height=.8cm, inner sep=0pt},
+	load arrow/.style={->, thick, loadcolor}]
+	\node[mass, anchor=south] (m) at (-3.6,-.4) {$m$};
+	\coordinate (w) at ($(m.west)-(1.5,0)$);
+	\draw[thick] (w|-m.south) -- ($(m.south east)+(.5,0)$);
+	\draw[thick] (w|-m.south) -- ($(w|-m.north)+(0,.1)$);
+	\draw[spring] (w) -- (m.west);
+	\node[below=4.5pt, inner sep=0pt] at ($(w)!.5!(m.west)$) {$\kappa$};
+	\draw[load arrow] (m.east) -- +(.6,0) node[above, midway] {\frc{$\load$}};
+	\node[above=1pt] at (m.north) {\val{$x$}};
+	\foreach \cx/\name in {0/{$\nu<\nu_0$},2.6/{$\nu=\nu_0$},5.2/{$\nu>\nu_0$}} {
+		\begin{scope}[shift={(\cx,0)}]
+			\draw[->, gray] (-.9,0) -- (.9,0) node[right] {\frc{$\hat\load$}};
+			\draw[->, gray] (0,-.8) -- (0,.8) node[above] {\val{$\hat x$}};
+			\node at (0,-1.05) {\name};
+		\end{scope}
+	}
+	\draw[thick] (-.8,-.44) -- (.8,.44);
+	\draw[thick] (2.6,-.75) -- (2.6,.75);
+	\draw[thick] (4.4,.44) -- (6.0,-.44);
+\end{tikzpicture}
+\]
+For $\nu\neq\nu_0$, the push $\repart(\hat\load e^{\mathrm i\nu\duration})$ has the mode $\repart(\hat xe^{\mathrm i\nu\duration})$ with $\hat x=\hat\load/(\kappa-m\nu^2)$, which is larger per unit of push the closer $\nu$ is to $\nu_0$. Any other solution under this push differs from it by a solution with no push, since solutions add (\cref{prop.solutions_add}). At $\nu=\nu_0$, the frictionless mass's stiffness $-m\nu_0^2$ cancels the spring's $\kappa$, and the line is the axis of values. With no push, every amplitude is a mode, the free swing of \cref{ex.waiting_rod_mass}, and a nonzero push has no mode at all. So the relation from load to value is not a function at the rate $\mathrm i\nu_0$. It is still a line, and that is why we use spans and relations: a functor to linear maps from load to value would have no value at this rate. A rod segment on the same spring has the coefficient $\kappa+\mathrm iC\nu$, which is never $0$.
+
+To see what a swing does when pushed at $\nu_0$, we replace the line by the plane $J_\lambda\coloneqq\cc^2$ with waiting $(z_0,z_1)\cdot\duration\coloneqq e^{\lambda\duration}(z_0+\duration z_1,z_1)$. The proof of \cref{prop.modes_functor}(a) used only that $\cc_\lambda$ is a linear smooth $\durations$-set, so linear maps out of $J_\lambda$ form a functor too. Such a map is $(z_0,z_1)\mapsto\repart(z_0\hat y_0+z_1\hat y_1)$, and it sends $(0,1)$ to the curve $\repart\bigl(e^{\lambda\duration}(\hat y_0\duration+\hat y_1)\bigr)$. The map $\cc_\lambda\to J_\lambda$ sending $z$ to $(z,0)$ commutes with waiting, and composing with it sends this amplitude pair to its leading amplitude $\hat y_0$, which is therefore a mode. For the swing, $m\ddot x+\kappa x=\load$ gives
+\[%\label{eqn.swing_jordan}
+ (m\lambda^2+\kappa)(\hat x_0\duration+\hat x_1)+2m\lambda\hat x_0=\hat\load_0\duration+\hat\load_1.
+\]
+At $\lambda=\mathrm i\nu_0$ this says that $\hat\load_0=0$ and $\hat x_0=\hat\load_1/(2m\mathrm i\nu_0)$, with $\hat x_1$ free. So the push $\cos\nu_0\duration$ from rest gives $x(\duration)=\duration\sin(\nu_0\duration)/(2m\nu_0)$. The push feeds the free swing $\hat x_0$, whose size $\duration/(2m\nu_0)$ rises for as long as the pushing goes on. The frictionless masses of \cref{ex.modes_chain} are read the same way at the rate $0$, where they can also drift together, $x(\duration)=\duration(1,1,1)$.
+\end{example}
+
+\begin{exercise}[Why a real swing stops rising]\label{exc.swing_drag}
+Consider the swing of \cref{ex.swing}, whose total inclination is $-\kappa x+\load$, with a drag $\gamma>0$ added to its mass $m$, so that its tangent response is $v_{(q,\mom)}(\load)\coloneqq(\mom/m,\ \load-\gamma\mom/m)$.
+\begin{enumerate}[label=(\alph*)]
+\item Find the relation $R^\varphi_\lambda$ of \cref{prop.modes_functor}(b) for this integrand. It is the graph of the sum of two of the stiffnesses in the graphs \eqref{eqn.matter_stiffness}: which two?
+\item Find the mode relation at the rate $\mathrm i\nu_0$, where $\nu_0=\sqrt{\kappa/m}$. What amplitude does a push of amplitude $1$ produce at this rate?
+\item Does a push at each imaginary rate $\mathrm i\nu$ have a mode?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+\item A mode has $\lambda\hat q=\hat\mom/m$ and $\lambda\hat\mom=\hat\load-\gamma\hat\mom/m$. The first gives $\hat\mom=m\lambda\hat q$, and then the second gives $\hat\load=(m\lambda^2+\gamma\lambda)\hat q$. So $R^\varphi_\lambda$ is the graph of $m\lambda^2+\gamma\lambda$: the stiffness of the mass $m$ plus the stiffness of a rod segment with heat capacity $\gamma$.
+\item As in \cref{ex.swing}, the total inclination $-\kappa\hat x+\hat\load$ equals $(m\lambda^2+\gamma\lambda)\hat x$, so the mode relation is $\hat\load=(m\lambda^2+\gamma\lambda+\kappa)\hat x$. At $\lambda=\mathrm i\nu_0$, the terms $-m\nu_0^2$ and $\kappa$ cancel, which leaves $\hat\load=\mathrm i\gamma\nu_0\hat x$. So a push of amplitude $1$ produces an amplitude $1/(\gamma\nu_0)$, large when the drag is small but finite.
+\item Yes. The coefficient of $\hat x$ at $\mathrm i\nu$ is $\kappa-m\nu^2+\mathrm i\gamma\nu$. For $\nu\neq0$ its imaginary part is nonzero, and for $\nu=0$ it is $\kappa>0$. So the coefficient is never $0$, the relation from load to value is a function at every imaginary rate, and each push has exactly one mode.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+
+% sec.potential_stiffness (Exact inclination and stiffness: the team and its manager, what the out-transfer hides, stiffness and its kernels under sums, the category of exact fields and its functor, the team read through it) removed 2026-11-16 at David's "i want verdicts on the findings and things to be deleted or moved out" (Claude Opus 5.5, 963d97d2): it stood on the attention arrangements and messages Ch 4 no longer has, its kernel-pair proposition is the composite-field formula, and its category of exact fields adds nothing. Archived in notes/archive/ch5-exact-stiffness-2026-11-16.tex; the stiffness kernel's compositional fix is plan P106 (d).
+% sec.one_way_attractors (Attractors and one-way nesting: the attractor lattice, the skew product, the projection adjunctions, shadows, poise and leverage) removed 2026-11-16 at David's "just delete it if it doesn't work. we'll get to it in the future" (Claude Opus 5.5, 963d97d2): its categories were step maps on compact spaces, not arrangements, and "one-way" was defined only for output-only interfaces. Archived in notes/archive/ch5-attractors-2026-11-16.tex; a candidate rebuild (a functor from IMC over the closed interface to posets, by runs) is in that run's task notes.
+
+%---------------------------%
+\section{Exercise solutions}
+%---------------------------%
+\Closesolutionfile{solutions}
+{\footnotesize\input{solutions-6}}
+
+\end{document}
+

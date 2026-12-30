@@ -1,0 +1,732 @@
+% GENERATED at every typeset from the solution environments in the chapter file; an edit made here is lost. Each solution's first line names the file and line to edit.
+\begin{Sol}{3.1.1}
+% Edit this solution in 3-inclined-material-coupling.tex, line 136.
+\begin{enumerate}[label=(\alph*)]
+	\item They are $b$ and $d$ on $X_1$, and $c$ on $X_2$.
+	\item It is $a$.
+	\item They are $h$ and $k$.
+	\item They are $e$ and $f$ on $X_1$, and $g$ on $X_2$.
+	\item The ports of (a) and (b) are the entry ports, four of them, and the ports of (c) and (d) are the exit ports, five of them.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.2}
+% Edit this solution in 3-inclined-material-coupling.tex, line 179.
+\begin{enumerate}[label=(\alph*)]
+	\item Yes to both: $\tt$ can be any set, finite or infinite. A type is so far only a name; nothing yet says what values a port of that type carries. In the rest of this solution we take $\tt\coloneqq\{\text{pressure},\text{temperature}\}$.
+	\item One finite set over $\tt$ is $P\coloneqq\{p_1,p_2\}$ with $\porttype(p_1)\coloneqq\text{pressure}$ and $\porttype(p_2)\coloneqq\text{temperature}$, and a different one is $P'\coloneqq\{p'\}$ with $\porttype'(p')\coloneqq\text{temperature}$. The box with input ports $P$ and output ports $P'$ is
+	\[%\label{eqn.typed_box}
+	\begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center]
+		\node[bb port sep=3, bb port pad=.5, bb={2}{1}, fill=white, minimum width=.9cm] (X) {};
+		\node[left=1pt] at (X_in1) {pressure};
+		\node[left=1pt] at (X_in2) {temperature};
+		\node[right=1pt] at (X_out1) {temperature};
+	\end{tikzpicture}
+	\]
+	Such a box is an interface over $\tt$, as defined in \cref{def.interface_typed}.
+	\item The disjoint union $P+P'$ is a coproduct in $\finset$, with inclusions $\mathrm{in}_P\colon P\to P+P'$ and $\mathrm{in}_{P'}\colon P'\to P+P'$, and its universal property gives its type function: the one function $\copair{\porttype,\porttype'}\colon P+P'\to\tt$ making this diagram commute,
+	\[%\label{eqn.coproduct_typing}
+	\begin{tikzcd}[row sep=small, column sep=large]
+		&P\ar[dl, "\mathrm{in}_P"']\ar[dr, "\porttype"]\\
+		P+P'\ar[rr, "{\copair{\porttype,\porttype'}}" description]&&\tt\\
+		&P'\ar[ul, "\mathrm{in}_{P'}"]\ar[ur, "\porttype'"']
+	\end{tikzcd}
+	\]
+	so each port keeps the type it had in $P$ or in $P'$, and the inclusions preserve types. Given maps $f\colon P\to R$ and $f'\colon P'\to R$ of finite sets over $\tt$, the copairing $\copair{f,f'}\colon P+P'\to R$ is the only function with $\copair{f,f'}\circ\mathrm{in}_P=f$ and $\copair{f,f'}\circ\mathrm{in}_{P'}=f'$, and it preserves types, since each port of $P+P'$ comes from $P$ or from $P'$, where $f$ or $f'$ keeps its type. So $P+P'$ is a coproduct in $\finset_{/\tt}$.
+	\item For any finite set $P$ over $\tt$, the only function $\emptyset\to P$ is the empty function, and it preserves types because there is no port on which it could fail to.
+	\item Half of it is true. Passing to the opposite category turns coproducts into products and initial objects into terminal ones, so $P+P'$ is the product in $(\finset_{/\tt})\op$, but the empty set is terminal there, not initial. It is also initial only when $\tt$ is empty, for then the empty set is the only finite set over $\tt$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.4}
+% Edit this solution in 3-inclined-material-coupling.tex, line 237.
+\begin{enumerate}[label=(\alph*)]
+	\item The input ports of $X_1$ are a one-element set whose element has type pressure, and its output ports a one-element set whose element has type temperature. The input ports of $X_2$ are the empty set, and its output ports a two-element set $\{p_1,p_2\}$ with $\porttype(p_1)=\text{pressure}$ and $\porttype(p_2)=\text{temperature}$.
+	\item The tensor has the input ports of both, $1+0=1$, and the output ports of both, $1+2=3$, each keeping its type:
+	\[%\label{eqn.typed_tensor_box}
+	\begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center]
+		\node[bb port sep=3, bb={1}{3}, fill=white, minimum width=1.4cm] (X) {$X_1\ltens X_2$};
+		\node[left=1pt] at (X_in1) {pressure};
+		\node[right=1pt] at (X_out1) {temperature};
+		\node[right=1pt] at (X_out2) {pressure};
+		\node[right=1pt] at (X_out3) {temperature};
+	\end{tikzpicture}
+	\]
+	\item The closed interface is a box without any lines at all,
+	\[%\label{eqn.closed_interface_box}
+	\begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center]
+		\node[bb={0}{0}, fill=white, minimum width=.9cm, minimum height=.7cm] {};
+	\end{tikzpicture}
+	\]
+	and the tensor $X_1\ltens\lensunit[\emptyset]$ has the ports $\inpt{X_1}+\emptyset$ and $\outp{X_1}+\emptyset$, which are the ports of $X_1$ again: tensoring with the closed interface doesn't add any ports.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.6}
+% Edit this solution in 3-inclined-material-coupling.tex, line 290.
+\begin{enumerate}[label=(\alph*)]
+	\item The three interfaces are
+	\[%\label{eqn.labeled_ports_interfaces}
+	\begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center]
+		\node[bb port sep=4, bb port pad=.5, bb={1}{2}, fill=white, minimum width=.9cm] (X1) {$X_1$};
+		\node[left=1pt] at (X1_in1) {$p_1$};
+		\node[right=1pt] at (X1_out1) {$p_2$};
+		\node[right=1pt] at (X1_out2) {$p_3$};
+		\node[bb port sep=4, bb port pad=.5, bb={2}{1}, fill=white, minimum width=.9cm, right=2cm of X1] (X2) {$X_2$};
+		\node[left=1pt] at (X2_in1) {$p_4$};
+		\node[left=1pt] at (X2_in2) {$p_5$};
+		\node[right=1pt] at (X2_out1) {$p_6$};
+		\node[bb port sep=4, bb={1}{1}, fill=white, minimum width=.9cm, right=2cm of X2] (Y) {$Y$};
+		\node[left=1pt] at (Y_in1) {$p_7$};
+		\node[right=1pt] at (Y_out1) {$p_8$};
+	\end{tikzpicture}
+	\]
+	\item The wiring diagram is
+	\[%\label{eqn.labeled_ports_wd}
+	\varphi=\begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center]
+		\node[bb port sep=4, bb port pad=.5, bb={1}{2}, fill=white, minimum width=.9cm] (X1) {$X_1$};
+		\node[dot, right=1.5 of X1_out1] (dt) {};
+		\node[bb port sep=4, bb port pad=.5, bb={2}{1}, fill=white, minimum width=.9cm, right=6.25 of X1] (X2) {$X_2$};
+		\begin{scope}[on background layer]
+			\node[bb={0}{0}, arr fill, fit={(X1) (X2) ($(X1.west)-(2,0)$) ($(X2.east)+(2,0)$) ($(X1.north)+(0,5)$) ($(X1.south)-(0,1)$)}] (Y) {};
+		\end{scope}
+		\node[below=2pt] at (Y.north) {\small $Y$};
+		\coordinate (Y_in1') at (Y.west|-X1_in1);
+		\coordinate (Y_out1') at (Y.east|-X2_out1);
+		\node[above left=0pt and 1pt] at (X1_in1) {$p_1$};
+		\node[above right=0pt and 1pt] at (X1_out1) {$p_2$};
+		\node[right=1pt] at (X1_out2) {$p_3$};
+		\node[above left=0pt and 1pt] at (X2_in1) {$p_4$};
+		\node[below left=0pt and 1pt] at (X2_in2) {$p_5$};
+		\node[above right=0pt and 1pt] at (X2_out1) {$p_6$};
+		\node[left=1pt] at (Y_in1') {$p_7$};
+		\node[right=1pt] at (Y_out1') {$p_8$};
+		\draw[ar] (Y_in1') to (X1_in1);
+		\draw (X1_out1) to (dt);
+		\draw[ar, string decoration pos=.65] (dt) to (X2_in1);
+		\draw[ar] (dt) to (X2_in2);
+		\draw[ar] (X2_out1) to (Y_out1');
+	\end{tikzpicture}
+	\]
+	\item The port $p_5$ is an input port of $X_2$, and it is fed by $p_2$, an output port of $X_1$.
+	\item The question is right: the output $p_8$ of $Y$ is fed by $p_6$, the output of $X_2$.
+	\item The question is subtly wrong. The output $p_6$ of $X_2$ is not fed by any port: it is an output of an internal box, so it is an entry port of $\varphi$: a value enters the gray space through it, and what that value is, $X_2$ decides. The wiring diagram says only where the value goes, here to $p_8$.
+	\item Yes, it splits. The function $\inpt\varphi$ sends two ports, $p_4$ and $p_5$, to $p_2$, so the value entering through $p_2$ is copied to both.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.7}
+% Edit this solution in 3-inclined-material-coupling.tex, line 354.
+\begin{enumerate}[label=(\alph*)]
+	\item Take $X$ to be the closed interface and $Y$ to have one input port and one output port, of the same type. Then $\outp Y+\inpt X\to\outp X+\inpt Y$ is a function from the output port of $Y$ to the input port of $Y$, and there is exactly one. It preserves types, but it does not split into two functions as a wiring diagram does \eqref{eqn.wd_functions}, because $\outp\varphi$ would have to send the output of $Y$ into $\outp X$, which is empty. In general, a function of this type splits exactly when it sends every output of $Y$ to an output of $X$.
+	\item It is a passing wire, running straight across the gray space from the input of $Y$ to its output, through no internal box:
+	\[%\label{eqn.passing_wire}
+	\begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center]
+		\node[bb={0}{0}, arr fill, minimum width=2cm, minimum height=1.1cm] (Y) {};
+		\node[below=2pt] at (Y.north) {\small $Y$};
+		\coordinate (Y_in1') at ($(Y.west)+(0,-1.5)$);
+		\coordinate (Y_out1') at ($(Y.east)+(0,-1.5)$);
+		\draw[ar] (Y_in1') -- (Y_out1');
+	\end{tikzpicture}
+	\]
+	\item If $Y$ had a passing wire and a bigger wiring diagram fed the output of $Y$ back to its input, the two wires would close a loop that passes through no box. Every value on that loop would have to equal itself and nothing else, so nothing would say what the value is. With no passing wires, every loop passes through a box, and what fills that box says what goes around it.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.8}
+% Edit this solution in 3-inclined-material-coupling.tex, line 421.
+In the serial one, $\outp\varphi$ sends the output of the external box to the output of $X_2$, and $\inpt\varphi$ sends the input of $X_1$ to the input of the external box and the input of $X_2$ to the output of $X_1$. In the parallel one, $\outp\varphi$ sends the first output of the external box to the output of $X_1$ and the second to the output of $X_2$, and $\inpt\varphi$ sends the input of $X_1$ to the first input of the external box and the input of $X_2$ to the second. In the feedback one, $\outp\varphi$ sends the output of the external box to the output of $X_1$, and $\inpt\varphi$ sends the input of $X_1$ to the output of $X_1$. Feedback is no harder: its input is fed by an output of an internal box, exactly as the input of $X_2$ is in the serial one.
+\end{Sol}
+\begin{Sol}{3.1.9}
+% Edit this solution in 3-inclined-material-coupling.tex, line 585.
+\begin{enumerate}[label=(\alph*)]
+	\item Yes. In both pictures, $a$ feeds $f$; $b$ feeds $m$ and $w$; $n$ feeds $v$; $z$ feeds $e$ and $h$; and $d$ feeds $k$. What changed is where the boxes sit. In the first drawing \eqref{eqn.wd_composite} the wire from $z$ is the one that loops back, over the top to $e$; in the redrawing \eqref{eqn.wd_composite_redrawn}, with $X_1$ moved to the right, the wire from $b$ loops back instead, and it crosses the wire from $z$.
+	\item The first function is $h\mapsto z$, $k\mapsto d$. The second is $e\mapsto z$, $f\mapsto a$, $m\mapsto b$, $v\mapsto n$, $w\mapsto b$.
+	\item It represents the same pair. Reading the wires of the redrawing \eqref{eqn.wd_composite_redrawn} as in (a), each output of $Y$ and each input of $X_1$, $A_1$, and $A_2$ is fed by the same port as in (b). Since a wiring diagram is its pair of functions (\cref{def.wiring_diagram}), and two functions with the same domain and codomain are equal when they agree on every element, the two pictures show one wiring diagram.
+	\item The best argument is that the first drawing \eqref{eqn.wd_composite} shows something the other does not: the dashed box $B=X_2$ holding $\psi$, which records that this wiring diagram was obtained by putting $\psi$ inside the box $X_2$ of $\varphi$. It does not hold. No port of the dashed box is a port of $X_1$, $A_1$, $A_2$, or $Y$, so neither function mentions it; it records how the wiring diagram was built, not what it is, and other ways of building it give the same one, as \cref{exc.wd_cluster} shows. Neither function mentions where the boxes sit, how the wires bend, or which wire is drawn looping back, either. So you should concede: they are the same wiring diagram.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.10}
+% Edit this solution in 3-inclined-material-coupling.tex, line 721.
+\begin{enumerate}[label=(\alph*)]
+	\item The box $X_1\ltens X_2$ has the input of $X_1$ and then the two inputs of $X_2$, and the output of $X_1$ and then the output of $X_2$:
+	\[%\label{eqn.wd_tensor_one_box}
+	\begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center]
+		\node[bb port sep=4, bb port pad=.5, bb={3}{2}, fill=white, minimum width=1.4cm] (X) {$X_1\ltens X_2$};
+		\node[dot, right=1 of X_out2] (d) {};
+		\begin{scope}[on background layer]
+			\node[bb={0}{0}, arr fill, fit={(X) ($(X_in3)-(3,0)$) ($(d)+(\wdlabelgap-1,0)$) ($(X.north)+(0,6)$) ($(X.south)-(0,3)$)}] (Y) {};
+		\end{scope}
+		\node[below=2pt] at (Y.north) {\small $Y_1\ltens Y_2$};
+		\coordinate (Y_in1') at (Y.west|-X_in1);
+		\coordinate (Y_in2') at (Y.west|-X_in2);
+		\coordinate (Y_out1') at (Y.east|-X_out1);
+		\coordinate (Y_out2') at (Y.east|-X_out2);
+		\draw[ar] (Y_in1') to (X_in1);
+		\draw[ar] (Y_in2') to (X_in2);
+		\draw[ar] (X_out1) to (Y_out1');
+		\draw (X_out2) -- (d);
+		\draw[ar] (d) to (Y_out2');
+		\draw[ar, string decoration pos=.5] let \p1=(d), \p2=(X_in3), \p3=(X.south),
+		      \n1={\y3-2*\bby}, \n2={\x2-2*\bbportlen}, \n3={max(\bbx,(\y1-\n1)/3)}, \n4={max(\bbx,(\y2-\n1)/3)} in
+		  (d.center) .. controls +(\n3,0) and +(\n3,0) .. (\x1,\n1)
+		    -- (\n2,\n1)
+		    .. controls +(-\n4,0) and +(-\n4,0) .. (\n2,\y2) -- (X_in3);
+	\end{tikzpicture}
+	\]
+	\item Yes. By \cref{def.wiring_diagram} a wiring diagram is its two functions, and the ports of the one box $X_1\ltens X_2$ are $\inpt{X_1}+\inpt{X_2}$ and $\outp{X_1}+\outp{X_2}$, the ports of the two boxes together. Each wire feeds the same port from the same port in both pictures, so the two functions are the same. The last sentence of \cref{def.wiring_diagram} says the same thing in general: a wiring diagram $X_1,X_2\to Y$ is a wiring diagram $X_1\ltens X_2\to Y$.
+	\item The picture with two boxes shows it more plainly. There every wire stays in the top half, among the ports of $X_1$ and $Y_1$, or in the bottom half, among those of $X_2$ and $Y_2$. With one box, the ports of $X_1$ and of $X_2$ sit on the same box, so to see that the loop feeds an input of $X_2$ and not the input of $X_1$, one has to know which port of $X_1\ltens X_2$ came from which box.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.11}
+% Edit this solution in 3-inclined-material-coupling.tex, line 760.
+\begin{enumerate}[label=(\alph*)]
+	\item Off the picture of $\varphi$, the function $\outp\varphi$ is $h\mapsto c$, $k\mapsto d$, and $\inpt\varphi$ is $e\mapsto c$, $f\mapsto a$, $g\mapsto b$. Off the picture of $\psi$, the function $\outp\psi$ is $c\mapsto z$, and $\inpt\psi$ is $m\mapsto g$, $v\mapsto n$, $w\mapsto g$.
+	\item For the outputs, $\outp\varphi$ sends $h$ to $c$, which $\outp{(\id_{X_1}\ltens\psi)}$ sends to $z$, and $k$ to $d$, which $\outp{(\id_{X_1}\ltens\psi)}$ sends to $d$ again, now on the internal box $X_1$. For the inputs, use the three-map feeding formula \eqref{eqn.wd_compose_in} with $\id_{X_1}\ltens\psi$ in place of its $\psi$, with $W\coloneqq X_1\ltens A_1\ltens A_2$ and $X\coloneqq X_1\ltens X_2$. Follow each input through the three maps; $\blank$ means the map leaves it where it is:
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+input&after $\inpt{(\id_{X_1}\ltens\psi)}$&after $\inpt\varphi$&after $\outp{(\id_{X_1}\ltens\psi)}$\\\hline
+$e$&$e$ in $X$&$c$&$z$\\
+$f$&$f$ in $X$&$a$&$\blank$\\
+$m$&$g$&$b$ in $X$&$b$\\
+$v$&$n$&$\blank$&$\blank$\\
+$w$&$g$&$b$ in $X$&$b$
+\end{tabular}
+\end{center}
+The last entry in each row is the port that feeds that input.
+Yes, this is the pair of \cref{exc.wd_redrawn}(b), port for port: the formulas say what the picture says.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.12}
+% Edit this solution in 3-inclined-material-coupling.tex, line 787.
+\begin{enumerate}[label=(\alph*)]
+	\item Here the internal boxes of the composite are $W=X_1\ltens A_1\ltens A_2$, and those of $\varphi$ are $X=X_1\ltens X_2$. In this instance of the three-map feeding formula \eqref{eqn.wd_compose_in} the second map is the identity on $\outp W$, and the third is the identity on $\outp W$ and on $\inpt Y$. So once an input has been sent to an output of $W$ or to an input of $Y$, the maps after that leave it where it is: it is finished. An input that needed all three maps is one that the first map sends to an input of $X$ and the second map sends to an output of $X$, so that only the third map, $\outp{(\id_{X_1}\ltens\psi)}$, sends it to an output of $W$.
+	\item The inputs $e$, $m$, and $w$ needed all three maps, as the computation in \cref{exc.wd_composite_formula}(b) shows. The input $f$ was finished after two, at the input $a$ of $Y$, and $v$ after one, at the output $n$ of $A_1$.
+	\item The wires attached to those three inputs are the ones that cross the boundary of the dashed box $B=X_2$, which holds $\psi$: the wire from $z$ leaves it, to $e$, and the wire from $b$ enters it, to $m$ and $w$. The wire from $n$ to $v$ stays inside, and the first map alone gives it; the wire from $a$ to $f$ never meets it, and the first two maps give it. So the third map is where a wire crosses the boundary of $X_2$, the boundary that the composite erases.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.14}
+% Edit this solution in 3-inclined-material-coupling.tex, line 818.
+\begin{enumerate}[label=(\alph*)]
+	\item Filling the $i$th input of $f$ with $g$ gives the operation $X_1,\ldots,X_{i-1},W_1,\ldots,W_{n'},X_{i+1},\ldots,X_n\to Y$ that is the morphism $f\circ(X_1\otimes\cdots\otimes X_{i-1}\otimes g\otimes X_{i+1}\otimes\cdots\otimes X_n)$. The identity operation on $X$ is the identity morphism $\id_X\colon X\to X$, an operation with one input.
+	\item It is $f\circ s_\sigma$, where $s_\sigma\colon X_{\sigma(1)}\otimes\cdots\otimes X_{\sigma(n)}\to X_1\otimes\cdots\otimes X_n$ is the symmetry of $\cat C$ that puts the factors back in order.
+	\item The induced map sends an object $X$ to $FX$. Write $\mu_{X_1,\ldots,X_n}\colon FX_1\otimes\cdots\otimes FX_n\to F(X_1\otimes\cdots\otimes X_n)$ for the map built from the binary comparison maps, which by coherence does not depend on how it is built, with $\mu_X\coloneqq\id_{FX}$ and, for $n=0$, $\mu\coloneqq\eta\colon\monunit\to F\monunit$. Then it sends $f\colon X_1,\ldots,X_n\to Y$ to $F(f)\circ\mu_{X_1,\ldots,X_n}\colon FX_1,\ldots,FX_n\to FY$. So when $n=0$, it sends $f\colon\monunit\to Y$ to $F(f)\circ\eta\colon\monunit\to FY$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.16}
+% Edit this solution in 3-inclined-material-coupling.tex, line 891.
+\begin{enumerate}[label=(\alph*)]
+	\item Here is one syntax; any that records the same data will do. A port is a name with a type, an interface is a list of input ports and a list of output ports, and a wiring diagram is its two interfaces and the two functions \eqref{eqn.wd_functions}:
+	\begin{center}\ttfamily\frenchspacing
+	\begin{tabular}{@{}l@{}}
+	type Port = (Name, Type)\\
+	type Interface = \{inputs : List Port, outputs : List Port\}\\
+	type Feeder = Internal Port | External Port\\
+	type WD = \{internal : Interface, external : Interface,\\
+	\hspace*{6em}outFeed : Port -> Port, inFeed : Port -> Feeder\}
+	\end{tabular}
+	\end{center}
+	The codomain $\outp X+\inpt Y$ of the function $\inpt\varphi$ is a sum, so each of its values says which summand it comes from: \texttt{Internal q} for an output \texttt{q} of an internal box, and \texttt{External q} for an input \texttt{q} of the external box. In a programming language a sum is a tagged union like \texttt{Feeder}, and the way to use a value of one is a case statement on its tag. This syntax leaves it to the programmer to check that both functions preserve types.
+	\item In the syntax of (a), the composite feeds an input port \texttt{w} of $W$ by
+	\begin{center}\ttfamily\frenchspacing
+	\begin{tabular}{@{}l@{}}
+	inFeed (compose phi psi) w =\\
+	\quad case inFeed psi w of\\
+	\quad\quad Internal w' -> Internal w'\\
+	\quad\quad External x -> case inFeed phi x of\\
+	\quad\quad\quad\quad External y -> External y\\
+	\quad\quad\quad\quad Internal x' -> Internal (outFeed psi x')
+	\end{tabular}
+	\end{center}
+	The outer case statement is the first map of the chain for $\inpt{(\varphi\circ\psi)}$ \eqref{eqn.wd_compose_in}, which asks $\psi$ what feeds \texttt{w}; the inner one is the second map, which asks $\varphi$ what feeds the input \texttt{x} of $X$; and \texttt{outFeed psi} is the third map, which asks $\psi$ what feeds the output \texttt{x'} of $X$.
+In mathematical notation, the same cases read, for an input port $w:\inpt W$,
+\[%\label{eqn.wd_compose_cases}
+\inpt{(\varphi\circ\psi)}(w)=
+\begin{cases}
+\inpt\psi(w)&\text{if }\inpt\psi(w)\in\outp W,\\
+\inpt\varphi(x)&\text{if }x\coloneqq\inpt\psi(w)\in\inpt X\text{ and }\inpt\varphi(x)\in\inpt Y,\\
+\outp\psi(x')&\text{if }x\coloneqq\inpt\psi(w)\in\inpt X\text{ and }x'\coloneqq\inpt\varphi(x)\in\outp X.
+\end{cases}
+\]
+In the first case the port lands after the first map, in $\psi$; in the second after the second map, in $\varphi$, at an input of $Y$; and in the third after the third map, back in $\psi$, at an output of a box of $W$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.17}
+% Edit this solution in 3-inclined-material-coupling.tex, line 936.
+\begin{enumerate}[label=(\alph*)]
+	\item The box $Z$ has two input ports, fed by the output of $A_2$ and by the input of $Y$, and three output ports: the first output of $X_1$, which feeds $A_2$; the second output of $X_1$, which feeds the second output of $Y$; and the output of $A_1$, which feeds $A_2$.
+	\item The inside one is a wiring diagram $X_1,A_1\to Z$, and the outside one is a wiring diagram $Z,A_2\to Y$; the given wiring diagram is the composite of the second with the first, nested into $Z$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.18}
+% Edit this solution in 3-inclined-material-coupling.tex, line 951.
+\begin{enumerate}[label=(\alph*)]
+	\item There are none, because $\outp\varphi$ would have to send the output port of $Y$ into the empty set of internal output ports: without any box inside, nothing can feed the output of $Y$, and a passing wire is not allowed.
+	\item There are two. The function $\outp\varphi$ must send the output of $Y$ to the output of the internal box, and $\inpt\varphi$ sends the input of the internal box either to the input of $Y$ or to the output of the internal box. The first is the identity; in the second the internal box feeds its own input, and the input of $Y$ doesn't feed anything.
+	\item There is one, since both functions start from the empty set; the value arriving at the input is dropped.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.19}
+% Edit this solution in 3-inclined-material-coupling.tex, line 967.
+\begin{enumerate}[label=(\alph*)]
+	\item Each port is drawn as a line labeled with its type. Neither interface has input ports, so neither box has lines on its left:
+	\[%\label{eqn.temperature_position_boxes}
+	\begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center]
+		\node[bb port sep=3, bb port pad=.5, bb={0}{2}, fill=white, minimum width=.9cm] (X) {$X$};
+		\node[right=1pt] at (X_out1) {temperature};
+		\node[right=1pt] at (X_out2) {position};
+		\node[bb port sep=3, bb={0}{1}, fill=white, minimum width=.9cm, right=3.4cm of X] (Y) {$Y$};
+		\node[right=1pt] at (Y_out1) {temperature};
+	\end{tikzpicture}
+	\]
+	\item There is one: $\outp\varphi$ must send the output of $Y$ to the output of $X$ of type temperature, and the position is dropped.
+	\item There would be two, since $\outp\varphi$ could send the output of $Y$ to either output of $X$, dropping the other.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.20}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1018.
+\begin{enumerate}[label=(\alph*)]
+	\item The manifold is $\manvals^P=\rr\times\rr=\rr^2$, and a point of it is a pair of temperatures, one at each port.
+	\item The manifold is $\manvals^P=\rr\times\rr^2\cong\rr^3$, and a point of it is a temperature at the first port together with a point of the plane at the second.
+	\item The manifold $\manvals^\emptyset$ is the empty product, the one-point manifold $1=\rr^0$. It has one point, since there is exactly one way to give a value at each of no ports.
+	\item Its input ports form a finite set over $\tt$ with one port, of type temperature, so they carry $\rr$; its output ports form one with two ports, of types temperature and position, so they carry $\rr\times\rr^2$. This pair of manifolds, $\binom{\rr}{\rr\times\rr^2}$, is the box's interface in the sense of \cref{def.interface}.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.21}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1044.
+\begin{enumerate}[label=(\alph*)]
+	\item The port $p'$ takes the value at $p_1$, so $\manvals^g(m_1,m_2)=m_1$: the map $\manvals^g$ is the first projection, which drops the value at $p_2$.
+	\item Both ports of $P'$ take the value at $p$, so $\manvals^g(m)=(m,m)$: the map $\manvals^g$ is the diagonal, which copies the value at $p$.
+	\item The function $g$ says, for each port of $P'$, which port of $P$ its value comes from, so $\manvals^g$ sends values at the ports of $P$ to values at the ports of $P'$. Going the other way fails in both examples. In (a), a value at $p'$ doesn't say anything about the port $p_2$, which no port of $P'$ is sent to. In (b), values $(m_1,m_2)$ at $p'_1$ and $p'_2$ would give the port $p$ two values whenever $m_1\neq m_2$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.22}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1063.
+Write $\{t\}$ for the finite set over $\tt$ with one port, of type $t$, and $\eta\colon\tt\to(\finset_{/\tt})\op$ for the functor sending each type $t$ to $\{t\}$. We must show that for any category $\cat C$ with finite products and any functor $G\colon\tt\to\cat C$, that is, an object $G_t$ of $\cat C$ for each type $t$, there is a functor $\hat G\colon(\finset_{/\tt})\op\to\cat C$ that preserves finite products and has $\hat G\circ\eta\cong G$, and that any two such are isomorphic by a unique isomorphism compatible with these.
+
+	For existence, let $\hat G(P)\coloneqq\prod_{p:P}G_{\porttype(p)}$, and for a map $g\colon P\from P'$ of finite sets over $\tt$ let $\hat G(g)\colon\hat G(P)\to\hat G(P')$ be the map whose component at each port $p':P'$ is the projection onto the factor of $g(p')$; this factor is $G_{\porttype(p')}$, because $g$ preserves types. Projections compose, so $\hat G$ is a functor; $\hat G(\emptyset)$ is the empty product $1$, $\hat G(P+P')\cong\hat G(P)\times\hat G(P')$, and $\hat G\{t\}=G_t$.
+
+	For uniqueness, let $\mathrm{in}_p\colon\{\porttype(p)\}\to P$ be the map of finite sets over $\tt$ that picks out a port $p:P$. In $\finset_{/\tt}$, the set $P$ is the coproduct of its one-port sets with the maps $\mathrm{in}_p$ as inclusions, so in $(\finset_{/\tt})\op$ it is their product with the maps $\mathrm{in}_p$ as projections. A functor $F$ that preserves finite products, with $F\circ\eta\cong G$, therefore has $F(P)\cong\prod_{p:P}G_{\porttype(p)}=\hat G(P)$, by the one isomorphism whose components are the maps $F\mathrm{in}_p$. For a map $g\colon P\from P'$ and a port $p':P'$, the composite $g\circ\mathrm{in}_{p'}$ picks out $g(p')$, so it is $\mathrm{in}_{g(p')}$, and $F$ turns this into $F\mathrm{in}_{p'}\circ Fg=F\mathrm{in}_{g(p')}$. That says the component of $Fg$ at $p'$ is the projection onto the factor of $g(p')$, as for $\hat G(g)$. With $\cat C\coloneqq\mfd$ and $G\coloneqq \manvals$, the extension $\hat \manvals$ is $\manvals^\blank$: it sends $P$ to $\manvals^P$ and $g$ to $\manvals^g$, and it preserves finite products, as the product isomorphisms \eqref{eqn.values_products} say. So $\manvals$ extends uniquely, up to unique isomorphism, as we said.
+\end{Sol}
+\begin{Sol}{3.1.25}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1141.
+\begin{enumerate}[label=(\alph*)]
+	\item Yes. Each of the three boxes has one input port and one output port, and each port carries $\rr$, so each of $\manvals^{X_1}$, $\manvals^{X_2}$, and $\manvals^Y$ is the interface $\binom\rr\rr$.
+	\item The interface is $\manvals^{X_1}\ltens\manvals^{X_2}=\binom{\rr\times\rr}{\rr\times\rr}=\binom{\rr^2}{\rr^2}$: the inputs of the two boxes together carry a pair of values, and so do their outputs.
+	\item The output of $Y$ is fed by the output of $X_2$, so the out-transfer is $(x_1,x_2)\mapsto x_2$. The input of $X_1$ is fed by the input of $Y$ and the input of $X_2$ by the output of $X_1$, so the in-transfer is $\bigl((x_1,x_2),y\bigr)\mapsto(y,x_1)$, sending $y$ to the input of $X_1$ and $x_1$ to the input of $X_2$.
+	\item The value arriving at the input of $X_2$ is $x_1$, the value $X_1$ sends out; it does not depend on $x_2$ or on $y$. An in-transfer that took only $y$ could not pass $x_1$ to $X_2$, so it could not say what the wire from $X_1$ to $X_2$ carries. This is why $\inpt\varphi$ takes the values the internal boxes send out as well as those arriving at the inputs of $Y$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.26}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1188.
+\begin{enumerate}[label=(\alph*)]
+	\item The out-transfer is the composite $\outp L\To{\outp\psi}\outp M\To{\outp\varphi}\outp N$, that is, $\outp{(\varphi\circ\psi)}=\outp\varphi\circ\outp\psi$.
+	\item The first map sends $(l,n)$ to $\bigl(l,\outp\psi(l),n\bigr)$: it copies $l$, and from one copy it computes the values $\outp\psi(l)$ that the internal box $M$ sends out. The second map is $\outp L\times\inpt\varphi$: it leaves $l$ alone and sends $\bigl(\outp\psi(l),n\bigr)$ to the values $\inpt\varphi\bigl(\outp\psi(l),n\bigr)$ arriving at the inputs of $M$. The third map is $\inpt\psi$, which sends $l$ and those values to the values arriving at the inputs of the boxes of $L$. Following $(l,n)$ through the three maps gives the second formula of the composite \eqref{eqn.static_compose}.
+	\item They are the same maps in the opposite order, with each sum $+$ of finite sets of ports made a product $\times$ of manifolds. For the out-transfer, the formula for $\outp{(\varphi\circ\psi)}$ \eqref{eqn.wd_compose_out} is $\outp\psi\circ\outp\varphi$, which applies $\outp\varphi$ first, while (a) applies $\outp\psi$ first. For the in-transfer, the first map of the chain for $\inpt{(\varphi\circ\psi)}$ \eqref{eqn.wd_compose_in}, $\inpt\psi$, is the last map of (b); the second, $\outp W+\inpt\varphi$, is the second, $\outp L\times\inpt\varphi$; and the third, $\copair{\outp W,\outp\psi}+\inpt Y$, which sends each output of $X$ to the output of $W$ that feeds it, is the first map of (b), which gives each output of $M$ the value $\outp\psi(l)$ fed to it. The order is reversed because a function of a wiring diagram says which port feeds a port, while a map of a static arrangement passes values from the port that feeds to the port that is fed, as we said just after \cref{def.static_arrangement}.
+	\item Take $\psi=\id_M$ in the composite \eqref{eqn.static_compose}, with the identity \eqref{eqn.static_identity}. The out-transfer of $\varphi\circ\id_M$ is $\outp\varphi\circ\id_{\outp M}=\outp\varphi$, and its in-transfer sends $(m,n)$ to $\inpt{\id_M}\bigl(m,\inpt\varphi(m,n)\bigr)=\inpt\varphi(m,n)$, so $\varphi\circ\id_M=\varphi$. Taking $\varphi=\id_M$ instead, the out-transfer of $\id_M\circ\psi$ is $\id_{\outp M}\circ\outp\psi=\outp\psi$, and its in-transfer sends $(l,m')$ to $\inpt\psi\bigl(l,\inpt{\id_M}(\outp\psi(l),m')\bigr)=\inpt\psi(l,m')$, so $\id_M\circ\psi=\psi$.
+	\item The map reorders the factors, sending $\bigl((m_1,m_2),(n_1,n_2)\bigr)$ in $(\outp{M_1}\times\outp{M_2})\times(\inpt{N_1}\times\inpt{N_2})$ to $\bigl((m_1,n_1),(m_2,n_2)\bigr)$ in $(\outp{M_1}\times\inpt{N_1})\times(\outp{M_2}\times\inpt{N_2})$. Following it by $\inpt{\varphi_1}\times\inpt{\varphi_2}$ gives $\bigl(\inpt{\varphi_1}(m_1,n_1),\inpt{\varphi_2}(m_2,n_2)\bigr)$, the in-transfer of the tensor \eqref{eqn.static_tensor}.
+	\item Only the values $m_1$ sent out by $M_1$ and the values $n_1$ arriving at the inputs of $N_1$. By the tensor \eqref{eqn.static_tensor}, the inputs of $M_1$ receive $\inpt{\varphi_1}(m_1,n_1)$, which does not depend on $m_2$ or $n_2$: the two pictures, set one over the other, have no wire between them.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.27}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1206.
+\begin{enumerate}[label=(\alph*)]
+	\item Its out-transfer $1\to\outp N$ picks out a point of $\outp N$, and its in-transfer $1\times\inpt N\to1$ is the only map to $1$. So a static arrangement $\lensunit\to\lensob N$ amounts to a point of $\outp N$: a value that $N$ sends out, whatever arrives at its inputs.
+	\item The function $\outp\varphi$ of a wiring diagram sends each output port of $Y$ to the output port of an internal box that feeds it, and without any internal boxes there is none. The out-transfer of a static arrangement passes values the other way, from the outputs of the internal boxes to those of $N$, and a map out of the one-point manifold $1$ doesn't need anything to come from: it picks a value.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.1.31}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1250.
+\begin{enumerate}[label=(\alph*)]
+	\item It applies $F$ to each object of the pair, giving $\binom{F\inpt X}{F\outp X}$.
+	\item It sends $\varphi$ to the lens whose out-transfer is $F\outp\varphi\colon F\outp X\to F\outp Y$. For the in-transfer, applying $F$ to $\inpt\varphi$ gives a map $F(\outp X\times\inpt Y)\to F\inpt X$, and since $F$ preserves products, $F(\outp X\times\inpt Y)$ is isomorphic to $F\outp X\times F\inpt Y$. So the in-transfer is $F\inpt\varphi$, which is read as a map $F\outp X\times F\inpt Y\to F\inpt X$.
+	\item The identity lens has out-transfer the identity on $\outp X$ and in-transfer the projection $\outp X\times\inpt X\to\inpt X$, as in the identity \eqref{eqn.static_identity}. Since $F$ preserves identities and products, it sends these to the identity on $F\outp X$ and the projection $F\outp X\times F\inpt X\to F\inpt X$, which make up the identity lens on $\binom{F\inpt X}{F\outp X}$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.2.1}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1403.
+\begin{enumerate}[label=(\alph*)]
+	\item
+The out-transfer of $\varphi$ is the first projection $\rr\times\rr\to\rr$, whose differential is  the row $\begin{pmatrix}1&0\end{pmatrix}$, so its transpose sends $\load$ to $(\load,0)$: the first output of $M$ gets $\load$ back and the dropped second output gets $0$.
+	\item  The out-transfer of $\psi$ is the diagonal $\rr\to\rr\times\rr$, whose differential is  the column with entries $1$ and $1$, so its transpose sends $(\load_1,\load_2)$ to $\load_1+\load_2$, and so sends the loads $(\load,0)$ of (a) to $\load$. The output of $L$ gets back $\load$.
+	\item The differential of the identity is $1$, and its transpose sends $\load$ to $\load$. That agrees with (b), as it must, since transposes compose backward.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.2.4}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1490.
+\begin{enumerate}[label=(\alph*)]
+	\item The out-transfer goes from the outputs of $\lensunit$ to the outputs of $\binom{\rr^2}1$, so it is a map $1\to1$; the in-transfer is a map $1\times\rr^2\to1$. Each is a map into $1$, and there is exactly one map from any set into $1$, so each is the only map there is.
+	\item The inclination field is a 1-form on $1\times\rr^2$, which is $\rr^2$, the pairs of pressures. At $(q_1,q_2)$ it is the pipe's pushback, the covector $\bigl(\kappa(q_2-q_1),\,\kappa(q_1-q_2)\bigr):\tang^*_{(q_1,q_2)}\rr^2$.
+	\item The component at the external input is the whole of the pipe's pushback. The component at the outputs of the internal boxes is a covector on $1$, a single point, which has no directions to move in, so that component is $0$: there are no internal boxes to return a load to.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.2.5}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1543.
+\begin{enumerate}[label=(\alph*)]
+	\item It chooses the assignment $\manvals_t\coloneqq\rr$ for every type $t:\tt$. Then $\manvals^P=\rr^P$ for every finite set $P$ over $\tt$, one copy of $\rr$ for each port, so $\manvals^X=\binom{\rr^{\inpt X}}{\rr^{\outp X}}$ and $\manvals^Y=\binom{\rr^{\inpt Y}}{\rr^{\outp Y}}$.
+	\item The out-transfer $\rr^{\outp X}\to\rr^{\outp Y}$ gives each output port $p:\outp Y$ of the external box the value at the port $\outp\varphi(p)$ that feeds it, so it sends $x$ to $(x_{\outp\varphi(p)})_{p:\outp Y}$.
+	\item It specifies only the inclination field, a 1-form on $\rr^{\outp X}\times\rr^{\inpt Y}$; its out-transfer and in-transfer are already fixed by the wiring diagram.
+	\item The stateless arrangement $\psi$ comes from $\varphi$ when $\funname{static}(\psi)=\manvals^\varphi$: the two assignments send the wiring diagram and the stateless arrangement to the same static arrangement, so the two agree in the middle. Once stateless arrangements form a category $\statelesscat$ in \cref{prop.stateless_category}, $\funname{static}$ is a functor $\statelesscat\to\staticcat$, since a composite's out-transfer and in-transfer are those of the composite static arrangement \eqref{eqn.static_compose}, and an identity's are those of the identity. So such pairs compose too, a wiring diagram with a wiring diagram and a stateless arrangement with a stateless arrangement.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.2.6}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1558.
+\begin{enumerate}[label=(\alph*)]
+	\item The inclination field is $-\kappa q_1\,dq_1+\kappa q_1\,dq_2$. Both coefficients depend only on $q_1$, so the waterfall hears the first tank and not the second.
+	\item The inclination field $(3-q)\,dq$ is positive below $3$ and negative above it, so it pulls $q$ toward $3$ with a load equal to the distance. It is $-d\objective$ for the cost function $\objective(q)\coloneqq\tfrac12(q-3)^2$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.2.8}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1709.
+\begin{enumerate}[label=(\alph*)]
+	\item In the formula for a composite's inclination field \eqref{eqn.stateless_composite_effort} for $\varphi\circ\id_M$, the first lens is $\id_M$, whose inclination field is $0$ by the definition $\effort_{\id_M}\coloneqq0$ \eqref{eqn.effort_identity}, and $0$ pulls back to $0$. The other term pulls $\effort_\varphi$ back along $(m,n)\mapsto\bigl(\outp{\id_M}(m),n\bigr)=(m,n)$, for $(m,n):\outp M\times\inpt N$; this is the identity, along which pulling back doesn't change anything, so $\effort_{\varphi\circ\id_M}=\effort_\varphi$. The case of $\id_N\circ\varphi$ is similar: the inclination field $0$ of $\id_N$ pulls back to $0$, and $\effort_\varphi$ is pulled back along $(m,n)\mapsto\bigl(m,\inpt{\id_N}(\outp\varphi(m),n)\bigr)$, which by the static identity \eqref{eqn.static_identity} is $(m,n)$, again the identity.
+	\item For $(\chi\circ\varphi)\circ\psi$, apply the formula for a composite's inclination field \eqref{eqn.stateless_composite_effort} to $\psi$ and $\chi\circ\varphi$: at a point $(l,p):\outp L\times\inpt P$, it pulls $\effort_\psi$ back along $(l,p)\mapsto\bigl(l,\inpt{(\chi\circ\varphi)}(\outp\psi(l),p)\bigr)$, and the inclination field of $\chi\circ\varphi$ back along $(l,p)\mapsto(\outp\psi(l),p)$. Applied again, to $\varphi$ and $\chi$, it says that the inclination field of $\chi\circ\varphi$ is $\effort_\varphi$ pulled back along $(m,p)\mapsto\bigl(m,\inpt\chi(\outp\varphi(m),p)\bigr)$ plus $\effort_\chi$ pulled back along $(m,p)\mapsto(\outp\varphi(m),p)$. Since pullback respects sums and pulling back twice is pulling back along the composite, and since the in-transfer of $\chi\circ\varphi$ is given by the second formula of the composite of static arrangements \eqref{eqn.static_compose}, the inclination field of $(\chi\circ\varphi)\circ\psi$ is $\effort_\psi$, $\effort_\varphi$, and $\effort_\chi$ pulled back along the maps sending $(l,p)$ to
+	\[%\label{eqn.effort_assoc_maps}
+	\Bigl(l,\ \inpt\varphi\bigl(\outp\psi(l),\,\inpt\chi(\outp\varphi(\outp\psi(l)),p)\bigr)\Bigr),
+	\qquad
+	\Bigl(\outp\psi(l),\ \inpt\chi\bigl(\outp\varphi(\outp\psi(l)),p\bigr)\Bigr),
+	\qquad
+	\Bigl(\outp\varphi\bigl(\outp\psi(l)\bigr),\ p\Bigr),
+	\]
+	respectively, and added. For $\chi\circ(\varphi\circ\psi)$, apply the formula for a composite's inclination field \eqref{eqn.stateless_composite_effort} to $\varphi\circ\psi$ and $\chi$: it pulls the inclination field of $\varphi\circ\psi$ back along $(l,p)\mapsto\bigl(l,\inpt\chi(\outp{(\varphi\circ\psi)}(l),p)\bigr)$, and $\effort_\chi$ back along $(l,p)\mapsto\bigl(\outp{(\varphi\circ\psi)}(l),p\bigr)$. The inclination field of $\varphi\circ\psi$ is $\effort_\psi$ pulled back along $(l,n)\mapsto\bigl(l,\inpt\varphi(\outp\psi(l),n)\bigr)$ plus $\effort_\varphi$ pulled back along $(l,n)\mapsto(\outp\psi(l),n)$. Composing, and writing $\outp{(\varphi\circ\psi)}(l)$ as $\outp\varphi(\outp\psi(l))$ by the first formula of the composite of static arrangements \eqref{eqn.static_compose}, gives the same three maps, so the two inclination fields are equal. Each of the three maps computes, from $(l,p)$, the values at the ports where one lens's inclination field sits, and the two bracketings compute them alike because their underlying static arrangements are built by the same formulas \eqref{eqn.static_compose}.
+	\item By the formula for a tensor's inclination field \eqref{eqn.effort_tensor}, the inclination field of $(\varphi_1\ltens\varphi_2)\ltens\varphi_3$ is the inclination field of $\varphi_1\ltens\varphi_2$ pulled back along the projection to its factor, plus $\effort_{\varphi_3}$ pulled back along the projection to the third factor; and the inclination field of $\varphi_1\ltens\varphi_2$ is $\effort_{\varphi_1}$ and $\effort_{\varphi_2}$, each pulled back along the projection to its factor. A projection followed by a projection is the projection to the factor, so, regarded as a 1-form on $\prod_{i=1}^3(\outp{M_i}\times\inpt{N_i})$, the inclination field is $\pi_1^*\effort_{\varphi_1}+\pi_2^*\effort_{\varphi_2}+\pi_3^*\effort_{\varphi_3}$. The computation for $\varphi_1\ltens(\varphi_2\ltens\varphi_3)$ is similar and gives the same 1-form, so the tensor is associative on inclination fields; reordering the factors, as in $\varphi_2\ltens\varphi_1$, is similar too. Regrouping or reordering the factors is what composing with an associator or a swap of \cref{prop.lens_category} does to an inclination field: these are static arrangements, whose inclination field is $0$, so by the formula for a composite's inclination field \eqref{eqn.stateless_composite_effort} composing with one doesn't add anything; it only pulls the inclination field back along the map that reorders the factors. And since a composite of lenses whose inclination fields are $0$ has inclination field $0$, the equations among the associators and swaps hold as they do in \cref{prop.lens_category}.
+	\item By the formula for a tensor's inclination field \eqref{eqn.effort_tensor}, the inclination field of $\id_{\lensunit}\ltens\varphi_1$ is $\pi_1^*\effort_{\id_{\lensunit}}+\pi_2^*\effort_{\varphi_1}$. The first term is $0$, since $\effort_{\id_{\lensunit}}=0$ by the definition of an identity's inclination field \eqref{eqn.effort_identity}. The second is $\effort_{\varphi_1}$ pulled back along the projection $\pi_2\colon(1\times\outp{M_1})\times(1\times\inpt{N_1})\to\outp{M_1}\times\inpt{N_1}$, which is the map that drops the factors $1$. So, regarded as a 1-form on $\outp{M_1}\times\inpt{N_1}$, it is $\effort_{\varphi_1}$. The case of $\varphi_1\ltens\id_{\lensunit}$ is similar, and as in (c), dropping the factors $1$ is what composing with a unitor of \cref{prop.lens_category}, whose inclination field is $0$, does to an inclination field.
+	\item Take a point $\bigl((l_1,l_2),(n_1,n_2)\bigr)$, with $l_i:\outp{L_i}$ and $n_i:\inpt{N_i}$. By the tensor of static arrangements \eqref{eqn.static_tensor}, the map along which the formula for a composite's inclination field \eqref{eqn.stateless_composite_effort} pulls back the inclination field of $\psi_1\ltens\psi_2$ sends it to
+	\[%\label{eqn.effort_tensor_map}
+	\Bigl((l_1,l_2),\ \bigl(\inpt{\varphi_1}(\outp{\psi_1}(l_1),n_1),\,\inpt{\varphi_2}(\outp{\psi_2}(l_2),n_2)\bigr)\Bigr),
+	\]
+	and followed by the projection to $\outp{L_i}\times\inpt{M_i}$ it gives $\bigl(l_i,\inpt{\varphi_i}(\outp{\psi_i}(l_i),n_i)\bigr)$. That is the map along which $\varphi_i\circ\psi_i$ pulls back $\effort_{\psi_i}$, applied after the projection to $\outp{L_i}\times\inpt{N_i}$. The map along which the inclination field of $\varphi_1\ltens\varphi_2$ is pulled back is similar: followed by the projection to $\outp{M_i}\times\inpt{N_i}$, it is the map $(l_i,n_i)\mapsto(\outp{\psi_i}(l_i),n_i)$ along which $\varphi_i\circ\psi_i$ pulls back $\effort_{\varphi_i}$, applied after the same projection. Since by the formula for a tensor's inclination field \eqref{eqn.effort_tensor} the inclination fields of the two tensors are sums of the $\effort_{\varphi_i}$ and of the $\effort_{\psi_i}$, each pulled back along a projection, and since pullback respects sums and pulling back twice is pulling back along the composite, the inclination field of $(\varphi_1\ltens\varphi_2)\circ(\psi_1\ltens\psi_2)$ is the sum, over $i=1,2$, of $\effort_{\varphi_i\circ\psi_i}$ pulled back along the projection to $\outp{L_i}\times\inpt{N_i}$. By the formula for a tensor's inclination field \eqref{eqn.effort_tensor}, that is the inclination field of $(\varphi_1\circ\psi_1)\ltens(\varphi_2\circ\psi_2)$. And the tensor of two identities has inclination field $0+0=0$, the inclination field of the identity, so the tensor of stateless arrangements is a functor.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.2.9}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1763.
+\begin{enumerate}[label=(\alph*)]
+	\item The out-transfer is the only map $\rr^3\times1\times1\to1$. The in-transfer $(\rr^3\times1\times1)\times1\to1^3\times(\rr^2\times\rr^2)$, a map $\rr^3\to\rr^2\times\rr^2$ once the factors $1$ are dropped, transfers into the springs the positions at their ends, $(x_1,x_2,x_3)\mapsto\bigl((x_1,x_2),(x_2,x_3)\bigr)$; it copies $x_2$. The inclination field is $0$.
+	\item In the formula for a composite's inclination field \eqref{eqn.stateless_composite_effort}, the first lens is $\psi\coloneqq\id\ltens \boxname{spring}_1\ltens \boxname{spring}_2$, whose inclination field is $\effort_{\boxname{spring}_1}$ on the first spring's factor plus $\effort_{\boxname{spring}_2}$ on the second's, and the second lens is $\varphi\coloneqq w$, whose inclination field is $0$. The map $h_\psi$ along which the inclination field of $\psi$ is pulled back computes the springs' arguments from the masses' positions, $(x_1,x_2,x_3)\mapsto\bigl((x_1,x_2),(x_2,x_3)\bigr)$, so the composite's inclination field at $(x_1,x_2,x_3)$ is
+	\[%\label{eqn.chain_lens_loads}
+	 \bigl(\kappa_1(x_2-x_1),\,\kappa_1(x_1-x_2),\,0\bigr)+\bigl(0,\,\kappa_2(x_3-x_2),\,\kappa_2(x_2-x_3)\bigr),
+	\]
+	whose three components are the loads $\load_1,\load_2,\load_3$
+recalled in the statement of (b).
+The middle component adds the two springs' pulls on the middle mass, because $h_\psi$ sends $x_2$ to both springs and pulling back along a diagonal adds.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.2.11}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1832.
+\begin{enumerate}[label=(\alph*)]
+	\item One such map is $f(q_1,q_2)\coloneqq(-\kappa q_1,\,q_1-q_2)$. Pulling back along $f$ puts $-\kappa q_1$ for $F$ and $q_1-q_2$ for $x$, so $f^*(F\,dx)=-\kappa q_1\,(dq_1-dq_2)=-\kappa q_1\,dq_1+\kappa q_1\,dq_2$.
+	\item Here is the waterfall taken apart, with in-transfer the map $f\colon\rr^2\to\rr^2$ of (a):
+	\[%\label{eqn.waterfall_push}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[op] (m) {$-$};
+		\coordinate (yi1) at ($(m.west)+(-10,3.5)$);
+		\coordinate (yi2) at ($(m.west)+(-10,-3.5)$);
+		\node[dot] (d) at ($(m.west)+(-5.5,3.5)$) {};
+		\node[op, anchor=west] (k) at ($(d)+(3,5.5)$) {$-\kappa\cdot$};
+		\node[bb port sep=9, bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.1cm, anchor=west] (p) at ($(k.east)+(8,-4.5)$) {$\boxname{push}$};
+		\begin{scope}[on background layer]
+			\node[bb={0}{0}, arr fill, fit={(yi1) (yi2) (m) (k) (p) ($(p.east)+(\wdgap-1,0)$) ($(k.north)+(0,2)$) ($(p.south)-(0,3)$)}, inner xsep=0pt] (Y) {};
+		\end{scope}
+		\draw[ar, string decoration pos=.55, load={$-\kappa q_1$}] (yi1) -- node[value label, pos=.2]{$q_1$} (d);
+		\draw[ar, string decoration pos=.35] (d) -- ($(d)+(3,0)$) to[in=140] (m.140);
+		\draw[ar, string decoration pos=-.6mm] (d) to ($(k.west)-(3mm,0)$) -- (k.west);
+		\draw[ar, string decoration pos=.25, load={$\kappa q_1$}] (yi2) -- node[value label, pos=.6]{$q_2$} ($(yi2)+(7,0)$) to[in=220] (m.220);
+		\draw[ar, string decoration pos=.12, load={$0$}] (k.east) -- node[value label, pos=.6]{$-\kappa q_1$} (p_in1);
+		\draw[ar, string decoration pos=.72, load={$-\kappa q_1$}] (m.east) -- node[value label, pos=.3]{$q_1-q_2$} (p_in2);
+	\end{tikzpicture}
+	\]
+	The first pressure $q_1$ alone arrives at the waterfall's circle $-\kappa\cdot$, copied before the subtraction, whereas the spring's stretch is copied after it. So the load $-\kappa q_1$ that $\boxname{push}$ sends back through its second input depends on $q_1$ alone: the waterfall hears the first tank and not the second.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.2.14}
+% Edit this solution in 3-inclined-material-coupling.tex, line 1911.
+\begin{enumerate}[label=(\alph*)]
+	\item The wiring $w$ and the identity have cost function $0$, and the tensor $\id\ltens \boxname{spring}_1\ltens \boxname{spring}_2$ has cost function $\objective_{\boxname{spring}_1}$ on the first spring's arguments plus $\objective_{\boxname{spring}_2}$ on the second's. The map $h_\psi$ for $\psi\coloneqq\id\ltens \boxname{spring}_1\ltens \boxname{spring}_2$ sends $(x_1,x_2,x_3)$ to the springs' arguments $\bigl((x_1,x_2),(x_2,x_3)\bigr)$, so a cost function for the composite is $\tfrac{\kappa_1}2(x_1-x_2)^2+\tfrac{\kappa_2}2(x_2-x_3)^2$.
+	\item Its partial derivatives in $x_1$, $x_2$, and $x_3$ are $\kappa_1(x_1-x_2)$, $\kappa_1(x_2-x_1)+\kappa_2(x_2-x_3)$, and $\kappa_2(x_3-x_2)$, so minus its differential is $\bigl(\kappa_1(x_2-x_1),\,\kappa_1(x_1-x_2)+\kappa_2(x_3-x_2),\,\kappa_2(x_2-x_3)\bigr)$, the inclination field above.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.1}
+% Edit this solution in 3-inclined-material-coupling.tex, line 2070.
+Take the states $(q,\mom)=(0,1)$ and $(q,\mom)=(1,0)$. Both read out configuration $1$.
+With load $0$, their new states are $(1,1)$ and $(1,0)$, respectively, which read out the configurations $2$ and $1$.
+The configuration that is read out on one step does not determine the state.
+\end{Sol}
+\begin{Sol}{3.3.2}
+% Edit this solution in 3-inclined-material-coupling.tex, line 2143.
+\begin{enumerate}[label=(\alph*)]
+	\item Yes. One step takes $\theta$ to $\theta+\duration\load/C$, and two half-steps take it to $\theta+\tfrac{\duration}{2}\load/C$ and then to $\theta+\duration\load/C$. They differ by $0$.
+	\item No. One step takes $(q,\mom)$ to $\bigl(q+\duration\mom/m,\ \mom+\duration\load\bigr)$. The first half-step takes it to $\bigl(q+\tfrac{\duration}{2}\mom/m,\ \mom+\tfrac{\duration}{2}\load\bigr)$, and the second coasts on that new momentum, to $\bigl(q+\duration\mom/m+\tfrac{\duration^2}{4}\load/m,\ \mom+\duration\load\bigr)$. The momenta agree, and the positions differ by $\tfrac{\duration^2}{4}\load/m$: the second half-step coasts on a momentum the load has already changed.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.4}
+% Edit this solution in 3-inclined-material-coupling.tex, line 2260.
+\begin{enumerate}[label=(\alph*)]
+	\item The configuration space and the state space are both $\rr^2$, the pairs $(\theta_1,\theta_2)$ of temperatures. The look-ahead is $(\theta_1,\theta_2)$ whatever the duration, and the update, told $\duration$ and the pair of heat flows $(\load_1,\load_2)$, gives $\bigl(\theta_1+\duration\load_1/C_1,\ \theta_2+\duration\load_2/C_2\bigr)$.
+	\item The look-ahead at a state $(\theta,(q,\mom))$ is $\duration\mapsto(\theta,\ q+\duration\mom/m)$. It depends on the duration whenever $\mom\neq0$, though only in its second coordinate: the tensor's look-ahead depends on the duration as soon as one factor's does.
+	\item Kind of both. The tensor is not the rod segment: its states are pairs $(\theta,\ast)$, not temperatures. But it acts the same. At a state $(\theta,\ast)$, where $\ast$ is the one point of $1$, the look-ahead is $\duration\mapsto(\theta,\ast)$, which is $\theta$ once the factor $1$ is dropped. The only covector at $(\theta,\ast)$ with a given first coordinate $\load$ is $(\load,0)$, and the update sends it to $\bigl(\theta+\duration\load/C_1,\ \ast\bigr)$, which is $\theta+\duration\load/C_1$ once the factor $1$ is dropped. So the trivial integrator doesn't add anything,
+which is what will make an arrangement isomorphic to one whose integrator has an extra factor $(1,1,!,!)$, in \cref{def.arr_morphism}.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.10}
+% Edit this solution in 3-inclined-material-coupling.tex, line 2354.
+\begin{enumerate}[label=(\alph*)]
+	\item The new state is $\bigl(q+\duration\mom/m,\ \mom+\duration\load\bigr)$. Its momentum is Newton's, and its position falls short of Newton's by $\duration^2\load/(2m)$, since the push reaches the momentum only after the frictionless mass has coasted the whole step.
+	\item The new momentum is $\mom'=\mom+\duration\load$, and the new position is
+	\[%\label{eqn.leapfrog_newton}
+	 q+\frac{\duration}{2}\frac{\mom}{m}+\frac{\duration}{2}\frac{\mom+\duration\load}{m}=q+\duration\frac{\mom}{m}+\frac{\duration^2\load}{2m}.
+	\]
+	Both are Newton's: the two differ by $0$, whatever the duration.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.15}
+% Edit this solution in 3-inclined-material-coupling.tex, line 2425.
+\begin{enumerate}[label=(\alph*)]
+	\item The tensor allows the triple when $\theta_1+\duration\load_1/C_1>0$ and $\theta_2+\duration\load_2/C_2>0$, i.e.\ when neither temperature would reach zero or go below it.
+	\item The first segment allows the durations below $C_1\theta_1/(-\load_1)$ and the second those below $C_2\theta_2/(-\load_2)$, so the tensor allows the durations below the smaller of the two. The segment with the smaller one decides it: it is the one whose temperature would reach zero first.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.16}
+% Edit this solution in 3-inclined-material-coupling.tex, line 2481.
+\begin{enumerate}[label=(\alph*)]
+	\item The configuration space is the plane, $Q=\rr^2$, and the state space is $S=\tang^*\rr^2$. The look-ahead is the function $r\colon \tang^*\rr^2\times\durations\to\rr^2$ given by $r_{(q,\mom),\duration}\coloneqq q+\duration\mom/m$. The bob receives a load at the point it reads out, its look-ahead, so for each state $(q,\mom)$ and duration $\duration$ its update is the function
+	\[%\label{eqn.bob_update}
+	 u_{(q,\mom),\duration}(\blank)\colon \tang^*_{q+\duration\mom/m}\rr^2\longrightarrow \tang^*\rr^2,
+	 \qquad
+	 u_{(q,\mom),\duration}(\load)\coloneqq\bigl(q+\duration\mom/m,\ \mom+\duration\load\bigr).
+	\]
+	The new momentum adds $\duration\load$, a covector at the look-ahead, to $\mom$, a covector at $q$; that makes sense because every cotangent space of the plane is the same $\rr^2$, so $\tang^*\rr^2\cong\rr^2\times\rr^2$. The look-ahead and the update are polynomials in $q$, $\mom$, $\duration$, and $\load$, so they are smooth, as \cref{def.duration_integrator} asks.
+	\item Once $\tang^*\rr^2$ is identified with $\tang^*\rr\times \tang^*\rr$ by sending $\bigl((q_1,q_2),(\mom_1,\mom_2)\bigr)$ to $\bigl((q_1,\mom_1),(q_2,\mom_2)\bigr)$, the bob's look-ahead at $(q,\mom)$ is $\duration\mapsto\bigl(q_1+\duration\mom_1/m,\ q_2+\duration\mom_2/m\bigr)$, and its update sends a load $\load=(\load_1,\load_2)$ to $\bigl((q_1+\duration\mom_1/m,\ \mom_1+\duration\load_1),\ (q_2+\duration\mom_2/m,\ \mom_2+\duration\load_2)\bigr)$. In each coordinate these are the look-ahead and the update of the frictionless mass $m$ in the table \eqref{eqn.rod_mass_integrators}, and both coordinates are told the same duration $\duration$, which is what the tensor \eqref{eqn.integrator_tensor} of the two frictionless masses gives.
+	\item One implication is that the bob's integrator ties its two coordinates together in no way: each coordinate's momentum changes only by that coordinate of the load, and each position moves only by its own momentum. So whatever ties the bob's sideways motion to its up-and-down motion, as in a pendulum's swing, comes from the inclined coupling, from the bar, and not from the bob. Gravity pulls straight down, so it alone changes only the second coordinate's momentum; told only the load gravity puts on it, the bob's first coordinate coasts while its second falls, the motion of a thrown ball. A second implication is that the plane asks for no new kind of integrator: a frictionless mass in the plane is built from frictionless masses on a line by the tensor, and in the same way a frictionless mass in space is the tensor of three.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.18}
+% Edit this solution in 3-inclined-material-coupling.tex, line 2531.
+\begin{enumerate}[label=(\alph*)]
+	\item By \cref{def.arrangement}, an arrangement $\varphi\colon\lensob M\to\lensob N$ whose integrator has configuration space $Q$ has an inclined coupling $\lensob M\ltens\binom1Q\to\lensob N$. For the link, $\lensob M=\lensob N=\binom1{\rr^2}$ and $Q=\rr^2$, so its inclined coupling is $\stateless{\boxname{link}}\colon\binom1{\rr^2}\ltens\binom1{\rr^2}\to\binom1{\rr^2}$. The first factor of its domain is the box called support, which is the domain of the link itself, and the second is $\binom1Q$, for the bob's configuration.
+	\item The first is counting the internal boxes of the inclined coupling $\stateless{\boxname{link}}$ of (a), the support and the bob, as in the integrator normal form (\cref{prop.integrator_box}). The second is counting the internal boxes of the link, of which there is one, the support. In general, the internal boxes of an arrangement $\varphi\colon\lensob M\to\lensob N$ are those of its domain $\lensob M$, and its integrator is a specified part of $\varphi$, never one of its boxes.
+	\item Here is the link with its support split in two:
+\[%\label{eqn.link_split_support}
+\begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center]
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm] (sup1) {support$_1$};
+	\node[bb port sep=7, bb port pad=.5, bb={3}{0}, effort fill, minimum width=1.1cm, anchor=west, align=center] (bar) at ($(sup1_out1)+(\wdlabelgap+3,-7)$) {$\boxname{bar}$\\[-1pt]{\tiny $\ell,\kappa$}};
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm, anchor=east] (sup2) at (sup1.east|-bar_in2) {support$_2$};
+	\node[bb={0}{1}, matter fill, minimum width=1.3cm, below=6 of sup2, align=center] (bob) {$\boxname{bob}$\\[-1pt]{\tiny $m$}};
+	\node[dot, right=\wdlabelgap of bob_out1] (d) {};
+	\node[bb={1}{0}, effort fill, minimum width=1.4cm, anchor=west, align=center] (grav) at ($(d)+(5,-6)$) {$\boxname{gravity}$\\[-1pt]{\tiny $g$}};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(sup1) (bob) (bar) (grav) ($(grav.east)+(1.5,0)$) ($(sup1.north)+(0,2)$) ($(grav.south)-(0,1)$)}] (Y) {};
+	\end{scope}
+	\coordinate (Yo) at (Y.east|-bob_out1);
+	\draw[ar] (sup1_out1) to node[wire label, pos=.6]{$x_1$} (bar_in1);
+	\draw[ar] (sup2_out1) to node[wire label, pos=.6]{$x_2$} (bar_in2);
+	\draw (bob_out1) -- node[wire label, pos=.5]{$q$} (d);
+	\draw[ar, string decoration pos=.75] (d) -- (Yo);
+	\draw[ar, string decoration pos=.6] (d) to (bar_in3);
+	\draw[ar, string decoration pos=.6] (d) to (grav_in1);
+\end{tikzpicture}
+\]
+	Its domain is $\binom1\rr\ltens\binom1\rr=\binom{1\times1}{\rr\times\rr}$, which is the link's domain $\binom1{\rr^2}$ once the factor $1$ is dropped. Its integrator models the same bob, and its inclined coupling sends and returns the same values and loads, the bar reading the point $(x_1,x_2)$ as before; so, up to dropping that factor, it is the same arrangement, drawn with two open boxes in place of one. The domain of an arrangement says what its open boxes read out and receive all together; how many open boxes there are depends on how the domain is drawn as a tensor of interfaces.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.21}
+% Edit this solution in 3-inclined-material-coupling.tex, line 2834.
+\begin{enumerate}[label=(\alph*)]
+	\item The differential of that function would not exist where $q=x$. Along $q=x+(t,0)$ it is $\tfrac\kappa2(|t|-\ell)^2$, whose derivative is $\kappa(t-\ell)$ for $t>0$ and $\kappa(t+\ell)$ for $t<0$; at $t=0$ these one-sided derivatives are $-\kappa\ell$ and $\kappa\ell$, which differ, so there is no derivative at $t=0$, and the bar would have no pushback. Physically, a bar pushes along its own length, and a bar squeezed to no length has no direction to push along. The squared distance $|q-x|^2$ is a polynomial, smooth even where $q=x$, which is why \eqref{eqn.bar_cost} is built from it.
+	\item Since $|q-x|^2-\ell^2=(\ell+\delta)^2-\ell^2=2\ell\delta+\delta^2$, the cost is
+	\[%\label{eqn.bar_cost_expansion}
+	 \frac{\kappa}{8\ell^2}\bigl(2\ell\delta+\delta^2\bigr)^2=\frac\kappa2\delta^2+\frac{\kappa}{2\ell}\delta^3+\frac{\kappa}{8\ell^2}\delta^4.
+	\]
+	\item The first term is $\tfrac\kappa2\delta^2$. The second is $\delta/\ell$ times it, and the third is $\delta^2/(4\ell^2)$ times it, so both are tiny when the stretch $\delta$ is tiny compared with the length $\ell$.
+	\item There $\delta/\ell=2\times10^{-6}$, so the second term is two millionths of the first, and the third about a trillionth.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.22}
+% Edit this solution in 3-inclined-material-coupling.tex, line 2854.
+\begin{enumerate}[label=(\alph*)]
+	\item Its integrator is the tensor of the two bobs' integrators, so its state space is $\tang^*\rr^2\times \tang^*\rr^2$, the pairs of a position and a momentum for each bob.
+	\item By the chain rule, since the derivative of $|q_2-q_1|^2$ in $q_1$ is $-2(q_2-q_1)$,
+	\[%\label{eqn.bar_pushback}
+		 -\partial_{q_1}\objective_{\boxname{bar}}(q_1,q_2)=-\frac{\kappa}{8\ell^2}\cdot2\bigl(|q_2-q_1|^2-\ell^2\bigr)\cdot\bigl(-2(q_2-q_1)\bigr)=\frac{\kappa}{2\ell^2}\bigl(|q_2-q_1|^2-\ell^2\bigr)(q_2-q_1),
+	\]
+	a covector in $\tang^*_{q_1}\rr^2$, written by its two components.
+	\item When the bar is stretched, $|q_2-q_1|^2-\ell^2>0$, so the load is a positive multiple of $q_2-q_1$: it pulls the upper bob along the bar, toward the lower one. When the bar is squeezed, it pushes the upper bob away from the lower one.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.25}
+% Edit this solution in 3-inclined-material-coupling.tex, line 2896.
+\begin{enumerate}[label=(\alph*)]
+	\item Since $f_\varphi$ and $g_\varphi$ are diffeomorphisms, the squares \eqref{eqn.integrator_morphism} for $(f_\varphi^{-1},g_\varphi^{-1})$ are those for $(f_\varphi,g_\varphi)$ with their vertical maps inverted: the left-hand square plainly, and the right-hand one because the pullback $(\tang_{f_\varphi(q)}f_\varphi^{-1})^\top$ is the inverse of $(\tang_qf_\varphi)^\top$, the differential of $f_\varphi^{-1}\circ f_\varphi=\id_Q$ being the identity and transposes composing in the reverse order. So $(f_\varphi^{-1},g_\varphi^{-1})$ is an isomorphism of integrators. For the inclined couplings, $\binom1{f_\varphi}\circ\binom1{f_\varphi^{-1}}$ is the identity on $\binom1{Q_{\varphi'}}$, since its out-transfer is $f_\varphi\circ f_\varphi^{-1}$ and its inclination field is a sum of pullbacks of $0$ \eqref{eqn.stateless_composite_effort}; so composing \eqref{eqn.arr_morphism}, $\stateless\varphi=\stateless{\varphi'}\circ(\lensob L\ltens\binom1{f_\varphi})$, with $\lensob L\ltens\binom1{f_\varphi^{-1}}$ gives $\stateless{\varphi'}=\stateless\varphi\circ(\lensob L\ltens\binom1{f_\varphi^{-1}})$. For the composite, stacking the squares for $(f_\varphi,g_\varphi)$ on those for $(f',g')$ gives the squares for $(f'\circ f_\varphi,g'\circ g_\varphi)$, and $\binom1{f'}\circ\binom1{f_\varphi}=\binom1{f'\circ f_\varphi}$ preserves \eqref{eqn.arr_morphism}. The identities $(\id_{Q_\varphi},\id_{S_\varphi})$ are an isomorphism $\varphi\cong\varphi$, so being isomorphic is reflexive, symmetric, and transitive.
+	\item In \cref{exc.integrator_tensor}(c) we computed the tensor with the trivial integrator: at a state $(s,\ast)$ its look-ahead is $\bigl(r_{s,\duration},\ast\bigr)$, the only load at $(q,\ast)$ with first coordinate $\load$ is $(\load,0)$, and its update there is $\bigl(u_{s,\duration}(\load),\ast\bigr)$. The projection $f\colon Q_\varphi\times1\to Q_\varphi$ sends the look-ahead to $r_{s,\duration}$, its transpose sends $\load$ to $(\load,0)$, and the projection $g\colon S_\varphi\times1\to S_\varphi$ sends the update to $u_{s,\duration}(\load)$; so the two squares \eqref{eqn.integrator_morphism} commute, and $(f,g)$ is an isomorphism of integrators. The inclined coupling of $\id_M\circ\varphi$ is $\id_{\lensob M}\circ(\stateless\varphi\ltens\lensunit)=\stateless\varphi\ltens\lensunit$, and $\lensob L\ltens\binom1f$ is the unit isomorphism $\lensob L\ltens\binom1{Q_\varphi}\ltens\lensunit\to\lensob L\ltens\binom1{Q_\varphi}$ of $\statelesscat$, so $\stateless\varphi\ltens\lensunit=\stateless\varphi\circ(\lensob L\ltens\binom1f)$ is the naturality of that isomorphism (\cref{prop.stateless_category}).
+	\item The integrator of $\psi\circ\varphi$ is the tensor $(Q_\varphi,\ldots)\otimes(Q_\psi,\ldots)$, whose look-ahead and update \eqref{eqn.integrator_tensor} are computed factor by factor, and a load at $(q_\varphi,q_\psi)$ is a pair $(\load_\varphi,\load_\psi)$, with $\bigl(\tang_{(q_\varphi,q_\psi)}(f_\varphi\times f_\psi)\bigr)^\top(\load'_\varphi,\load'_\psi)=\bigl((\tang_{q_\varphi}f_\varphi)^\top\load'_\varphi,\,(\tang_{q_\psi}f_\psi)^\top\load'_\psi\bigr)$. So the squares \eqref{eqn.integrator_morphism} for $(f_\varphi\times f_\psi,g_\varphi\times g_\psi)$ commute because they commute in each factor. For the inclined couplings, \eqref{eqn.arr_compose} and the two given isomorphisms give
+	\[%\label{eqn.arr_morphism_compose}
+	 \stateless{\psi\circ\varphi}=\stateless\psi\circ\bigl(\stateless\varphi\ltens\tbinom1{Q_\psi}\bigr)
+	 =\stateless{\psi'}\circ\bigl(\stateless{\varphi'}\ltens\tbinom1{Q_{\psi'}}\bigr)\circ\bigl(\lensob L\ltens\tbinom1{f_\varphi}\ltens\tbinom1{f_\psi}\bigr)
+	 =\stateless{\psi'\circ\varphi'}\circ\bigl(\lensob L\ltens\tbinom1{f_\varphi\times f_\psi}\bigr),
+	\]
+	where the middle step uses that $\ltens$ is a functor on $\statelesscat$ (\cref{prop.stateless_category}): for any $\chi\colon\lensob L\ltens\binom1{Q_\varphi}\to\lensob M$, we have $(\lensob M\ltens\binom1{f_\psi})\circ(\chi\ltens\binom1{Q_\psi})=\chi\ltens\binom1{f_\psi}=(\chi\ltens\binom1{Q_{\psi'}})\circ(\lensob L\ltens\binom1{Q_\varphi}\ltens\binom1{f_\psi})$. The same argument, with the reordering in the tensor of arrangements \eqref{eqn.arr_tensor}, shows that $\varphi_1\ltens\varphi_2\cong\varphi_1'\ltens\varphi_2'$ when $\varphi_1\cong\varphi_1'$ and $\varphi_2\cong\varphi_2'$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.28}
+% Edit this solution in 3-inclined-material-coupling.tex, line 2995.
+\begin{enumerate}[label=(\alph*)]
+	\item The integrator is the same, so the step reads out the pressures $q_i=s_i/A_i$ and adds to each volume $\duration$ times its inclination, which now comes from the waterfall: the new volumes are $(s_1-\duration I,\ s_2+\duration I)$, with $I\coloneqq\kappa s_1/A_1$. At duration $1$ this is the waterfall's step. With $A_1=A_2=1$ and $\kappa=\tfrac12$ it takes $(4,0)$ to $(2,2)$, as in \cref{sec.waterfall}.
+	\item The pump's inclination field does not depend on the pressures, so the new volumes are $(s_1+\duration I_0,\ s_2-\duration I_0)$, which at duration $1$ is the pump's step. With $I_0=1$ it takes $(2,6)$ to $(3,5)$, as in \cref{sec.pump}. In all three closed systems the integrator models the same two tanks; only the inclined coupling differs, and with it which tank feels which.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.29}
+% Edit this solution in 3-inclined-material-coupling.tex, line 3038.
+\begin{enumerate}[label=(\alph*)]
+	\item The cistern pushes back $0$ along the stream, so the tank receives only the spout's $-\kappa q_1$, and the cistern receives the stream, $\kappa q_1$.
+	\item The cistern pushes back $0$ at its input, so it is load-free. A load $\eta$ on the stream would be pulled back along $q_1\mapsto\kappa q_1$ to $\kappa\eta$ on the tank and change its volume. The waterfall is one-way because the cistern is load-free, while the tank feels a load on the stream.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.30}
+% Edit this solution in 3-inclined-material-coupling.tex, line 3056.
+\begin{enumerate}[label=(\alph*)]
+	\item The integrator is the tensor of the three rod segments, with configuration space and state space $\rr^3$, the temperatures $(\theta_1,\theta_2,\theta_3)$. Whatever the duration it reads out the temperatures, so its inclination is $(\load_1,\load_2,\load_3)$ at $x_i=\theta_i$, and it updates to $\theta_i'=\theta_i+\duration\load_i/C_i$. At duration $1$ this is the step of \cref{sec.heat}. With $C_1=C_2=C_3=1$ and $\kappa_1=\kappa_2=\tfrac14$ it takes $(8,0,0)$ to $(6,2,0)$, as there.
+	\item The integrator is the tensor of the three frictionless masses, with configuration space $\rr^3$ and state space $(\tang^*\rr)^3$, the positions and momenta $(q_i,\mom_i)$. Told $\duration$, it reads out the positions $x_i=q_i+\duration\mom_i/m_i$ the masses are headed to, its inclination there is $(\load_1,\load_2,\load_3)$, and it updates to $q_i'=q_i+\duration\mom_i/m_i$ and $\mom_i'=\mom_i+\duration\load_i$. At duration $1$ this is the step of \cref{sec.waves}. With $m_1=m_2=m_3=1$ and $\kappa_1=\kappa_2=\tfrac14$, from the positions $(8,0,0)$ at rest, the positions stay $(8,0,0)$ and the momenta become $(-2,2,0)$, as there.
+	\item Subtly wrong. The two closed systems do share something: one inclined coupling, so the loads are the same function of the values that are read out. But an arrangement includes its integrator (\cref{def.arrangement}), the modeled matter, and that is what differs: a rod segment adds its inclination to the temperature it reads out, while a frictionless mass adds it to a momentum it does not read out, which then carries it into the position. So they are two arrangements with one inclined coupling, and each runs only one way, by its own integrator.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.32}
+% Edit this solution in 3-inclined-material-coupling.tex, line 3109.
+\begin{enumerate}[label=(\alph*)]
+	\item Its configuration space is $\rr$, the voltages, and its state space is $\rr$, the charges; its look-ahead is $r_{s,\duration}\coloneqq s/C$ and its update is $u_{s,\duration}(\load)\coloneqq s+\duration\load$. It is the tank \eqref{eqn.tank_integrator} of cross-section $C$.
+	\item Of the squares \eqref{eqn.integrator_morphism}, the left-hand one says that the capacitor's voltage $r_{s,\duration}$ is the rod segment's look-ahead at $g(s)$, and both are $s/C$, since the rod segment reads out its temperature. In the right-hand square the map on configurations is the identity, so it leaves the load as it is, and the square says that $g\bigl(u_{s,\duration}(\load)\bigr)$ is the rod segment's update of $g(s)$; both are $s/C+\duration\load/C$. And $g$ is a diffeomorphism, with inverse $\theta\mapsto C\theta$.
+	\item With capacitance $1$, $g$ is the identity: the capacitor and the rod segment of heat capacity $1$ have the same look-ahead and the same update, so they are the same integrator. The resistors' inclined coupling is the joints', so the circuit and the rod are the same closed system, with the same step \eqref{eqn.running_step}, and the charges go from $(8,0,0)$ to $(6,2,0)$ as the temperatures did. With other capacitances $C_i$, the tensor of the three isomorphisms of (b) is an isomorphism of the two closed systems (\cref{def.arr_morphism}), and by its right-hand square its map $g$, dividing each charge by its capacitance, sends each step of the circuit to a step of the rod with heat capacities $C_i$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.33}
+% Edit this solution in 3-inclined-material-coupling.tex, line 3125.
+\begin{enumerate}[label=(\alph*)]
+	\item Its configuration space and state space are $\rr$; its look-ahead is $r_{w,\duration}\coloneqq w$ and its update is $u_{w,\duration}(\load)\coloneqq w+\duration\etaLR\load$. It is the rod segment of heat capacity $1/\etaLR$.
+	\item The integrator is the tensor of the three parameters, with configuration space and state space $\rr^3$. With the datum and the label fixed, the network and the loss are exact-inclination (\cref{ex.backprop_exact}), so the inclination field is minus the differential of the cost $\objective\bigl(w_3\tanh(w_1x+w_2),\ell\bigr)$, a function of the three parameters, and its components $(\load_1,\load_2,\load_3)$ are the loads that backpropagation gives them. The step of duration $\duration$ is $w_i'=w_i+\duration\etaLR\load_i$, which at duration $1$ is the step of \cref{sec.neural_network}. With $(w_1,w_2,w_3)=(1,-1,2)$, $x=\ell=1$, and $\etaLR=\tfrac1{10}$, the loads are $(2,2,0)$ (\cref{exc.nn_chain_rule}), and the step takes the parameters to $(1.2,-0.8,2)$, as there.
+	\item Its configuration space is $\rr$, where the data lie, and its state space is $\{1,\ldots,n\}$, a manifold of dimension $0$ with one point for each place. Its look-ahead is $r_{j,\duration}\coloneqq x_j$, and its update is $u_{j,\duration}(\load)\coloneqq j+1$, read as $1$ when $j=n$; both are smooth, since they are constant near each point. When $n>1$, a step of duration $0$ still moves to the next place, so it does not leave the state where it is (when $n=1$, the sole state stays fixed): this is the counter mentioned after \cref{def.duration_integrator}. The label's box is the same with $\ell_j$ in place of $x_j$, and started at the same place the two step together.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.34}
+% Edit this solution in 3-inclined-material-coupling.tex, line 3141.
+\begin{enumerate}[label=(\alph*)]
+	\item Each plate's system has inclination field $0$, so cost function $0$, and by \cref{prop.costs_nest} a cost function for the whole is the sum of the six joints' cost functions at the temperatures they receive:
+	\[%\label{eqn.convection_cost}
+	 \tfrac\kappa2\Bigl((\theta_{\mathrm{hot}}-\theta_{\mathrm S})^2+(\theta_{\mathrm S}-\theta_{\mathrm E})^2+(\theta_{\mathrm S}-\theta_{\mathrm W})^2+(\theta_{\mathrm E}-\theta_{\mathrm N})^2+(\theta_{\mathrm W}-\theta_{\mathrm N})^2+(\theta_{\mathrm N}-\theta_{\mathrm{cold}})^2\Bigr).
+	\]
+	\item The inclination field is minus the differential of the cost function of (a). At $(8,6,4,6)$ its component at the bottom segment is $\kappa\bigl((12-8)+(6-8)+(6-8)\bigr)=0$, at the right and at the left $\kappa\bigl((8-6)+(4-6)\bigr)=0$, and at the top $\kappa\bigl((6-4)+(6-4)+(0-4)\bigr)=0$. So each segment's inclination is $0$, whatever the duration, and its update $\theta+\duration\cdot0/C$ leaves its temperature where it is.
+	\item Its configuration space and state space are $\rr$; its look-ahead is $r_{\theta,\duration}\coloneqq\theta$ and its update is $u_{\theta,\duration}(\load)\coloneqq\theta$, which ignores the load. Started at $\theta_{\mathrm{hot}}$, it reads out $\theta_{\mathrm{hot}}$ at every step, as the stateless system does, so the segments have the same inclinations and take the same steps. The two closed systems differ only in that the second one's integrator includes the plates' temperatures, which never move.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.35}
+% Edit this solution in 3-inclined-material-coupling.tex, line 3163.
+\begin{enumerate}[label=(\alph*)]
+	\item The step changes the levels to $q_1'=q_1-\duration I/A_1$ and $q_2'=q_2+\duration I/A_2$, so $q_1'-q_2'=(q_1-q_2)-\duration I\bigl(\frac1{A_1}+\frac1{A_2}\bigr)$, and substituting $I=\kappa(q_1-q_2)$ gives the factor. With $A_1=A_2=\kappa=1$ it is $1-2\duration$, which is at least $0$ exactly when $\duration\leq\tfrac12$; at $\duration=\tfrac12$ the levels even out in one step, and at $\duration=1$ the factor is $-1$, the swapping. The duration and the conductance enter only as the product $\duration\kappa$, so steps of duration $\tfrac14$ through a pipe of conductance $1$ go as the steps of duration $1$ through the pipe of conductance $\tfrac14$ in \cref{sec.pipe}: $(4,0)$, $(3,1)$, $(2.5,1.5)$.
+	\item The three loads add up to $0$, so with heat capacities $1$ a step leaves the sum of the temperatures, and so $\bar\theta$, unchanged. The middle segment's step is $\theta_2'=\theta_2+\duration\kappa(\theta_1+\theta_3-2\theta_2)=\theta_2+3\duration\kappa(\bar\theta-\theta_2)$, so $\theta_2'-\bar\theta=(1-3\duration\kappa)(\theta_2-\bar\theta)$. With $\kappa=1$ the factor is at least $0$, so the difference never changes sign, exactly when $\duration\leq\tfrac13$; at $\duration=\tfrac13$ the middle segment reaches the average in one step. At $\duration=\tfrac14$ the run is that of \cref{sec.heat}: $(8,0,0)$, $(6,2,0)$, $(5,2.5,0.5)$, $(4.375,2.625,1)$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.38}
+% Edit this solution in 3-inclined-material-coupling.tex, line 3285.
+\begin{enumerate}[label=(\alph*)]
+  \item The composite is a system $\lensunit\to\binom\rr1$: its input receives $x$, and it has no output ports. Dropping the bead's output supplies the load $0$ there, so the bead's step \eqref{eqn.bead_step} gives the new state $(q',\mom')=(y,\mom+\duration\kappa(x-y))$. Its pushback at the input is still $\kappa(y-x)$.
+  \item They have the same integrator, the frictionless mass: the same configuration space $\rr$, state space $\tang^*\rr$, look-ahead, and update. They are different systems, since the lone frictionless mass has external interface $\binom1\rr$, whereas the composite has $\binom\rr1$ and includes a spring. Their new states agree at every duration when $\load=\kappa(x-y)$, or equivalently $x=y+\load/\kappa$, identifying cotangent spaces of $\rr$ with $\rr$. The spring converts the supplied position into the frictionless mass's inclination, and pushes back $-\load$ at its input. Dropping the output removes the external out-transfer and its arriving load; it does not remove the spring.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.39}
+% Edit this solution in 3-inclined-material-coupling.tex, line 3320.
+\begin{enumerate}[label=(\alph*)]
+	\item The new bead receives the wall's $0$ at its input, so by the bead's step \eqref{eqn.bead_step} its spring adds $\kappa_0(0-x_1)$ to the first mass's inclination, which becomes $\load_1=-\kappa_0x_1+\kappa_1(x_2-x_1)$; the other two are the chain's. The wall is a spring's far end held at $0$, so the first mass is pulled toward $0$ as well as toward the second mass. The wall receives the pushback $\kappa_0x_1$, but it is stateless, so nothing responds to it.
+	\item At the first step the masses read out $(8,0,0)$, the inclinations are $(-2-2,\,2,\,0)=(-4,2,0)$, the positions stay $(8,0,0)$, and the momenta become $(-4,2,0)$. At the second step the masses read out $(4,2,0)$, the inclinations are $(-1-\tfrac12,\,\tfrac12-\tfrac12,\,\tfrac12)=(-\tfrac32,0,\tfrac12)$, and the positions become $(4,2,0)$, where in the chain of \cref{ex.bead_chain} they became $(6,2,0)$.
+	\item They might mean that two beads in a row, the first one's input and the second one's output left open, make a system $\lensunit\to\binom\rr\rr$, the interface of one bead, so that it can fill a bead's box in a longer row. That much is right. But it is not a bead in the sense of \cref{ex.bead}: its integrator models two masses, not one, and its inclination field has two springs.
+The system that includes any number of beads is a row of $n\geq1$ of them, the first one's input and the last one's output left open: a system $\lensunit\to\binom\rr\rr$ whose integrator is the tensor of the $n$ frictionless masses, with configuration $(y_1,\ldots,y_n):\rr^n$, which transfers out the last position $y_n$, and whose inclination field at $(y_1,\ldots,y_n)$ and the arriving value $x$ is $-d\objective$, for the cost $\objective\coloneqq\sum_{i=1}^n\tfrac{\kappa_i}2(y_i-y_{i-1})^2$ with $y_0\coloneqq x$. So its internal inclination at the $i$th mass is $\kappa_i(y_{i-1}-y_i)+\kappa_{i+1}(y_{i+1}-y_i)$, without the second term when $i=n$ (which makes sense since $\kappa_{n+1}$ is undefined) and its pushback is $\kappa_1(y_1-x)$. One bead is the case $n=1$, and the chain of \cref{ex.bead_chain} is the case $n=2$ with a frictionless mass at its input and its output dropped.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.3.41}
+% Edit this solution in 3-inclined-material-coupling.tex, line 3418.
+\begin{enumerate}[label=(\alph*)]
+	\item A step of duration $\duration$ takes the state $(\alpha,\nu)$ to $(\alpha+\duration\nu,\nu)$, so after the first $n-1$ steps the state is $\bigl(\phi+\nu(t-\duration_n),\nu\bigr)$. The last step reads out $q=\phi+\nu(t-\duration_n)+\duration_n\nu=\nu t+\phi$ and sends $A\sin(\nu t+\phi)$. Two steps of duration $\tfrac12$ take $(\alpha,\nu)$ to $(\alpha+\tfrac12\nu,\nu)$ and then to $(\alpha+\nu,\nu)$, which is where one step of duration $1$ takes it.
+	\item By (a), at steps of duration $1$ the $k$th step sends $A\sin(k\nu+\phi)$ and $A\sin(k\nu+2\pi k+\phi)$, which are equal since $\sin$ has period $2\pi$. At steps of duration $\tfrac12$ the $k$th step sends $A\sin(\tfrac12k\nu+\phi)$ and $A\sin(\tfrac12k\nu+\pi k+\phi)$, and for odd $k$ the second is minus the first, so they differ whenever the first is not $0$; for even $k$ they agree. They can agree at every sample even with these shorter steps: for example, $\nu=\phi=0$ makes both sampled sequences zero. So the duration decides how finely a run looks at the wave: values sent at steps of duration $\duration$ cannot tell apart two waves whose frequencies differ by a whole number of cycles per step, that is, by a whole number times $1/\duration$ cycles per unit of duration, so shorter steps can distinguish waves that longer steps cannot, but need not distinguish every pair. It does not decide which wave $\boxname{osc}$ sends: at every duration, the step that ends at time $t$ sends $A\sin(\nu t+\phi)$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.4.2}
+% Edit this solution in 3-inclined-material-coupling.tex, line 3769.
+\begin{enumerate}[label=(\alph*)]
+	\item By the composite of arrangements \eqref{eqn.arr_compose}, with the inner link's configuration space $Q_\varphi=\rr^2$ and the outer link's $Q_\psi=\rr^2$, the inclined coupling of the composite is
+	\[%\label{eqn.imc_composite_stateless}
+	 \stateless{\boxname{link}\circ\boxname{link}}\colon\binom1{\rr^2}\ltens\binom1{\rr^2}\ltens\binom1{\rr^2}\to\binom1{\rr^2}.
+	\]
+	The first factor is the box called support; the second is the upper bob's box and the third the lower bob's. \Cref{prop.integrator_box} fills the last two together, as the one box $\binom1{\rr^2\times\rr^2}\cong\binom1{\rr^2}\ltens\binom1{\rr^2}$.
+	\item Here it is:
+	\[%\label{eqn.link_link_wd}
+	\boxname{link}\circ\boxname{link}=
+	\begin{tikzpicture}[oriented WD, bb small, font=\scriptsize, wd center]
+		\node[bb={0}{1}, fill=white, minimum width=1.3cm] (sup) {support};
+		\node[bb port sep=14, bb port pad=.4, bb={0}{2}, matter fill, minimum width=1.3cm, anchor=north, align=center] (bobs) at ($(sup.south)-(0,3)$) {$\boxname{bob}\ltens\boxname{bob}$\\[-1pt]{\tiny $m,m$}};
+		\node[dot, right=\wdlabelgap+1 of bobs_out1] (d1) {};
+		\node[dot, right=\wdlabelgap+1 of bobs_out2] (d2) {};
+		\coordinate (c) at ($(d1)+(\wdlabelgap+4,0)$);
+		\node[bb port sep=4, bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.1cm, anchor=west, align=center] (bar1) at ($(c|-sup_out1)+(0,-2)$) {$\boxname{bar}$\\[-1pt]{\tiny $\ell,\kappa$}};
+		\node[bb={1}{0}, effort fill, minimum width=1.4cm, anchor=west, align=center] (grav1) at (c) {$\boxname{gravity}$\\[-1pt]{\tiny $g$}};
+		\node[bb port sep=4, bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.1cm, anchor=west, align=center] (bar2) at ($(c)!.5!(c|-d2)+(0,-1)$) {$\boxname{bar}$\\[-1pt]{\tiny $\ell,\kappa$}};
+		\node[bb={1}{0}, effort fill, minimum width=1.4cm, anchor=west, align=center] (grav2) at ($(c|-d2)+(0,-6)$) {$\boxname{gravity}$\\[-1pt]{\tiny $g$}};
+		\begin{scope}[on background layer]
+			\node[bb={0}{0}, arr fill, fit={(sup) (bobs) (bar1) (bar2) (grav1) (grav2) ($(grav1.east)+(1.5,0)$) ($(sup.north)+(0,2)$) ($(grav2.south)-(0,1)$)}] (Y) {};
+		\end{scope}
+		\coordinate (Yo) at (Y.east|-d2);
+		\draw[ar] (sup_out1) to node[wire label, pos=.4]{$x$} (bar1_in1);
+		\draw (bobs_out1) -- node[wire label, pos=.5]{$q_1$} (d1);
+		\draw (bobs_out2) -- node[wire label, pos=.5]{$q_2$} (d2);
+		\draw[ar, string decoration pos=.6] (d1) to (bar1_in2);
+		\draw[ar, string decoration pos=.6] (d1) -- (grav1_in1);
+		\draw[ar, string decoration pos=.6] (d1) to (bar2_in1);
+		\draw[ar, string decoration pos=.6] (d2) to (bar2_in2);
+		\draw[ar, string decoration pos=.85] (d2) -- (Yo);
+		\draw[ar, string decoration pos=.6] (d2) to (grav2_in1);
+	\end{tikzpicture}
+	\]
+	The upper bar receives the support's position $x$ and the upper bob's $q_1$, and the lower bar receives $q_1$ and $q_2$, as in the two links \eqref{eqn.link_link}; the composite transfers out $q_2$. The dashed box of the inner link \eqref{eqn.link_link} is gone, since the one box filled with both bobs, the lower one included, cannot sit inside it; what is drawn is the composite $\stateless{\boxname{link}\circ\boxname{link}}$, its bars and gravities side by side, with $\boxname{bob}\ltens\boxname{bob}$ filling the box $\binom1{\rr^2\times\rr^2}$ of (a).
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.4.5}
+% Edit this solution in 3-inclined-material-coupling.tex, line 3917.
+\begin{enumerate}[label=(\alph*)]
+	\item The double pendulum's domain and codomain are both $\lensunit$, so in \cref{thm.redrawing} $\outp M=1$ and $\inpt N=1$, and its integrator, which models the two bobs, has configuration space $Q=\rr^2\times\rr^2$. So the inclination field's box has interface $\binom{1\times(\rr^2\times\rr^2)\times1}1$, which is $\binom{\rr^2\times\rr^2}1$ once the factors $1$ are dropped: it has only input ports, which receive the two bobs' positions.
+	\item The static arrangement $\psi$ \eqref{eqn.effort_box_static} has nothing to send forward, and its in-transfer passes the bobs' positions $(q_1,q_2)$ to the inclination field's box as they are:
+	\[%\label{eqn.double_pendulum_redrawn}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[bb port sep=6, bb port pad=.5, bb={0}{2}, matter fill, minimum width=1.3cm, align=center] (bobs) {$\boxname{bob}\ltens\boxname{bob}$\\[-1pt]{\tiny $m,m$}};
+		\node[bb port sep=6, bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.3cm, right=\wdlabelgap+3 of bobs, align=center] (W) {$\frc{-d\objective}$};
+		\begin{scope}[on background layer]
+			\node[bb={0}{0}, arr fill, fit={(bobs) (W) ($(bobs.west)-(1.5,0)$) ($(W.east)+(1.5,0)$) ($(bobs.north)+(0,1)$) ($(bobs.south)-(0,1)$)}] (Y) {};
+		\end{scope}
+		\draw[ar] (bobs_out1) -- node[value label, pos=.6]{$q_1$} (W_in1);
+		\draw[ar] (bobs_out2) -- node[value label, pos=.6]{$q_2$} (W_in2);
+	\end{tikzpicture}
+	\]
+	\item The inclination field is that of the double pendulum's inclined coupling, a 1-form on $\rr^2\times\rr^2$. Its pivot and $\boxname{drop}$ have inclination field $0$, and its bars and gravity are exact-inclination, so by \cref{prop.costs_nest} the inclination field is $-d\objective$, minus the differential of the cost function of the $n$-fold pendulum at $n=2$:
+	\[%\label{eqn.double_pendulum_cost}
+	 \objective(q_1,q_2)=\objective_{\boxname{bar}}(0,q_1)+m g\,\heightfn(q_1)+\objective_{\boxname{bar}}(q_1,q_2)+m g\,\heightfn(q_2),
+	\]
+	where $\objective_{\boxname{bar}}(x,q)=\frac{\kappa}{8\ell^2}\bigl(|q-x|^2-\ell^2\bigr)^2$ is the cost of a bar \eqref{eqn.bar_cost} and $\heightfn(q)$ is the height of $q$. So the double pendulum is its two bobs wired to $-d\objective$, an inclination field on their configuration space, and every closed system is likewise its integrator wired to an inclination field on its configuration space.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.4.8}
+% Edit this solution in 3-inclined-material-coupling.tex, line 4218.
+By the integrator normal form (\cref{prop.integrator_box}), an arrangement is a stateless arrangement with one more internal box, $\binom1Q$, composed with its integrator, and composing with the static arrangement $\ev_A$ keeps the integrator; so it is enough to prove each part for stateless arrangements, with that box among $\lensob M$.
+\begin{enumerate}[label=(\alph*)]
+	\item A stateless arrangement $\psi\colon\lensob M\to\binom{A\times\inpt N}1$ has the out-transfer to $1$, an in-transfer $\inpt\psi\colon\outp M\times A\times\inpt N\to\inpt M$, and an inclination field on $\outp M\times A\times\inpt N$. In the composite, the in-transfer of $\ev_A$ sends the value $a$ that is read out by the box $\binom1A$ to the input of $\psi$ in $A$, so by the composition formula for static arrangements \eqref{eqn.static_compose} the composite has the out-transfer to $1$ and the in-transfer $\bigl((a,m),n\bigr)\mapsto\inpt\psi(m,a,n)$, and by the formula for a composite's inclination field \eqref{eqn.stateless_composite_effort}, since $\ev_A$ and the identities have inclination field $0$, its inclination field at $\bigl((a,m),n\bigr)$ is that of $\psi$ at $(m,a,n)$. A stateless arrangement $\binom1A\ltens\lensob M\to\binom{\inpt N}1$ also has the out-transfer to $1$, an in-transfer $(A\times\outp M)\times\inpt N\to\inpt M$, and an inclination field on $(A\times\outp M)\times\inpt N$, so it is this composite for exactly one $\psi$, the one whose in-transfer and inclination field are its own with the factors reordered.
+	\item A stateless arrangement $\psi\colon\lensob M\to\binom1{\outp N\times A}$ has an out-transfer $\outp M\to\outp N\times A$, with components $\outp\psi_N$ and $\outp\psi_A$, an in-transfer $\inpt\psi\colon\outp M\to\inpt M$, and an inclination field on $\outp M$, once the factors $1$ are dropped. In the composite, the in-transfer of $\ev_A$ sends $\outp\psi_A(m)$ to the box $\binom A1$, so the composite has out-transfer $\outp\psi_N$, in-transfer $m\mapsto\bigl(\inpt\psi(m),\outp\psi_A(m)\bigr)$, and the inclination field of $\psi$. A stateless arrangement $\lensob M\ltens\binom A1\to\binom1{\outp N}$ has an out-transfer $\outp M\to\outp N$, an in-transfer $\outp M\to\inpt M\times A$, and an inclination field on $\outp M$, so it is this composite for exactly one $\psi$, which is read off in the same way.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{3.4.9}
+% Edit this solution in 3-inclined-material-coupling.tex, line 4276.
+\begin{enumerate}[label=(\alph*)]
+	\item The values entering $\varphi'$ are the weight $w$, and its in-transfer sends $2w$ to the input of its new internal box, just as the out-transfer of $\varphi$ sent $2w$ out; its inclination field is $0$, as that of $\varphi$ is. With the loss in the new box:
+	\[%\label{eqn.loss_moved}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[bb={0}{1}, fill=white, minimum width=1.1cm] (W) {weight};
+		\node[op, right=\wdlabelgap+3 of W_out1] (t) {$2\,\cdot$};
+		\node[bb={1}{0}, effort fill, minimum width=1.1cm, align=center, right=\wdlabelgap+2 of t.east] (L) {$\boxname{loss}$\\[-1pt]{\tiny $\ell$}};
+		\begin{scope}[on background layer]
+			\node[bb={0}{0}, arr fill, fit={(W) (t) (L) ($(L.east)+(.5,0)$) ($(W.north)+(0,1)$) ($(W.south)-(0,3)$)}] (Y) {};
+		\end{scope}
+		\draw[ar, load={$2(\ell-2w)$}] (W_out1) -- node[value label, pos=.7]{$w$} (t.west);
+		\draw[ar, load={$\ell-2w$}] (t.east) -- node[value label, pos=.7]{$2w$} (L_in1);
+	\end{tikzpicture}
+	\]
+	\item Its inclination field is the same 1-form $(\ell-y)\,dy$ on $\rr$, now on the values its internal box reads out: it is a load returned to that box's output, where the loss's was pushback on the value arriving at its input.
+	\item For $\boxname{loss}'\circ\varphi$, the inclination field of $\varphi$ is $0$, and that of $\boxname{loss}'$ is pulled back along $w\mapsto\outp\varphi(w)=2w$. Pulling $(\ell-y)\,dy$ back along it puts $y=2w$ and $dy=2\,dw$, which gives $2(\ell-2w)\,dw$. For $\varphi'\circ(\id_{\binom1\rr}\ltens\boxname{loss})$, the inclination field of $\varphi'$ is $0$, and that of $\id_{\binom1\rr}\ltens\boxname{loss}$, which is $(\ell-y)\,dy$ on the value $y$ arriving at the loss, is pulled back along $w\mapsto\bigl(w,\inpt{\varphi'}(w)\bigr)=(w,2w)$. That again gives $2(\ell-2w)\,dw$. They agree: either way the weight receives the loss's load $\ell-2w$ on the answer $2w$, doubled.
+\end{enumerate}
+\end{Sol}

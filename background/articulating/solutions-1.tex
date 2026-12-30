@@ -1,0 +1,29 @@
+% GENERATED at every typeset from the solution environments in the chapter file; an edit made here is lost. Each solution's first line names the file and line to edit.
+\begin{Sol}{1.5.1}
+% Edit this solution in 1-introduction.tex, line 580.
+The room has the capacity, and the capacity is which conversations people can settle into with the furniture where it stands. The forms it holds are the conversations: where the chairs are lets some people talk to each other easily and others not. When people talk daily in a certain way, they move the furniture to suit it, and in the new positions the room can hold conversations it could not hold before: a newly available capacity.
+\end{Sol}
+\begin{Sol}{1.6.1}
+% Edit this solution in 1-introduction.tex, line 734.
+\begin{enumerate}[label=(\alph*)]
+	\item
+Adam's arrangement is Eve's with one more wire, carrying the wage offer from the plant to the townspeople:
+\[%\label{eqn.adam_town}
+\boxname{town}={}\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+  \node[bb port sep=5.4, bb port pad=.5, bb={0}{3}, fill=white, minimum width=2cm] (plant) {\small plant};
+  \node[bb port sep=5.4, bb port pad=.5, bb={3}{1}, fill=white, minimum width=2cm, right=9 of plant] (people) {\small townspeople};
+  \begin{scope}[on background layer]
+    \node[bb={0}{0}, arr fill, fit={(plant) (people) ($(plant.west)-(3,0)$) ($(people.east)+(6,0)$)
+      ($(plant.north)+(0,2)$) ($(plant.south)-(0,4)$)}] (town) {};
+  \end{scope}
+  \coordinate (town_out1') at (town.east|-people_out1);
+  \draw[ar, string decoration pos=.2, load={current}] (plant_out1) to node[value label, pos=.6]{power} (people_in1);
+  \draw[ar, string decoration pos=.2, load={$0$}] (plant_out2) to node[value label, pos=.6]{smoke} (people_in2);
+  \draw[ar, string decoration pos=.35, load={hours worked}] (plant_out3) to node[value label, pos=.68]{wage offer} (people_in3);
+  \draw[ar, string decoration pos=.2] (people_out1) to node[value label, pos=.6]{coughing} (town_out1');
+\end{tikzpicture}
+\]
+	\item
+The power and wage wires push back: current comes back on the power wire and hours worked come back on the wage wire. The wage offer can stay the same while the workers change how many hours they supply, just as the town can draw a different current at the same voltage. During a strike, they supply no labor and receive no pay, though high enough wage offers or drastic enough smoke reduction may tempt some back. The smoke wire itself returns nothing: townspeople breathing smoke do not send the added hardship it costs them back to the plant via the chimney. So instead of the plant being able to feel the coughing hardship, Adam is proposing that the plant feels missing work.
+\end{enumerate}
+\end{Sol}

@@ -1,0 +1,227 @@
+\documentclass[articulating]{subfiles}
+\begin{document}
+\ifSubfilesClassLoaded{\appendix\setcounter{chapter}{1}}{}
+% Agents: this appendix is kept current with NOTATION.md (its "Maintain" operation and AGENTS.md, "Notation"):
+% a run that binds a recurring symbol at a labeled site of a compiled chapter adds its row here in the same turn,
+% and a run that renames or moves one changes its row. A symbol is listed only once its binding site compiles; used
+% in a compiled chapter but defined only in X-technical-holding.tex, and so waiting here for their definitions:
+% \cot, \durpoly, \Store, \yon, \tri, \poly, \polyp (a polynomial), \para, \tanpoly, \durpc, \duralg, \unroll, \cotcoalg, \tanalg, \normduralg, \affduralg, \afftanalg.
+% Built 2026-10-11 (Claude Opus 5.5, 62431fff) at David's "Yes, I think that's good."
+%=====================================%
+\chapter{Notation}\label{app.notation}
+%=====================================%
+
+This appendix collects the conventions the book uses throughout and the symbols that recur, each with the place it is defined. A symbol used in one example or exercise only is defined where it is used and is not listed.
+
+\section*{Conventions}
+
+\paragraph{Elements and maps.}
+We write $a:A$ to say that $a$ is an element of the set $A$, or a point of the manifold $A$; occasionally we write $a\in A$ for the same thing. A function or map comes with its type signature, $f\colon A\to B$. We write $\coloneqq$ when we define the left side, and $=$ when we state a fact.
+
+\paragraph{Numbers.}
+$\nn=\{0,1,2,\ldots\}$ is the set of natural numbers, $\rr$ the real numbers, $\rrpos$ the positive real numbers, and $\rrnn$ the nonnegative real numbers. A count, such as the number of internal boxes of an arrangement or a dimension, is $n:\nn$, which is read both as a number and as the set $\{1,\ldots,n\}$, so that its index is $i:n$, meaning $1\leq i\leq n$; a second count is $n'$. The unit of a symmetric monoidal category is $\monunit$.
+
+\paragraph{Sets and categories.}
+The symbol $1$ always denotes a terminal object; in sets it is a one-element set, so an element $a:A$ is the same as a function $a\colon 1\to A$. The empty set, the initial object in sets, is $\emptyset$. We write $A\times B$ for the product and $A+B$ for the coproduct, which in sets is the disjoint union; for vector spaces too the product is written $V\times W$, never $V\oplus W$, and the one-point space is $1=\rr^0$, never $0$, since with affine maps $1$ is terminal but not initial; and $\copair{f,f'}\colon A+B\to C$ for the copairing of $f\colon A\to C$ and $f'\colon B\to C$. The identity on an object $X$ is $\id$, $\id_X$, or just $X$; it is never $1$. Composition is written $g\circ f$, first $f$, then $g$. The opposite of a category $\cat C$ is $\cat C\op$. The diagonal on a manifold $M$ is $\diag_M\colon M\to M\times M$, $m\mapsto(m,m)$, as in the auxiliary maps of composition in \cref{sec.stateless_nesting}.
+An adjunction with left adjoint $L\colon\cat C\to\cat D$, right adjoint $R\colon\cat D\to\cat C$, unit $\eta$, and counit $\varepsilon$ is drawn $\adj{L}{\cat C}{\cat D}{R}$, the double arrow pointing along the left adjoint (\cref{ch.inclined_material_coupling}).
+
+A generic category is calligraphic, $\cat C$; a named category is bold, such as $\finset$ (finite sets and functions) and $\mfd$ (smooth manifolds and smooth maps); a function the book defines is in italic, spelled out when it has a name of more than one letter, such as $\porttype$; the name of a box or lens is in typewriter, such as $\boxname{tank}$; a standard operator is upright, such as $\tanh$ and $\id$; and a named functor is in sans serif. A map from $A$ to $B$ in an opposite category $\cat C\op$ is written as a map of $\cat C$ with its arrow pointing backward, $f\colon A\from B$ (\cref{sec.static_arrangements}).
+
+\paragraph{Primes, dots, and blanks.}
+A prime marks a symbol as analogous to the unprimed one: $\xi'$ is a second covector, and for a state, $s'$ is the state one step later. A prime never denotes a derivative. A dot denotes a tangent vector, $\dot m:\tang_mM$, or a derivative with respect to elapsed time. A box $\blank$ holds the place of an argument: $f(\blank,n)$ is the function $m\mapsto f(m,n)$.
+
+\paragraph{Subscripts.}
+When a functor or a map is applied to a single argument, we may write the argument as a subscript, $F_x\coloneqq F(x)$; so the configuration functor $\conffun\colon\cat I\to\mfd$ gives $\conffun_I\coloneqq \conffun(I)$ and $\conffun_\alpha\coloneqq \conffun(\alpha)$. A map out of a bundle instead takes the base point as a subscript and the argument in parentheses, as $u_{s,\duration}(\load)$ (\cref{def.duration_integrator}). Likewise, a map of two arguments may take its first as a subscript: for $f\colon Q\times A\to B$ and $q:Q$, we write $f_q\coloneqq f(q,\blank)\colon A\to B$, so that $f_q(a)=f(q,a)$, as for the affect map and trust levels of a team (\cref{def.experts}).
+
+\section*{Symbols}
+
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.26\linewidth}>{\raggedright\arraybackslash}p{.47\linewidth}>{\raggedright\arraybackslash}p{.21\linewidth}@{}}
+\hline
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Defined in} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Defined in} \\
+\hline
+\endhead
+\hline
+\endfoot
+\multicolumn{3}{@{}l}{\emph{Calculus}}\\*
+$\tang M$, $\tang^*M$ & the tangent and cotangent bundles of a manifold $M$ & \cref{sec.calculus_review} \\
+$\tang_mM$, $\tang^*_mM$ & the tangent and cotangent spaces at $m:M$; a covector $\xi:\tang^*_mM$ is a linear map $\tang_mM\to\rr$ & \cref{sec.calculus_review} \\
+$\tang_mf$, $(\tang_mf)^\top$ & the differential at $m$ of $f\colon M\to N$, a map $\tang_mM\to \tang_{f(m)}N$, and its transpose $\tang^*_{f(m)}N\to \tang^*_mM$ & \cref{sec.calculus_review} \\
+$dU$ & the differential of $U\colon M\to\rr$, a 1-form on $M$ & \eqref{eqn.differential} \\
+$\oneforms(M)$ & the set of 1-forms on a manifold $M$ & \cref{sec.calculus_review} \\
+$f^*\omega$ & the pullback of a 1-form $\omega$ along a smooth map $f$ & \eqref{eqn.pullback} \\
+$\partial_mf$ & the differential of $f$ in the argument $m$, the others held fixed & \eqref{eqn.partial_differential} \\
+$s:S$ & a part's state, in the set of its states & \cref{sec.boxes} \\
+$r\colon S\to Q$, $q\coloneqq r(s)$ & a part's readout, and the value it reads out & \cref{sec.boxes} \\
+$(\tang_sr)^\top\colon \tang^*_qQ\to \tang^*_sS$ & the transpose of the readout's differential, carrying a load back to the state as the load-induced inclination & \cref{sec.boxes} \\
+$\sharpR_s\colon \tang^*_sS\to \tang_sS$ & a part's response function at the state $s:S$ & \cref{sec.boxes} \\
+$\load:\tang^*_qQ$ & a load, the covector that comes back to a port at the value $q:Q$ & \cref{sec.boxes} \\
+$\effort$; $x^*\effort_s$, $s^*\effort_x$ & a part's inclination field, a 1-form on $S\times X$; its internal inclination and its pushback, covectors at $s$ and $x$ & \cref{sec.boxes} \\
+$\objective\colon S\times X\to\rr$ & a cost function, when the inclination field is $\effort=-d\objective$ & \cref{sec.boxes} \\
+$(q,\mom):\tang^*\rr$ & a frictionless mass's state, its position and its momentum & \cref{sec.waves} \\
+$\etaLR$ & a learning rate, a number $\etaLR>0$ & \cref{sec.neural_network} \\
+\multicolumn{3}{@{}l}{\emph{Wiring diagrams and static arrangements}}\\*
+$\tt$, $\porttype\colon P\to\tt$ & a set of types; a finite set $P$ over $\tt$, each port $p:P$ having the type $\porttype(p)$ & \cref{sec.wiring_diagrams} \\
+$\finset_{/\tt}$ & the category of finite sets over $\tt$ and type-preserving functions & \cref{sec.wiring_diagrams} \\
+$\lensob X$; $\inpt X$, $\outp X$ & an interface, with its input side and its output side: finite sets over $\tt$, or manifolds & \cref{def.interface_typed,def.interface} \\
+$\lensunit[\emptyset]$, $\lensunit$ & the closed interface, over $\tt$ and of manifolds & \cref{def.interface_typed,def.interface} \\
+$\lensob{X_1}\ltens\lensob{X_2}$ & the tensor of two interfaces & \cref{def.interface_typed,def.interface} \\
+$\varphi\colon X_1,\dots,X_n\to Y$ & a wiring diagram or an arrangement, with internal boxes $X_1,\dots,X_n$ and external box $Y$; arrangements of every kind, static, stateless or with state, are $\varphi$, $\psi$, $\chi$ & \cref{def.wiring_diagram,def.static_arrangement} \\
+$\Lens{\cat C}$ & lenses in a category $\cat C$ with finite products & \cref{prop.lens_category} \\
+$\outp\varphi$, $\inpt\varphi$ & a lens's or a static arrangement's out-transfer and in-transfer; of an arrangement, those of its inclined coupling & \cref{def.static_arrangement,def.lens,def.arrangement} \\
+$\wdcat$ & the symmetric monoidal category of wiring diagrams & \cref{prop.wiring_diagrams} \\
+$\cat P$, $F\colon\cat P\to\cat Q$ & an operad, and a map of operads; a symmetric monoidal category also denotes its underlying operad & \cref{exc.underlying_operad} \\
+$\symmonlax$, $\opd$ & symmetric monoidal categories and lax symmetric monoidal functors; operads and their maps & \cref{exc.underlying_operad} \\
+$\End_{\cat C}(c)$ & the endomorphism operad of an object $c$ of a symmetric monoidal category $\cat C$, the full suboperad on $c$: operations $c^{\otimes n}\to c$ & \cref{sec.nesting} \\
+$\staticcat$ & the symmetric monoidal category of static arrangements, $\Lens{\mfd}$ & \cref{sec.static_arrangements} \\
+$\manvals$, $\manvals^P$, $\manvals^\varphi$ & an assignment $\tt\to\mfd$ of a manifold to each type; the manifold of values at the ports of $P$; the static arrangement a wiring diagram $\varphi$ is sent to & \cref{prop.wiring_to_static} \\
+\multicolumn{3}{@{}l}{\emph{Arrangements}}\\*
+$\ent_\varphi$ & the values entering a stateless arrangement, $\outp M\times\inpt N$, or an arrangement, $\outp M\times Q\times\inpt N$ & \cref{def.stateless_arrangement} \\
+$\totload\varphi_y$ & the total load of a stateless arrangement at the values $y$ entering it: its inclination field there plus the loads coming back, carried back by the transposes of its transfer; components $\totload\varphi_q$, $\totload\varphi_{\inpt n}$, \dots & \cref{def.total_load} \\
+$\incl_{\outp m}$, $\incl_{\inpt n}$ & a communication arrangement's inclination-field contributions at the internal outputs and external input, evaluated at the entering values & \cref{eqn.inclination_at_ports} \\
+$\statelesscat$ & the symmetric monoidal category of stateless arrangements & \cref{prop.stateless_category} \\
+$\ev_A\colon\binom1A,\binom A1\to\lensunit$ & the evaluation on a manifold $A$, the one-wire static arrangement & \cref{eqn.evaluation} \\
+$\durations=[0,\infty)$, $\duration:\durations$ & the durations, zero included, and a supplied duration & \cref{sec.duration} \\
+$s:S$, $q:Q$ & a state in the state space, and a configuration, the value that is read out, in the configuration space & \cref{sec.state_configuration} \\
+$r_{s,\blank}\colon[0,\infty)\to Q$ & the look-ahead at state $s$; $r_{s,\duration}$ is the configuration that is read out for duration $\duration$, defined at zero too & \cref{eqn.mass_look_ahead,def.duration_integrator} \\
+$\dom(u)$ & the allowed steps of a cautious integrator, with the triples of duration zero; its update is defined there & \cref{ex.kelvin_rod} \\
+$u_{s,\duration}(\blank)\colon \tang^*_{r_{s,\duration}}Q\to S$ & the update, receiving a covector at the configuration that was read out and returning a state & \cref{eqn.mass_duration_update} \\
+$(Q,S,r,u)$ & an integrator: configuration space, state space, look-ahead, and update & \cref{def.duration_integrator} \\
+$\stateless\varphi$ & the inclined coupling of an IMC arrangement $\varphi$; its integrator fills the additional box only in the integrator normal form & \cref{def.arrangement} \\
+$\otimes$ & the tensor of integrators, told one shared duration & \cref{eqn.integrator_tensor} \\
+$(1,1,!,!)$ & the trivial integrator, the tensor unit of $\intcat$ & \cref{def.integrator_morphism} \\
+$\imc$ & the category of IMC arrangements & \cref{def.imc} \\
+$\smoothimc$ & IMC with smooth interfaces and the original integrators & \cref{thm.smooth_arr_closed} \\
+$\imcex$ & the exact-inclination arrangements, those with a cost function & \cref{prop.arr}, diagram \eqref{eqn.arr_kinds} \\
+$\imcconf$ & the category of configuration arrangements & \cref{prop.arr}, diagram \eqref{eqn.arr_kinds} \\
+$\imcuninclined$ & the category of uninclined arrangements & \cref{prop.arr}, diagram \eqref{eqn.arr_kinds} \\
+$\imcloadfree$ & the category of load-free arrangements & \cref{prop.arr}, diagram \eqref{eqn.arr_kinds} \\
+$\imcunilat$ & the category of unilateral arrangements & \cref{prop.arr}, diagram \eqref{eqn.arr_kinds} \\
+$(\lensob N,W)$, $P_{\mathrm{in}}$, $P_{\mathrm{out}}$ & a walled interface, with its input ports, its output ports, and its set $W$ of walled ports & \cref{def.walled} \\
+$\imcwall$ & walled interfaces and walled arrangements & \cref{prop.walled} \\
+$v$, $(q,v',\xi')$ & the copier's shared input and enlarged configuration; $v'$ and $\xi'$ are zero at every look-ahead & \cref{ex.copying_pushback,eqn.copy_general_readout} \\
+$\load_o,\load_c$, $\load_W,\load_{v'}$ & original/copier input pushbacks and the copier's two output loads & \cref{eqn.copy_general_step_loads} \\
+$\pi_c$, $v^*\pi_c$ & the copier's smooth pushback map and its fixed-input restriction; $\load_c=\pi_c(q,v)$ is its current value & \cref{eqn.copy_general_update} \\
+$s'=u_{s,\duration}\bigl(\effort_{r_{s,\duration}}\bigr)$ & the step of a closed system with integrator $(Q,S,r,u)$ and inclination field $\effort:\oneforms(Q)$ & \cref{eqn.running_step} \\
+$\portdata\lensob M$, $\portdata_\varphi$ & an interface's port-data space, and an arrangement's port data, those of its inclined coupling's domain and codomain & \cref{eqn.port_data,eqn.port_data_arrangement} \\
+$\portrel_\varphi$ & an arrangement's port relation; on stateless arrangements, a functor to relations & {\crefname{definitionx}{Def.}{Defs.}\crefname{definition}{Def.}{Defs.}\cref{def.port_relation}}, \cref{lem.port_relation} \\
+$\exits_\varphi$, $t_\varphi$ & the values exiting a stateless arrangement, and its transfer $\ent_\varphi\to\exits_\varphi$ & \cref{eqn.port_relation_graph} \\
+$\restrel(\varphi)$ & an arrangement's rest relation, its port data at a state fixed at every positive duration & {\crefname{definitionx}{Def.}{Defs.}\crefname{definition}{Def.}{Defs.}\cref{def.rest_relation}} \\
+$\zerosec(Q)$ & the zero section of $\tang^*Q$, the graph of the 1-form $0$ & \cref{eqn.rest_critical_squares} \\
+$\durset$ & smooth sets with an action of the durations, written $x\cdot\duration$ & {\crefname{definitionx}{Def.}{Defs.}\crefname{definition}{Def.}{Defs.}\cref{def.duration_set}} \\
+$\spancat(\cat C)$ & the objects of a finitely complete category $\cat C$, with isomorphism classes of spans as morphisms & \cref{sec.solutions} \\
+$\solfun\lensob M$, $\solfun(\varphi)$ & an interface's curves in port data and a tangent arrangement's solutions & \cref{prop.solutions_functor} \\
+$\solread_A$ & solutions that are read through a smooth $\durations$-set $A$, a symmetric monoidal functor $\imctan\to\relcat$ & \cref{def.sol_read} \\
+$\imctanlin$ & linear tangent arrangements, with linear integrand and linear inclined coupling, up to isomorphisms $(f,g)$ with $f$ and $g$ linear & {\crefname{definitionx}{Def.}{Defs.}\crefname{definition}{Def.}{Defs.}\cref{def.linear_tangent}} \\
+$\lindurset$ & linear smooth $\durations$-sets, the vector space objects of $\durset$ & {\crefname{definitionx}{Def.}{Defs.}\crefname{definition}{Def.}{Defs.}\cref{def.linear_duration_set}} \\
+$\cc_\lambda$, $\modefun_\lambda$, $\moderel_\lambda(\varphi)$, $R^\varphi_\lambda$ & the complex line with waiting by $e^{\lambda\duration}$; linear maps out of it, on linear tangent arrangements a functor to spans of complex vector spaces; the image of such a span; what an integrand contributes at the rate $\lambda$ & {\crefname{definitionx}{Def.}{Defs.}\crefname{definition}{Def.}{Defs.}\cref{def.mode}}, \cref{prop.modes_functor} \\
+$\portsymp$ & the canonical symplectic pairing on linear port data & \cref{eqn.port_symplectic} \\
+$u_{s,0}(\load)=s$ & a step of duration zero leaves the state where it is: the condition for a unital integrator & \cref{eqn.zero_step} \\
+$\rbar(s)=r_{s,0}$, $v_s\colon \tang^*_{\rbar(s)}Q\to \tang_sS$ & the duration-zero look-ahead (\cref{sec.integrators}), an integrand's readout, and a tangent response & \cref{def.integrand} \\
+$(Q,S,\rbar,v)$ & an integrand, with smooth readout and tangent response & \cref{def.integrand} \\
+$\imctan$ & the category of tangent arrangements & \cref{def.tangent_arrangement} \\
+$\imcsteptan$, $\eulerfamily\colon\imcsteptan\to\imccaut$ & stepped tangent arrangements and their Euler realization with cautious integrators, landing in $\imcu\ss\imc$ on total stepping structures & \cref{def.stepped_tangent_arrangements,cor.stepping_arrangements} \\
+$\imcu$, $\durationderivative\colon\imcu\to\imctan$ & arrangements whose integrator is unital, and differentiation; also on integrators, $\durationderivative\colon\unitalint\to\tanint$ & \cref{cor.differentiation_arr,prop.differentiation_functor} \\
+$\imclin$, $\imclin^{\mathrm c}$ & linear arrangements on vector-space interfaces, up to linear configuration isomorphisms; the linear critical arrangements, whose rest relations are Lagrangian and the same at every positive duration & \cref{def.imclin,prop.linear_rest} \\
+$\relcat$, $\lagrelcat$ & sets and relations; port-data spaces and Lagrangian relations & \cref{def.lagrel} \\
+$\imcmass$, $\runcat_\duration$ & the linear exact-inclination arrangements whose integrator is a tensor of frictionless masses; interfaces with sequences of port data, and their runs at a duration $\duration$ & \cref{def.runs} \\
+$\keptenergy^\duration_\varphi$, $\portwork_l$ & a run's kept energy at the duration $\duration$, a strict symmetric monoidal functor to $(\rr^\zz,0,+)$; a sequence of port data's work, inward loads against central differences of values & \cref{thm.energy_ports} \\
+$\storint$, $\storage$, $\imcpass$ & integrands with a storage, and the morphisms that keep it; a storage, a function on the state space that rises no faster than a load times the velocity of the configuration; passive arrangements, with storage and cost function & \cref{def.storage,def.passive_arrangement} \\
+$\portpower_m$ & the power of a curve of port data, inward loads against the velocities of values & \cref{eqn.port_power,thm.energy_solutions} \\
+$\intcat$, $\unitalint$ & integrators and their morphisms; the full subcategory of unital integrators & \cref{def.integrator_morphism,prop.differentiation_functor} \\
+$\cautint$, $\imccaut$ & cautious integrators and their morphisms, containing $\intcat$; arrangements with cautious integrators, containing $\imc$ & \cref{def.cautious_morphism} \\
+$\rv Q=(Q,\sharpR)$, $\rvect$ & a responsive vector space and its category, with response-preserving linear isomorphisms & \cref{def.rvect} \\
+$\chiQ{\rv Q}$, $\chifun\colon\rvect\to\intcat$ & the response-integrator of a responsive vector space, and the strong symmetric monoidal construction & \cref{def.response_integrator,prop.responsive_integrators} \\
+$\tanint$ & integrands and their morphisms & \cref{def.tanarr} \\
+$\stepmap\colon\dom\stepmap\to S$ & a stepping structure on an open $\dom\stepmap\subseteq\tang S\times\durations$ containing duration zero, with zero-duration value the starting state and duration derivative the supplied tangent vector; total when $\dom\stepmap$ is all of $\tang S\times\durations$ & \cref{def.stepping_structure} \\
+$\steptanint$, $\eulerfamily\colon\steptanint\to\cautint$ & integrands equipped with stepping structures and maps preserving them; the Euler construction, into $\unitalint$ on total stepping structures & \cref{def.stepping_integrands,prop.stepping_functor} \\
+$v^\effort_s=v_s(\effort_{\rbar(s)})$ & a closed system's differential equation, a vector field & \cref{eqn.closed_system_ode} \\
+$\dot c=\tang c\circ1$ & the derivative of a curve $c\colon I\to M$; so $\dot s(\duration)=\tang_\duration s(1)$ for a solution $s\colon[0,\infty)\to S$ & \cref{eqn.curve_derivative} \\
+$\zeroloadresponse(s)=v_s(0)$ & the zero-load vector field on the state manifold & \cref{exc.coast_push} \\
+$\dursplit_n$ & the $n$-fold split of a duration response & \cref{def.duration_split} \\
+% \subdivide's definition is in Ch 7, not built (the 2026-11-21 sweep, cda95849)
+%$\subdivide_n$ & subdivision of a map $f\colon\rrpos\to M$ into a semigroup, $\subdivide_n(f)(\ell)\coloneqq f(\ell/n)^n$ & \cref{sec.segments_limit} \\
+\multicolumn{3}{@{}l}{\emph{Smooth sets and arrangements over a functor}}\\*
+$\cartsp$; $\smooth$ & Cartesian spaces $\rr^n$ and smooth maps; smooth sets and their maps & \cref{def.smoothset} \\
+$X(\rr^n)$ & the plots of shape $\rr^n$ of a smooth set $X$ & \cref{def.smoothset} \\
+$Y^X$ & the smooth set of maps $X\to Y$, whose plots are the maps $\rr^n\times X\to Y$ & \cref{prop.smoothset_closed} \\
+$\csfun(M)$ & the smooth set of compactly supported smooth functions on $M$, with pullback along proper smooth maps & \cref{ex.compact_support} \\
+$M\weirdtimes N$ & the manifold product as a tensor on $\mfdproper$ & \cref{ex.compact_support} \\
+$\radon(M)$ & the smooth set of positive Radon measures on $M$, with pushforward along proper smooth maps & \cref{ex.radon_measures} \\
+$T\colon \conffun_I\to\Lens{\cat C}(\lensob X,\lensob Y)$ & the transfer of a $(\valfun,\conffun)$-arrangement, a lens in $\cat C$ at each configuration & \cref{def.arr_over_functor} \\
+$\conffun_I$, $\conffun_\alpha$ & the configuration functor $\conffun\colon\cat I\to\mfd$ at an object $I$ or a morphism $\alpha$ of $\cat I$; $\conffun_I\coloneqq \conffun(I)$, $\conffun_\alpha\coloneqq \conffun(\alpha)$ & \cref{def.arr_over_functor} \\
+$\imc_{\valfun}^{\conffun}$, $\imc_{\valfun}$ & $(\valfun,\conffun)$-arrangements, for a value functor $\valfun\colon\cat C\to\mfd$ and a configuration functor $\conffun\colon\cat I\to\mfd$, a symmetric monoidal category with a functor to $\imc_{\id}^{\conffun}$, and to $\imc$ when $\conffun$ factors through $\intcat$; $\imc_{\valfun}^{\conffun}\coloneqq\imc_{\Lens{\valfun}}^{\conffun}$, and $\imc_{\valfun}\coloneqq\imc_{\valfun}^{\conffun}$ for the configuration-space functor $\conffun$ of $\intcat$ & \cref{cor.arr_over_value_functor} \\
+$\ifcfun$, $\imc_{\ifcfun}^{\conffun}$ & an interface functor $\ifcfun\colon\cat D\to\Lens{\mfd}$, a strong symmetric monoidal $\smooth$-functor, and the symmetric monoidal category of $(\ifcfun,\conffun)$-arrangements, with a functor to $\imc_{\id}^{\conffun}$ & \cref{def.arr_over_functor}, \cref{thm.arr_over_functor} \\
+$\decfun$, $\imc_{\ifcfun}^{\conffun,\decfun}$ & a decoration functor $\decfun\colon\mfd\op\to\cmon$, $\oneforms$ when omitted, and the symmetric monoidal category of arrangements decorated by it & \cref{def.arr_over_functor}, \cref{thm.arr_over_functor} \\
+$\costfun$ & the cost functions $M\to\rr$ under pointwise addition, a functor $\mfd\op\to\cmon$, sent to $\oneforms$ by $\objective\mapsto-d\objective$ & the paragraph after \cref{def.arr_over_functor} \\
+$\freetens_{\cat M}(\cat C)$, $\widehat D$ & free tensoring of $\cat C$ by the objects of $\cat M$ in the chosen enrichment. For smooth address spaces the extension of a value functor sends $(A,P)$ to $A\times D(P)$ & \cref{def.free_tensoring,prop.free_tensor_monad,lem.families_enriched,cor.imc_family_algebra} \\
+$\addrnet$ & the category $\freetens_{\cat M}(\vnetcat)$ of addressed networks: objects an address space with typed messaging ports, morphisms a smooth map of address spaces with a smooth family of voiced networks & \cref{sec.addressed_arrangements} \\
+$\rankposet$, $\portrank$ & the poset of ranks, and a port's rank in it & \cref{def.precedence_category} \\
+$\rankup^\rankposet_o(c)$ & the functor $\rankposet\op\to\cat C$ with value $c$ at the ranks at least $o$ and $1$ elsewhere, right adjoint to evaluation at $o$ & \eqref{eqn.rank_up_adjunction} \\
+$\preccat_\rankposet(\cat C)$, $\Pi_\rankposet$ & the precedence category: objects those of $(\finset_{/\rankposet\times\cat C})\op$, finite sets $I$ of ranked ports with an object $c_i$ of $\cat C$ at each, morphisms the natural transformations between their images under the product-preserving extension $\widehat\rankup^\rankposet$ of $\rankup^\rankposet$, the products $\prod_i\rankup^\rankposet_{\portrank(i)}(c_i)$, equivalently one map $f_{i'}\colon c_{\leq i'}\to c'_{i'}$ per output port $i'$ from the ports of rank at most that of $i'$; its limit functor to $\cat C$, $(I,\portrank,c)\mapsto\prod_ic_i$ & \cref{def.precedence_category,prop.precedence} \\
+$\formfun(q)$ & forms valued in a polynomial $q$: the smooth set whose plots of shape $\rr^n$ are the maps $\cot(\rr^n)\to q$; the right adjoint of $\cot$, with $\formfun(\yon)=\Omega$ & \cref{def.formfun,prop.cot_adjoint} \\
+\multicolumn{3}{@{}l}{\emph{Probability}}\\*
+$R$, $\rand$ & the polynomial monad of random variables on measured finite unions of cubes and its submonad of finite lotteries & \cref{prop.cube_random_monad} \\
+% \SPr's definition is in 6-from-models-to-arrangements.tex, not built (the 2026-11-21 sweep, cda95849)
+%$\Pr$, $\SPr$ & probability, and surprisal $\SPr\coloneqq-\ln\Pr$ & \cref{sec.bayes_rule} \\
+$\Pr_\duration(z_i\mid x)$ & the tempered posterior, proportional to $y_i\Pr(x\mid z_i)^\duration$; ordinary Bayes' posterior at duration one & \cref{thm.bayes_step} \\
+\multicolumn{3}{@{}l}{\emph{Attention}}\\*
+% \addrspace is used in no built chapter (the 2026-11-21 sweep, cda95849)
+%$\addrspace$ & the address space & \cref{sec.addressed_arrangements} \\
+$\langle\Wqry z_i,\Wkey z_j\rangle/\sqrt d$ & the scaled dot-product score of a query and a key; softmax of a row of scores is the head's row of proportions & \cref{eqn.dot_product_score} \\
+$\Delta_n$, $\Delta^\circ_n$ & the probability simplex, the distributions on $n$ elements, and its interior, those with every $P_i>0$ & \cref{eqn.softmax,prop.softmax_readout} \\
+$M\colon I\to J$, $M_{ji}$ & a communication network from speakers $I$ to listeners $J$, a row-stochastic $J\times I$ matrix; the proportion in which $j$ hears $i$ & \cref{def.communication_network} \\
+$\finset_\distmonad\op$, $\finset_\distmonad$ & finite sets and communication networks, with finite products the disjoint unions; the opposite category, finite sets and stochastic maps & \cref{def.communication_network,prop.network_category} \\
+$\distmonad$ & the finite-distribution monad on sets, whose Kleisli category on finite sets is $\finset_\distmonad$ & \cref{eqn.network_kleisli} \\
+$\imc_{\vals^\blank}\ss\imc_{\voicefun}$ & communication arrangements included among voiced arrangements: transfer matrices row-stochastic, voice constants zero & \cref{def.communication_arrangement,eqn.communication_in_voiced} \\
+$(\finset_{/\tt})_\distmonad\op$ & finite sets over $\tt$ and networks hearing only their own type, $M\porttype_I=\porttype_J$ & \cref{sec.network_values} \\
+$\vals^M$, $(\vals^M)^\top$ & the value action of a network, $v\mapsto\bigl(\sum_iM_{ji}v_i\bigr)_j$, a functor $\finset_\distmonad\op\to\vect$; its transpose, the load action & \cref{eqn.value_action,eqn.load_transpose} \\
+$\commvalfun$, $\intconffun$ & the typed communication value functor and the integrator configuration functor & \hyperlink{term.commvalfun}{Value action}; \hyperlink{term.intconffun}{configuration action} \\
+$\Delta_n$, $\Delta^\circ_n$ & the probability simplex $\distmonad(n)$ of distributions on $n$, and its positive distributions & \cref{eqn.softmax} \\
+$\softmax_n$ & softmax, $\rr^n\to\Delta_n$, sending $x$ to $\bigl(e^{x_i}/\textstyle\sum_j e^{x_j}\bigr)_i$ & \cref{eqn.softmax} \\
+$(R,T)$, $X\to T(i,j)$ & a kernel theory and a kernel from $i$ to $j$, a smooth map from the parameter space $X$ to the space of $T$-matrices over $R$. For the full theory $T=\finset_R\op$, this is an $R$-kernel & \cref{def.kernel_theory} \\
+% waiting for a definition: Ch 5's messages and cones were cut with sec.model_languages (2026-11-16, 716f2910; text in
+% notes/archive/ch5-languages-of-models-2026-11-16.tex), and these are still written in Ch 5's team-and-manager passage
+%$\msgs$, $\msgfun$ & the message space $\vals\times\rr$ of a vector space $\vals$, and the functor $\msgfun=\spanfun\circ\conefun\colon\aff\to\vect$, left adjoint to the inclusion & \cref{def.message_space}, \cref{prop.message_cone} \\
+%$\aff$ & vector spaces with affine maps & \cref{prop.affine_maps} \\
+%$\msg$, $\wt$, $\valmap$ & a value sent with weight $1$, the weight, and the value of a positive message & \cref{def.message_space} \\
+$\cmon$ & commutative monoids and monoid homomorphisms & \cref{cor.arr_over_functor_classes} \\
+$\subdistmonad$ & the finite-subdistribution monad on sets, and on sets over $\tt$ one fiber at a time; $\subdistmonad(X)\cong\distmonad(X+1)$, with the extra point carrying the missing share & \cref{sec.voiced_networks} \\
+$\vnetcat$, $(M,\bar v)$, $\delta_j$ & voiced networks for $\vals\colon\tt\to\vect$: typed finite sets; a morphism is a type-respecting $J\times I$ matrix with row sums at most $1$ (a map of the opposite Kleisli category of $\subdistmonad$) and a constant $\bar v_j$ at each listener, zero when row $j$ sums to $1$; $\delta_j=1-\sum_iM_{ji}$ is the voice share & \cref{def.voiced_network} \\
+$\voicefun$ & the value functor $\vnetcat\to\mfd$: $I\mapsto\vals^I$, $(M,\bar v)\mapsto(v\mapsto\vals^Mv+\bar v)$ & \cref{prop.voiced_networks} \\
+$\mutefun$ & the inclusion $(\finset_{/\tt})_\distmonad\op\to\vnetcat$ of voiceless networks, adding the voice $0$ & \cref{prop.voiced_networks} \\
+% waiting for a compiled definition: neither label below is in the book since the Ch 4 rewrite (7976ecc4, 2026-11-07)
+%$\netcat_{\mathbb T}$, ${\vnetcat}_{\mathbb T}$, $\attop_{\mathbb T}$ & causal networks between timed finite sets, a listener hearing only what was said no later than its own time; the voiced version; the causal attention arrangements & \cref{prop.causal_networks}, \cref{sec.attention_suboperads} \\
+% waiting for a compiled definition (the 2026-11-21 sweep, cda95849): the rows below to \quadr name terms and labels of the attention operad, which no built chapter defines since the Ch 4 rewrite
+%$\attint_{\vals}$, $\attint$ & the attention interface $\binom{\vals}{\vals}$ of a vector space $\vals$; bare when $\vals$ is fixed & \cref{sec.attention_data} \\
+%$P_{ij}(q)$, $T_{ij}(q)$, $\bar v_i(q)$ & an attention arrangement's proportions, transfer maps $P_{ij}(q)\id$ and voice constants at the configuration $q$; box $i$ hears box $j$, the index $0$ the external box, $P_{00}=0$ & \cref{def.attention_arrangement} \\
+%$T_{ij}$, $T_{ij}(q,m)$ & an attention arrangement's transfer maps; a transfer map's value at the configuration $q$ on the message $m$ & \cref{def.attention_arrangement} \\
+%$\voice$, $T_{i\voice}$ & the attention arrangement itself as one more sender, of value space $1$, always sending $\msg(\voice)$; the transfer map out of it, what the arrangement itself says to box $i$ & \cref{def.attention_arrangement} \\
+%$\attop$, $\attop_{\vals}$ & the attention operad, whose objects are the vector spaces; its full suboperad on the one object $\vals$ (subscript omitted when fixed) & \cref{prop.attention_operad} \\
+%$\msgfun^{\otimes2}$, $\msg^{\otimes2}$, $M_\varphi$ & the functor $X\mapsto\msgfun(X)\otimes\msgfun(X)$ on $\aff$; the function $x\mapsto\msg(x)\otimes\msg(x)$; the space of messages of an attention arrangement $\varphi$ & \cref{def.quadratic_attention} \\
+%$\attop^{\quadr}$, $\ell$ & the quadratic-cost attention arrangements, whose cost function at $q$ is $\ell_q\circ\msg^{\otimes2}$ & \cref{def.quadratic_attention,prop.quadratic_suboperad} \\
+$\addrop$, $\Phi_1$ & the symmetric monoidal category of addressing arrangements over $\widehat{\voicefun}$, also denoting its underlying operad; the induced one-round map into $\imc$ & \cref{def.addressed_arrangement,thm.arr_over_functor} \\
+$\maskop(\rankposet)$ & the symmetric monoidal category $\imc_{\widehat{\voicefun}\circ\Pi_\rankposet}$ of addressing arrangements whose transfers respect precedence in $\rankposet$, with its faithful functor to $\addrop$ & \cref{eqn.precedence_arr_functor} \\
+$\addrnet^+$; $\sharefun_O$, $\mu$ & the symmetric monoidal wide subcategory of $\addrnet$ whose morphisms hear every port; the faithful lax symmetric monoidal functor $\addrnet^+\to\Lens{\addrnet}$, shares in $\rrpos$, returning shares by transpose and passing through the finite typed observation ports $O$; its monoidal comparison, which separates shares and copies observations & \cref{prop.share_functor,eqn.share_comparison} \\
+$\sharefun$, $\teamifc$; $\gamma$, $y$; $M(a)_i$ & the induced team transfer at $O=\{t\}$ and its interface $\teamifc=\binom{(\rrpos,\{t\})}{(A,\{t\})}$; a box\textquotesingle s share and outcome; a team\textquotesingle s trust-level in member $i$ & \cref{eqn.share_specialization} \\
+$\teamop(A)$; $\mathit{MC}$, $\mathit{MC}_\varphi$; $K$, $w_k$ & the suboperad of teams of $\addrop$, transfers through $\sharefun$, whose $0$-ary operations are the experts; the fixed marginal cost of a prediction, and a team's marginal cost, the trust-weighted sum over its own guesses; a team's own guesses & \cref{def.experts,prop.experts_nest} \\
+% \addrint is used in no built chapter; Ch 4's eqn.addressed_box no longer prints it (the 2026-11-21 sweep, cda95849)
+%$\addrint_c$ & the box of a transceiver $c$, a pair of objects of $\addrnet$ & \cref{eqn.addressed_box} \\
+$P_{is,jt}(q,z)$, $\bar v_{is}(q,z)$ & an addressed arrangement's proportions and voice constants, which are read off the configuration and the addresses & \cref{def.addressed_arrangement} \\
+$S_c$, $A_c$ & the address and values a transceiver $c$ can send, and the values it can hear, in one round & \cref{sec.strategies} \\
+$[L]$, $\cat C^{[L]}$, $V^{[L]}$ & the rounds $0,\ldots,L$; the product of $L+1$ copies of $\cat C$; the functor $(X_\ell)_\ell\mapsto\prod_\ell V(X_\ell)$ & \cref{prop.rounds_power} \\
+$\addrop[{[L]}]$ & the operad of multi-round addressed arrangements over $L$ extra rounds & \cref{def.multiround_arrangement} \\
+% \stratop's definition is in Ch 7, not built (the 2026-11-21 sweep, cda95849)
+%$\stratop$, $\Phi^{\mathrm{fin}}_{L+1}$ & the operad of finitely parametrized strategy families over a transceiver, its operations the pairs $(\varphi,\pi)$; its operad functor into $\imc$ over $L$ extra rounds & \cref{prop.rounds_operad} \\
+$B^L_{(c,\Theta,g)}$ & the interface of a strategy family over $L$ extra rounds, $\binom{(A_c^+)^{\,L+1}}{S_c^+\times\Theta}$ & \cref{prop.rounds_operad} \\
+$Q_{\mathrm{head}}$, $q=(\Wqry,\Wkey,W_V,W_O)$ & the parameter space of one head with its output projection, and a configuration & \cref{eqn.head_parameter_space} \\
+$x_i^\ell$, $r^\ell$, $\operatorname{FFN}$, $\operatorname{LN}_1$, $\operatorname{LN}_2$, $\varphi_n$ & a token's stream at round $\ell$; layer $\ell$'s feed-forward and layer-normalization weights, told to every token; those maps; the transformer operation on $n$ tokens & \cref{def.token}, \cref{sec.transformer} \\
+\end{longtable}
+\endgroup
+
+\end{document}

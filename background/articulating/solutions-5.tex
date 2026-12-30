@@ -1,0 +1,53 @@
+% GENERATED at every typeset from the solution environments in the chapter file; an edit made here is lost. Each solution's first line names the file and line to edit.
+\begin{Sol}{5.1.6}
+% Edit this solution in 5-polynomial-semantics.tex, line 87.
+\begin{enumerate}[label=(\alph*)]
+	\item A 1-form on $\rr$ assigns to each $t:\rr$ a covector at $t$, which is a number $a(t)$ times $dt$, and $a$ is smooth. The pullback of $a(t)\,dt$ along $g$ at $t$ is $(\tang_tg)^\top$ applied to $a(g(t))\,dt$, and $\tang_tg$ is multiplication by $g'(t)$, so the pullback is $a(g(t))\,g'(t)\,dt$.
+	\item A map $\alpha\colon M\to\Omega$ assigns to each plot $\phi\colon\rr^n\to M$ a 1-form $\alpha(\phi)$ on $\rr^n$, with $\alpha(\phi\circ g)=g^*\alpha(\phi)$. Given a 1-form $\omega$ on $M$, the assignment $\phi\mapsto\phi^*\omega$ is such a map, since $(\phi\circ g)^*\omega=g^*\phi^*\omega$ by the chain rule \eqref{eqn.chain_rule}. Conversely, given $\alpha$, define $\omega$ at a point $m$ by choosing a plot $\phi\colon\rr^n\to M$ that is a diffeomorphism onto a neighborhood of $m$ with $\phi(t)=m$, and taking $\omega_m$ to be the covector with $(\tang_t\phi)^\top(\omega_m)=(\alpha(\phi))_t$, which exists and is unique because $\tang_t\phi$ is invertible. Another such plot $\phi'$ agrees near $m$ with $\phi\circ g$ for a diffeomorphism $g$ between open subsets, and, reading plots on open subsets through the gluing condition of \cref{def.smoothset}, $\alpha(\phi')=g^*\alpha(\phi)$ there, which gives the same covector at $m$; so $\omega$ is well defined, and it is smooth because $\phi^*\omega=\alpha(\phi)$ is. The two constructions are inverse to each other.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{5.1.12}
+% Edit this solution in 5-polynomial-semantics.tex, line 163.
+\begin{enumerate}[label=(\alph*)]
+	\item A map of polynomials $\cot(X)\to\cot(Y)$ consists of a map of smooth sets $X\to Y$ on positions and, for each position $x$, a map from the covectors at its image to the covectors at $x$, varying smoothly with $x$; that is, a map $X\times_Y\tang^*Y\to\tang^*X$ over $X$, the left map of the pullback square in \cref{def.poly_map}. For $\cot(f)$ the map on positions is $f$, and the backward map sends a covector $\eta$ at $f\circ x$ to the covector $\xi$ at $x$ whose component at each plot $z$ is $\eta_{f\circ z}$ restricted to $x\times_Xz$.
+	\item Write $\pi_k$ and $\pi_n$ for the projections of $x\times_Xz$ to $\rr^k$ and $\rr^n$, so that $x\circ \pi_k=z\circ \pi_n$. Applying $f$ gives $(f\circ x)\circ \pi_k=(f\circ z)\circ \pi_n$, so by the universal property of the pullback there is a unique map $\mathrm{in}$ making the diagram on the left commute:
+	\[%\label{eqn.cot_map_in}
+	\begin{tikzcd}[column sep=small]
+		x\times_Xz\ar[dr,hook,"\mathrm{in}"]\ar[drr,bend left=20,"\pi_n"]\ar[ddr,bend right=20,"\pi_k"']\\
+		&(f\circ x)\times_Y(f\circ z)\ar[r]\ar[d]\ar[dr,phantom,very near start,"\lrcorner"]&\rr^n\ar[d,"f\circ z"]\\
+		&\rr^k\ar[r,"f\circ x"']&Y
+	\end{tikzcd}
+	\qquad
+	\begin{tikzcd}[column sep=large]
+		x\times_Xz\ar[r,hook,"\mathrm{in}"]\ar[dr,"\pi_n"']\ar[rr,dashed,bend left=30,"\xi_z"] & (f\circ x)\times_Y(f\circ z)\ar[r,"\eta_{f\circ z}"]\ar[d] & \tang^*\rr^n\ar[dl]\\
+		& \rr^n
+	\end{tikzcd}
+	\]
+	A plot of $x\times_Xz$ is a pair $(w,v)$ of plots of $\rr^k$ and $\rr^n$ with $x\circ w=z\circ v$, and $\mathrm{in}$ sends it to the same pair, which satisfies $f\circ x\circ w=f\circ z\circ v$; so $\mathrm{in}$ is an inclusion. Since $\mathrm{in}$ commutes with the projections to $\rr^n$, composing with it sends the map $\eta_{f\circ z}$ over $\rr^n$ to a map over $\rr^n$, and the diagram on the right shows $\xi_z=\eta_{f\circ z}\circ\mathrm{in}$.
+	\item Let $g\colon\rr^m\to\rr^n$ be a smooth map, so that $z\circ g$ is a plot of $X$ and $f\circ z\circ g$ a plot of $Y$. The compatibility of $\eta$ at $g\colon(\rr^m,f\circ z\circ g)\to(\rr^n,f\circ z)$ says that at each point $(w,v)$ of $(f\circ x)\times_Y(f\circ z\circ g)$, a pair of $w:\rr^k$ and $v:\rr^m$ with $f(x(w))=f(z(g(v)))$, we have $\eta_{f\circ z\circ g}(w,v)=(\tang_vg)^\top\eta_{f\circ z}(w,g(v))$, by the reparameterization described in the footnote after the motivating diagram \eqref{eqn.cot_plot_motivation}. Restricting both sides to $x\times_X(z\circ g)$ gives $\xi_{z\circ g}(w,v)=(\tang_vg)^\top\xi_z(w,g(v))$, which is the compatibility of $\xi$ at $g$. The family $\xi$ also varies smoothly with $x$: for a smooth $h\colon\rr^{k'}\to\rr^k$, restricting along $h$ and then to $(x\circ h)\times_Xz$ is the same as restricting to $x\times_Xz$ and then along $h$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{5.1.19}
+% Edit this solution in 5-polynomial-semantics.tex, line 309.
+\begin{enumerate}[label=(\alph*)]
+	\item The positions are the points $q:\rr$, and the directions at $q$ are the covectors $\tang^*_q\rr\cong\rr$, each a number $\xi$.
+	\item The forward map sends $q$ to $q^2$. The backward map at $q$ sends a covector $\xi$ at $q^2$ to $(\tang_qf)^\top(\xi)=2q\,\xi$ at $q$, since $\tang_qf$ is multiplication by $f'(q)=2q$.
+	\item A position of the tensor is a pair $(q_1,q_2)$ of points of $\rr$, which is a point of $\rr^2$, and a direction at it is a pair $(\xi_1,\xi_2)$ of numbers, which is a covector at $(q_1,q_2)$ in $\rr^2$ by the cotangent space of a product \eqref{eqn.T_products}.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{5.1.20}
+% Edit this solution in 5-polynomial-semantics.tex, line 325.
+\begin{enumerate}[label=(\alph*)]
+	\item At a point of a manifold of dimension $0$ the tangent and cotangent spaces are $1$, so $\tang^*_\ell L=1$ has one element and $\cot(L)=\sum_{\ell:L}\yon^{1}\cong L\yon$.
+	\item A map $L\yon\to\yon$ has only one possible forward map and, at each letter, only one possible backward map $1\to1$, so $\ihom{L\yon,\yon}$ has one position; its directions there are the pairs $(\ell,*)$, that is, the letters, so it is $\yon^L$. The tensor $L\yon\otimes\yon^L$ has positions $L\times1=L$ and directions $1\times L=L$ at each, so it is $L\yon^L$.
+	\item A coalgebra on $L\yon$ is a set of states with a readout $S\to L$ and an update $u_s\colon1\to S$: it shows a letter and then moves to a next state without being told anything. A coalgebra on $\yon^L$ has one position, so it shows nothing, and an update $u_s\colon L\to S$: it is told a letter and moves. A coalgebra on $L\yon^L$ is a readout $S\to L$ and an update $S\times L\to S$: it shows a letter, is told a letter, and moves; it is a Moore machine with inputs and outputs in $L$~\cite[Def.~4.1]{niu2025polynomial}.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{5.3.5}
+% Edit this solution in 5-polynomial-semantics.tex, line 504.
+\begin{enumerate}[label=(\alph*)]
+	\item By \cref{def.box_polynomial}, $p_{\binom1S}=\cot(S)\otimes\ihom{\cot(1),\yon}$, and $\cot(1)\cong\yon$ by the strong monoidality of $\cot$, so $\ihom{\cot(1),\yon}\cong\ihom{\yon,\yon}\cong\yon$, which has one position and one direction; tensoring with it changes nothing.
+	\item The position is $(r(s),\alpha')$ where, by the external pushback \eqref{eqn.internalized_pushback} with $\alpha$ the only 1-form on $1$ and $\inpt\varphi$ constant, $\alpha'_x=(\omega_x)_{(s,x)}$: the value the box shows, and its pushback at each value that might arrive.
+	\item By the transferred load \eqref{eqn.internalized_load} the covector is $(\tang_sr)^\top(\xi)+(\omega_s)_{(s,x)}$, the term in $\alpha$ vanishing since $\inpt c=1$. This is the total inclination of \cref{sec.boxes}, the load-induced inclination plus its internal inclination, the covector that the step \eqref{eqn.one_step} feeds to the response function.
+\end{enumerate}
+\end{Sol}

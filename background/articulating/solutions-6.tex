@@ -1,0 +1,90 @@
+% GENERATED at every typeset from the solution environments in the chapter file; an edit made here is lost. Each solution's first line names the file and line to edit.
+\begin{Sol}{6.1.3}
+% Edit this solution in 6-behavior.tex, line 82.
+\begin{enumerate}[label=(\alph*)]
+ \item The readout $\rbar$ is smooth, and a load at the configuration $\rbar(q,\mom)=q$ is a covector $\load:\tang^*_q\rr$. The pair $(\mom/m,\load)$ is a vector in $\tang_{(q,\mom)}(\tang^*\rr)\cong\rr^2$ that depends smoothly on $(q,\mom)$ and $\load$, so the four pieces form an integrand. Its first component $\mom/m$ is the rate of change of the position, the frictionless mass's velocity, and its second component $\load$ is the rate of change of the momentum: the load on a mass is the force on it, and Newton's second law says a force is the rate of change of momentum.
+ \item They might mean that $v_{(q,\mom)}$ is a linear map from loads to vectors, as a response function of \cref{sec.boxes} is a linear map $\tang^*_sS\to \tang_sS$ at each state $s$. They are wrong on two counts. First, a response function goes from covectors to vectors at the same state $s$, whereas $v_{(q,\mom)}\colon\tang^*_q\rr\to\tang_{(q,\mom)}(\tang^*\rr)$ is across different spaces. Second, $v_{(q,\mom)}$ is linear only when $\mom=0$, since $v_{(q,\mom)}(0)=(\mom/m,0)$: a linear map sends the zero load to the zero vector. The vector $(\mom/m,0)$ is the one the exercise asks for, and it says that with no load, the momentum stays as it is and the position changes at velocity $\mom/m$. The frictionless mass slides on without being pushed.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{6.1.5}
+% Edit this solution in 6-behavior.tex, line 145.
+\begin{enumerate}[label=(\alph*)]
+ \item Fix $s:S$. The pairs $(\duration,\load)$ of a duration and a load at the look-ahead $r_{s,\duration}$ form the pullback of $\tang^*Q$ along the curve $r_{s,\blank}\colon[0,\infty)\to Q$, a vector bundle over the connected interval $[0,\infty)$. It is connected: each fiber is a vector space, connected to its zero, and the zero loads form a copy of $[0,\infty)$. The update restricted to it is continuous into the discrete space $S$, so it is constant, with the value $u_{s,0}(0)$ it takes at $(0,0)$.
+ \item By (a), the condition \eqref{eqn.zero_step}, that $u_{s,0}(\load)=s$ for every load $\load$, says exactly that $u_{s,0}(0)=s$ for every state $s$. Then by (a) again $u_{s,\duration}(\load)=s$ for every duration and load.
+ \item Its step of duration $\duration=0$ takes $s$ to $u_{s,0}(0)=s+1$ rather than to $s$, so it does not satisfy the zero-duration condition \eqref{eqn.zero_step}.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{6.1.18}
+% Edit this solution in 6-behavior.tex, line 553.
+\begin{enumerate}[label=(\alph*)]
+ \item Differentiating the cost gives $\load_1=\kappa(q_2-q_1)$ and $\load_2=\kappa(q_1-q_2)$. Returning these loads to the tangent
+responses, a solution $(q_1,\mom_1,q_2,\mom_2)\colon[0,\infty)\to\rr^4$ satisfies
+ \[
+  \dot q_1=\mom_1/m_1,\quad \dot\mom_1=\kappa(q_2-q_1),
+  \qquad
+  \dot q_2=\mom_2/m_2,\quad \dot\mom_2=\kappa(q_1-q_2).
+ \]
+ Equivalently, $m_1\ddot q_1=\kappa(q_2-q_1)$ and $m_2\ddot q_2=\kappa(q_1-q_2)$.
+ \item The two loads sum to zero, so
+$\dot\mom_1(\duration)+\dot\mom_2(\duration)=\load_1+\load_2=0$, with the loads that are read at $(q_1(\duration),q_2(\duration))$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{6.1.28}
+% Edit this solution in 6-behavior.tex, line 681.
+\begin{enumerate}[label=(\alph*)]
+ \item The maps of the coast-and-push integrator \eqref{eqn.coast_push} are smooth, since $\rbar$, $v$, $\zeroloadresponse$, and $\stepmap$ are. At duration zero $\tilde s=\hat s=s$, so the update is $s$ and the integrator is unital, with duration-zero look-ahead $\rbar(s)$. Take a section $\load_\duration$ of the loads along the look-ahead with $\load_0=\load$. At duration zero, the stepping map is the tangent-bundle projection, so varying its tangent-vector argument contributes only the motion of the base state. Its duration derivative is the supplied tangent vector by the stepping conditions \eqref{eqn.stepping_structure}. Thus at duration zero $\tilde s$ moves at $\alpha\zeroloadresponse(s)$, $\hat s$ moves at $\alpha\zeroloadresponse(s)+v_s(\load)-\zeroloadresponse(s)$, and the update moves at that plus $(1-\alpha)\zeroloadresponse(s)$, which is $v_s(\load)$. By the derivative formula \eqref{eqn.tangent_response}, the derivative of the integrator is $(Q,S,\rbar,v)$.
+ \item The zero-load vector is $\zeroloadresponse(q,\mom)=(\mom/m,0)$, so $\tilde s=(q+\alpha\duration\mom/m,\ \mom)$, and the push is $(\mom/m,\load)-(\mom/m,0)=(0,\load)$, so $\hat s=(q+\alpha\duration\mom/m,\ \mom')$ with $\mom'\coloneqq\mom+\duration\load$. Thus the look-ahead is $q+\alpha\duration\mom/m$ and the update is $\bigl(q+\alpha\duration\mom/m+(1-\alpha)\duration\mom'/m,\ \mom'\bigr)$. At $\alpha=1$ this is the frictionless mass \eqref{eqn.rod_mass_recall}, which is symplectic Euler, and at $\alpha=\tfrac12$ it is the leapfrog mass of \cref{ex.leapfrog}.
+ \item By the tensor of integrands \eqref{eqn.tangent_tensor} and product stepping structure \eqref{eqn.stepping_tensor}, the tangent response of a tensor at the zero load is the pair of the factors' responses at the zero load, so $\zeroloadresponse$ of a tensor is the pair of the factors' $\zeroloadresponse$. Hence $\tilde s$, $\hat s$, the look-ahead and the update are each computed factor by factor, which is the tensor of integrators \eqref{eqn.integrator_tensor}. The unit integrand has only one state, so its step is the trivial integrator $(1,1,!,!)$.
+ \item The integrators isomorphic to one of these steps contain the unit by (c), are closed under isomorphism by construction, and are closed under tensor since the tensor of two such integrators is isomorphic to the tensor of the steps, which by (c) is the step of a tensor. So \cref{cor.arr_over_functor_classes}, with every inclination field, gives a symmetric monoidal subcategory of $\imc$ with every interface as an object. It lies in $\imcu$, since by (a) the steps are unital and by \cref{prop.differentiation_functor} an integrator isomorphic to a unital one is unital. The same holds for the Euler integrator: its update on a tensor is the pair of the updates by the product stepping formula \eqref{eqn.stepping_tensor}, the Euler integrator of the unit integrand is the trivial integrator, and it is unital by \cref{prop.euler_derivative}.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{6.1.29}
+% Edit this solution in 6-behavior.tex, line 709.
+\begin{enumerate}[label=(\alph*)]
+ \item The formula $s/(1+\duration)$
+is smooth, and at $\duration=0$ it gives $s$, so the integrator is unital.
+Differentiating gives $-s/(1+\duration)^2$, so $v_s(0)=-s$.
+ \item Two duration-one steps take $s_0$ to $s_0/2$ and then to $s_0/4$. One duration-two step takes it to $s_0/3$. They agree only when $s_0=0$.
+ \item
+The differential equation is $v^\effort_s=v_s(0)=-s$, and its solution from $s_0$ is $s(\duration)=s_0e^{-\duration}$, since then $\dot s(\duration)=-s(\duration)$.
+At elapsed duration $2$ it gives $s_0e^{-2}$, different from both answers in (b) unless $s_0=0$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{6.2.8}
+% Edit this solution in 6-behavior.tex, line 993.
+\begin{enumerate}[label=(\alph*)]
+\item A state is fixed precisely when $\load=0$, since $\duration>0$, so condition (i) holds. Every state reads out zero, so no nonzero configuration is read out at a fixed state, and condition (ii) fails.
+\item Its output value must be zero. At rest the received load, its inward load, must also be zero. Thus $\restrel(\varphi)=\{(0,0)\}\subseteq \tang^*\rr$. It has dimension zero, whereas a Lagrangian subspace of $\tang^*\rr$ has dimension one. It is therefore not Lagrangian.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{6.2.12}
+% Edit this solution in 6-behavior.tex, line 1102.
+\begin{enumerate}[label=(\alph*)]
+\item The inclined coupling of $\varphi$ has a closed inclination field, so by \cref{prop.port_lagrangian}(ii) the pairing of its domain and codomain is zero on the two partial derivatives. That pairing is $-\portsymp_M+\portsymp_N$ plus the terms at $Q$. Those terms vanish, since each has a derivative of $\load_q$ as a factor and $\load_q$ is constantly $0$.
+\item By the criticality condition \eqref{eqn.rest_critical}, the rest relation of $\varphi$ consists of the port data of the points of $\portrel_\varphi$ with $\load_q=0$. So the families of (a) are the families of rest data, and by bilinearity the pairing vanishes on what is tangent to them.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{6.2.16}
+% Edit this solution in 6-behavior.tex, line 1220.
+\begin{enumerate}[label=(\alph*)]
+	\item The cost function is $\tfrac\kappa2q^2$, so $A=-\kappa$, and the kept energy is $\frac{\mom^2}{2m}+\frac\kappa2q\bigl(q+\duration\mom/m\bigr)$.
+	\item It is the quadratic form $\frac\kappa2q^2+\frac{\kappa\duration}{2m}q\mom+\frac1{2m}\mom^2$, which is positive at every nonzero state exactly when $\bigl(\frac{\kappa\duration}{2m}\bigr)^2<4\cdot\frac\kappa2\cdot\frac1{2m}$, that is, when $\duration^2\kappa/m<4$. So the kept energy bounds the run for these durations, the step that is ``not too big'' of \cref{sec.waves}.
+	\item The next two states are $(1,-3)$ and $(-8,21)$. The kept energy at $(1,0)$ is $\tfrac12$; at $(1,-3)$ it is $\tfrac92+\tfrac12(1)(1-9)=\tfrac12$; and at $(-8,21)$ it is $\tfrac{441}2+\tfrac12(-8)(-8+63)=\tfrac12$. It is kept, as \cref{thm.energy_ports} says at every duration, but the run grows: past the bound of (b) the form is not positive, so keeping it does not hold the state in.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{6.3.6}
+% Edit this solution in 6-behavior.tex, line 1360.
+\begin{enumerate}[label=(\alph*)]
+ \item The first has differential equation $\dot s=-s$, so waiting sends a state $s_0$ to $s_0e^{-\duration}$. The second has $\dot s=s$, so waiting sends a state $s_0$ to $s_0e^{\duration}$.
+ \item The function $h$ is its own inverse. For $s\neq0$ we have $h(se^{-\duration})=e^{\duration}/s=h(s)e^{\duration}$, and $h$ sends $0$ to $0$, which waiting fixes in both.
+ \item Let $h\colon\rr\to\rr$ be continuous and commute with waiting, so $h(se^{-\duration})=h(s)e^{\duration}$ for every $s$ and $\duration$. As $\duration$ grows, the left side tends to $h(0)$, so the right side stays bounded, which forces $h(s)=0$. So the only such function is $0$. A diffeomorphism is continuous and is not $0$, so by \cref{prop.closed_solutions} the two are different morphisms, although (b) shows they would be the same had we used sets rather than smooth sets.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{6.3.19}
+% Edit this solution in 6-behavior.tex, line 1593.
+\begin{enumerate}[label=(\alph*)]
+\item A mode has $\lambda\hat q=\hat\mom/m$ and $\lambda\hat\mom=\hat\load-\gamma\hat\mom/m$. The first gives $\hat\mom=m\lambda\hat q$, and then the second gives $\hat\load=(m\lambda^2+\gamma\lambda)\hat q$. So $R^\varphi_\lambda$ is the graph of $m\lambda^2+\gamma\lambda$: the stiffness of the mass $m$ plus the stiffness of a rod segment with heat capacity $\gamma$.
+\item As in \cref{ex.swing}, the total inclination $-\kappa\hat x+\hat\load$ equals $(m\lambda^2+\gamma\lambda)\hat x$, so the mode relation is $\hat\load=(m\lambda^2+\gamma\lambda+\kappa)\hat x$. At $\lambda=\mathrm i\nu_0$, the terms $-m\nu_0^2$ and $\kappa$ cancel, which leaves $\hat\load=\mathrm i\gamma\nu_0\hat x$. So a push of amplitude $1$ produces an amplitude $1/(\gamma\nu_0)$, large when the drag is small but finite.
+\item Yes. The coefficient of $\hat x$ at $\mathrm i\nu$ is $\kappa-m\nu^2+\mathrm i\gamma\nu$. For $\nu\neq0$ its imaginary part is nonzero, and for $\nu=0$ it is $\kappa>0$. So the coefficient is never $0$, the relation from load to value is a function at every imaginary rate, and each push has exactly one mode.
+\end{enumerate}
+\end{Sol}

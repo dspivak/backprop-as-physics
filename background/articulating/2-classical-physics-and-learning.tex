@@ -1,0 +1,1827 @@
+\documentclass[articulating]{subfiles}
+\begin{document}
+\ifSubfilesClassLoaded{\setcounter{chapter}{1}}{}
+\ifSubfilesClassLoaded{\settocdepth{subsection}}{}
+\ifSubfilesClassLoaded{\tableofcontents*}{}
+\Opensolutionfile{solutions}[solutions-2]
+
+%============================================================================%
+\chapter{Classical physics and learning}\label{ch.classical_physics_learning}
+%============================================================================%
+
+In this chapter, we work three examples by hand and lay out the basic structure of a fourth: two tanks of water joined by a pipe, a waterfall, or a pump (\cref{sec.two_tanks}); heat and waves propagating along a chain of masses joined by springs (\cref{sec.heat_waves}); a small neural network learning (\cref{sec.neural_network}); and a convection roll, i.e.\ a pattern in a fluid that lasts only while the fluid is heated from below (\cref{sec.convection}). In every one of them, each part sends a value forward, receives a load back, and moves by its response; \cref{sec.in_common} says what that shared calculation is.
+
+Why do we do this by hand, rather than just getting right into the overarching theory? First, so that you can check every number yourself: nothing is hidden in machinery you have not seen. Second, so that each general definition in \cref{ch.inclined_material_coupling} names something you have already seen calculated. Third, so that we have answers to check against: \cref{sec.imc_arrangements,sec.running} build these same examples again by wiring their parts together, and that construction is right only if it gives the results we calculate here.
+
+On the other hand, if at any point you feel like you ``get the idea'' and just want to move on to the general picture, all this will be revisited from a more consistent vantage point in \cref{sec.running}.
+
+%--------------------------------------------------------------------%
+\section{Getting from words to calculus}\label{sec.words_to_calculus}
+%--------------------------------------------------------------------%
+
+We begin with a review of what people usually mean by ``calculus'', that of Newton and Leibniz, which tracks the phenomenon of how relative changes through time or space look when we consider a particular point in space and time, like how a car moving down over hours has a velocity that we can read off right now. We then get to three terms: readout, inclination, and response.
+
+\subsection{The calculus of Newton and Leibniz}\label{sec.calculus_review}
+
+This book offers a calculus of its own, but it is built on the one people usually mean, that of Newton and Leibniz. \Cref{sec.calculus_review} fixes our notation for it; nothing in it is new.
+
+For most of the book, we work with finite-dimensional smooth real manifolds and smooth maps between them; later we will get to something called \emph{smooth sets}, but that's a long way off. A reader who prefers can take every manifold to be $\rr^n$, or an open subset of it; that won't steer you wrong in this chapter.
+A reader new to tangent and cotangent bundles can learn them from \cite{tu2011introduction}, or in more depth from \cite{lee2013smooth}. 
+For a manifold $M$, we write $\defineTerm{tang} M$ and $\tang^*M$ for its tangent and cotangent bundles. Given a point $m:M$,%
+\footnote{We write $a:A$ to say that $a$ is an element of $A$; see \cref{app.notation} for more of the book's other notation.} 
+we write $\tang_mM$ and $\tang^*_mM$ for the tangent space and cotangent space at $m$. A tangent vector at $m$ is an element $\dot m:\tang_mM$; a cotangent vector, or \emph{covector}, $\xi:\tang^*_mM$ is a linear map $\tang_mM\to\rr$, turning a vector at $m$ into a number.
+
+A tangent vector at a pair is a pair of vectors, and likewise for cotangent vectors, also called covectors:%
+\footnote{The category $\defineTerm{vect}$ of finite-dimensional vector spaces and linear maps has biproducts, meaning that its coproduct and product coincide. We denote that product by $V\times W$, rather than the usual $V\oplus W$, and we denote the one-point space by $1=\rr^0$, rather than the usual $0$. One reason is that many of the functors we use out of vector spaces, such as $\vect\to\mfd$ and $\vect\to\defineTerm{setcat}$, which send a vector space to its underlying smooth manifold and to its underlying set, preserve products, but not coproducts, so using $\times$ makes that preservation clearer. Another is that we will often work with affine maps between vector spaces---there being an identity-on-objects functor $\vect\to\aff$ into the category $\defineTerm{aff}$ of finite-dimensional vector spaces and affine maps---and $1$ is still terminal in $\aff$ but not initial, so since we want to use the same names, $1$ is better.}
+\begin{equation}\label{eqn.T_products}
+\tang_{(m,n)}(M\times N)\cong \tang_mM\times \tang_nN
+\qqand
+\tang^*_{(m,n)}(M\times N)\cong \tang^*_mM\times \tang^*_nN.
+\end{equation}
+
+For a smooth map $f\colon M\to N$, write $\tang f\colon \tang M\to \tang N$ for the \emph{tangent map}, and
+\[%\label{eqn.tangent_map_transpose}
+\tang_m f\colon \tang_mM\to \tang_{f(m)}N
+\qqand
+(\tang_m f)^\top\colon \tang^*_{f(m)}N\to \tang^*_mM
+\]
+for the \emph{differential at $m$}, which sends a vector at $m$ to a vector at $f(m)$, and its \emph{transpose}, which carries a covector at $f(m)$ back to a covector at $m$: $(\tang_mf)^\top(\xi)\coloneqq\xi\circ \tang_mf$.\footnote{What we denote $\tang_mf$ is often denoted $Df_m$.}
+The \emph{chain rule} says that for a second smooth map $g\colon N\to P$,
+\begin{equation}\label{eqn.chain_rule}
+\tang_m(g\circ f)=\tang_{f(m)}g\circ \tang_mf
+\qqand
+\bigl(\tang_m(g\circ f)\bigr)^\top=(\tang_mf)^\top\circ(\tang_{f(m)}g)^\top;
+\end{equation}
+i.e.\ differentials compose forward, and their transposes compose backward. That is, $\tang\colon\mfd\to\mfd$ is a functor on the category $\defineTerm{mfd}$ of manifolds and smooth maps: $\tang(g\circ f)=\tang g\circ\tang f$ and $\tang(\id_M)=\id_{\tang M}$.
+
+A smooth map $f\colon M\to N$ is a \emph{submersion} if every $\tang_mf$ is surjective, i.e.\ an epimorphism in $\vect$. Then the preimage $f^{-1}(S)$ of an embedded submanifold $S\subseteq N$ is an embedded submanifold, the pullback of $S\inj N$ along $f$ in $\mfd$.
+
+On a finite-dimensional real vector space $Q$, such as $\rr^n$, the standard global chart gives linear isomorphisms
+\begin{equation}\label{eqn.tangent_vec}
+\tang_qQ\cong Q
+\qqand
+\tang^*_qQ\cong Q^*
+\end{equation}
+at every point $q:Q$, and we use these identifications throughout, often without comment. On $\rr^n$, a tangent vector $\dot q$ is a column of $n$ numbers, a covector $\xi$ is a row of $n$ numbers, and the covector applied to the vector is their matrix product, a single number $\xi\dot q:\rr$. For a smooth map $f\colon\rr^n\to\rr^{n'}$, $\tang_qf$ is the $n'\times n$ matrix of partial derivatives of $f$ at $q$, whose transpose is $(\tang_qf)^\top$. Assembling these over all $q$,
+\begin{equation}\label{eqn.TT_def}
+\tang Q\cong Q\times Q
+\qqand
+\tang^*Q\cong Q\times Q^*,
+\end{equation}
+so the tangent and cotangent bundles of a vector space are again vector spaces. We also use the identification
+\begin{equation}\label{eqn.canonical_dual_sum}
+(Q\times Q^*)^*\cong Q^*\times Q,
+\quad
+\lambda\leftrightarrow(\xi,q)
+\quad\text{where}\quad
+\lambda(q',\xi')\coloneqq\xi(q')+\xi'(q).
+\end{equation}
+
+When the codomain is $\rr$, the transpose of the differential of $U\colon M\to\rr$, applied to the number $+1$, gives a covector at each point; we refer to it as the \emph{differential} of $U$:
+\begin{equation}\label{eqn.differential}
+dU\colon M\to \tang^*M,
+\qquad
+dU_m\coloneqq(\tang_mU)^\top(+1):\tang^*_mM.
+\end{equation}
+Equivalently, $dU_m(\dot m)=(\tang_mU)(\dot m)$ for $\dot m:\tang_mM$. When $M=Q$ is a vector space, we regard $dU_q$ as an element of $Q^*$ by the identification of cotangent spaces \eqref{eqn.tangent_vec}.
+Its negative, $-dU$, is the way $U$ makes a state inclined to move, i.e.\ downhill. At $m$ it is $(\tang_mU)^\top(-1)$, the transposed matrix of partial derivatives applied to $-1$; on $\rr^n$ it is the row $(-\partial_{m_1}U,\dots,-\partial_{m_n}U)$, whose entries say how fast $U$ falls along each coordinate.
+
+More generally, we refer to a function $\omega\colon M\to \tang^*M$ that picks a covector $\omega_m:\tang^*_mM$ at each point $m:M$ as a \emph{1-form} on $M$.
+We denote the commutative group of 1-forms on $M$ by $\defineTerm{oneforms}(M)$, where $0$ is the 1-form that picks the zero covector at every point, and the sum of two 1-forms is taken pointwise, $(\omega+\omega')_m\coloneqq\omega_m+\omega'_m$, as is the negative, $(-\omega)_m\coloneqq-\omega_m$.
+
+The differential $dU$ is a 1-form, but not every 1-form is the differential of some $U$; the 1-form $\omega$ is called \emph{exact} iff it is the differential of something $\omega=dU$. The waterfall of \cref{sec.waterfall} will give an example that is not exact.
+
+The tangent and cotangent bundles are examples of \emph{vector bundles}. A vector bundle over a manifold $M$ is a smooth map $\pi\colon E\to M$ whose \emph{fiber} $E_m\coloneqq\pi^{-1}(m)$ over each point $m:M$ has the structure of a finite-dimensional real vector space, and which is \emph{locally trivial}: for each point of $M$ there exists an open neighborhood $U$ over which $E$ is diffeomorphic to the product of $U$ with some $\rr^n$
+\[%\label{eqn.local_trivialization}
+\begin{tikzcd}
+	U\times\rr^n\ar[r]\ar[d]&E\ar[d,"\pi"]\\
+	U\ar[r, "\text{open}"']&M\ar[ul, phantom, very near end, "\lrcorner"]
+\end{tikzcd}
+\] 
+where the top map is linear on each fiber, i.e.\ respects $0$ and $+$ as a map $\rr^n\to E_u$ for each point $u:U$. The top map is called a \emph{trivialization} over $U$. Coordinate charts defining $M$ near $m$ induce a trivialization for the tangent and cotangent bundles $\tang M$ and $\tang^*M$, whose fibers are $\tang_mM$ and $\tang^*_mM$. 
+
+A \emph{section} of a vector bundle $E$ is a smooth map $e\colon M\to E$ with $e_m:E_m$ for every $m:M$. For example, a 1-form on $M$ is a section of $\tang^*M$. For a smooth map $f\colon N\to M$, the \emph{pullback} $f^*E\to N$ shown here
+\[%\label{eqn.vector_bundle_pullback}
+\begin{tikzcd}
+	f^*(E)\ar[d]\ar[r]&E\ar[d]\\
+	N\ar[r, "f"']&M\ar[ul, phantom, very near end, "\lrcorner"]
+\end{tikzcd}
+\]
+is also a vector bundle; its points are the pairs $(n,e)$ with $n:N$ and $e:E_{f(n)}$, and a trivialization of $E$ near $f(n)$ induces one of $f^*(E)$ near $n$. By the universal property of pullbacks, a section $e$ of $E\to M$ induces a unique section of $f^*E\to N$, namely $n\mapsto e_{f(n)}$.
+
+A smooth map $f\colon M\to N$ carries a 1-form on $N$ back to a 1-form on $M$, its \emph{pullback} along $f$,
+\begin{equation}\label{eqn.pullback}
+f^*\colon\oneforms(N)\to\oneforms(M),
+\qquad
+(f^*\omega)_m\coloneqq(\tang_mf)^\top\bigl(\omega_{f(m)}\bigr),
+\end{equation}
+by the transpose of the differential. Pullback respects sums and sends $0$ to $0$, and the chain rule \eqref{eqn.chain_rule} gives $(f\circ g)^*=g^*\circ f^*$ for $g\colon L\to M$.
+
+For a smooth map $f\colon M\times N\to P$ and a point $(m,n):M\times N$, we write
+\begin{equation}\label{eqn.partial_differential}
+\partial_mf\coloneqq \tang_m\bigl(f(\blank,n)\bigr)\colon \tang_mM\to \tang_{f(m,n)}P
+\end{equation}
+for the differential at $m$ of $f(\blank,n)\colon M\to P$, and similarly in any factor of a finite product: the subscript names the point at which we differentiate, and every other argument is held fixed.
+By the splitting of the tangent spaces of a product \eqref{eqn.T_products} and linearity, the differential at a pair is the sum of these,
+\begin{equation}\label{eqn.partial_differentials}
+\tang_{(m,n)}f(\dot m,\dot n)=\partial_mf(\dot m)+\partial_nf(\dot n).
+\end{equation}
+A curve $c\colon I\to M$ is a smooth map from an interval $I\subseteq\rr$, with one-sided derivatives at an endpoint such as $0$ in $[0,\infty)$. Each tangent space of $I$ is $\rr$, so $\tang I$ has the unit-speed section $1\colon I\to\tang I$, and the \emph{derivative} of $c$ is the composite $\dot c\coloneqq\tang c\circ1\colon I\to\tang M$:
+\begin{equation}\label{eqn.curve_derivative}
+\begin{tikzcd}[row sep=large, column sep=large]
+\tang I\ar[r,"\tang c"]\ar[d] & \tang M\ar[d]\\
+I\ar[u,bend left=35,"1"]\ar[ur,"\dot c" description]\ar[r,"c"'] & M
+\end{tikzcd}
+\end{equation}
+So $\dot c(t)=\tang_tc(1):\tang_{c(t)}M$, and we also write $\left.\frac{d}{dt}c(t)\right|_{t=0}\coloneqq\dot c(0)$.
+
+We say that a 1-form $\omega$ on $\rr^n$, with components $\omega_i\colon\rr^n\to\rr$ at the point $m=(m_1,\dots,m_n)$, is \emph{closed} if $\partial_{m_j}\omega_i=\partial_{m_i}\omega_j$ for all $i$ and $j$.
+
+\begin{proposition}\label{prop.closed}
+Let $k\colon\rr^n\to\rr$ be smooth. Let $\omega\coloneqq dk$ be its differential, and for each $1\leq i\leq n$, let $\omega_i\colon\rr^n\to\rr$ be the $i$th component. Then $\omega$ is closed: for all $i$ and $j$,
+\[%\label{eqn.mixed_partials}
+\partial_{m_j}\omega_i=\partial_{m_i}\omega_j.
+\]
+\end{proposition}
+\begin{proof}
+The $i$th component of the 1-form is given by $\omega_i(m)\coloneqq\partial_{m_i}k$ at each point $m=(m_1,\dots,m_n):\rr^n$. Both sides of the displayed equation are the mixed second partial derivative of $k$ with respect to $m_i$ and $m_j$, taken in the two orders, and these two always agree.
+\end{proof}
+
+We never write $f'$ for a derivative. A prime marks a symbol as analogous to the unprimed one, $\xi'$ a second covector; for a state, $s'$ is the state one step later.
+
+\begin{exercise}
+\label{exc.tank_differential}
+For a constant $A>0$, let $r\colon\rr\to\rr$ be given by $r(s)\coloneqq s/A$.
+\begin{enumerate}[label=(\alph*)]
+	\item Find the map $\tang_sr\colon \tang_s\rr\to \tang_{r(s)}\rr$. 
+	\item Find the map $(\tang_sr)^\top\colon \tang^*_{r(s)}\rr\to \tang^*_s\rr$.
+	\item These are both matrices; what are their dimensions (rows by columns)?
+	\item Write out the matrices.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item $\tang_sr\colon \tang_s\rr\to \tang_{r(s)}\rr$ multiplies a vector $\dot s$ by $1/A$.
+	\item $(\tang_sr)^\top\colon \tang^*_{r(s)}\rr\to \tang^*_s\rr$ sends a covector $\xi$ to $\xi\circ \tang_sr$, which sends $\dot s$ to $\xi\dot s/A$; so it multiplies $\xi$ by $1/A$.
+	\item Both are $1\times1$.
+	\item The matrices are $\tang_sr=\bigl(1/A\bigr)$ and $(\tang_sr)^\top=\bigl(1/A\bigr)$.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\begin{exercise}[Carrying a covector back]\label{exc.product_differential}
+Let $f\colon\rr^2\to\rr$ be given by multiplication, $f(m_1,m_2)\coloneqq m_1m_2$.
+\begin{enumerate}[label=(\alph*)]
+	\item Find the map $\tang_{(m_1,m_2)}f\colon \tang_{(m_1,m_2)}\rr^2\to \tang_{m_1m_2}\rr$.
+	\item Find the map $(\tang_{(m_1,m_2)}f)^\top\colon \tang^*_{m_1m_2}\rr\to \tang^*_{(m_1,m_2)}\rr^2$.
+	\item These are both matrices; what are their dimensions (rows by columns)?
+	\item Write out the matrices.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item $\tang_{(m_1,m_2)}f\colon \tang_{(m_1,m_2)}\rr^2\to \tang_{m_1m_2}\rr$ sends $(\dot m_1,\dot m_2)$ to $m_2\dot m_1+m_1\dot m_2$.
+	\item $(\tang_{(m_1,m_2)}f)^\top\colon \tang^*_{m_1m_2}\rr\to \tang^*_{(m_1,m_2)}\rr^2$ sends a covector $\xi$ to $\xi\circ \tang_{(m_1,m_2)}f$, which sends $(\dot m_1,\dot m_2)$ to $\xi(m_2\dot m_1+m_1\dot m_2)=(\xi m_2)\dot m_1+(\xi m_1)\dot m_2$; so it is the covector $(\xi m_2,\ \xi m_1)$.
+	\item $\tang_{(m_1,m_2)}f$ is $1\times2$ and its transpose is $2\times1$.
+	\item The matrices are $\tang_{(m_1,m_2)}f=\begin{pmatrix}m_2&m_1\end{pmatrix}$ and $(\tang_{(m_1,m_2)}f)^\top=\begin{pmatrix}m_2\\m_1\end{pmatrix}$; applied to $\xi$, the column gives $\begin{pmatrix}m_2\xi\\m_1\xi\end{pmatrix}$, the covector of (b) written as a column.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\begin{exercise}[The chain rule, backward]\label{exc.chain_backward}
+With $f$ as in \cref{exc.product_differential}, let $V\colon\rr\to\rr$ be given by $V(y)\coloneqq\tfrac12y^2$, and let $U\coloneqq V\circ f$.
+\begin{enumerate}[label=(\alph*)]
+	\item Compute $dU_{(m_1,m_2)}$ directly from $U(m_1,m_2)=\tfrac12m_1^2m_2^2$.
+	\item Compute $(\tang_{(m_1,m_2)}f)^\top\bigl(dV_{f(m_1,m_2)}\bigr)$.
+	\item \cref{eqn.chain_rule} says your answers to (a) and (b) must agree. Do they? If not, is there some reason that equation may not apply in this case? 
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The partial derivatives give the row $(m_1m_2^2,\ m_1^2m_2)$.
+	\item Since $dV_y=y$, we have $dV_{f(m_1,m_2)}=m_1m_2$, and by \cref{exc.product_differential} its image is $(m_1m_2\cdot m_2,\ m_1m_2\cdot m_1)$.
+	\item The chain rule always holds. Both are the row $(m_1m_2^2,\ m_1^2m_2)$. 
+They must agree because, writing $m\coloneqq(m_1,m_2)$, the definition of the differential \eqref{eqn.differential} gives $dU_m=(\tang_mU)^\top(+1)$, and by the chain rule \eqref{eqn.chain_rule} this is $(\tang_mf)^\top\bigl((\tang_{f(m)}V)^\top(+1)\bigr)=(\tang_mf)^\top\bigl(dV_{f(m)}\bigr)$, which is exactly the expression you computed in (b), as desired.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+\label{exc.pipe_partials}
+For a constant $\kappa>0$, let $V\colon\rr\times\rr\to\rr$ be given by $V(q_1,q_2)\coloneqq\tfrac\kappa2(q_1-q_2)^2$.
+\begin{enumerate}[label=(\alph*)]
+	\item Find the map $\partial_{q_1}V\colon \tang_{q_1}\rr\to \tang_{V(q_1,q_2)}\rr$.
+	\item Find the map $\partial_{q_2}V\colon \tang_{q_2}\rr\to \tang_{V(q_1,q_2)}\rr$.
+	\item Is each of them just multiplication by a number?
+	\item Add the two numbers of (c). What is special about the result?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item $\partial_{q_1}V$ multiplies a vector at $q_1$ by $\kappa(q_1-q_2)$.
+	\item $\partial_{q_2}V$ multiplies a vector at $q_2$ by $-\kappa(q_1-q_2)$.
+	\item Yes: each is a linear map $\rr\to\rr$, and every such map is multiplication by a number. 
+	\item The two numbers, $\kappa(q_1-q_2)$ and $-\kappa(q_1-q_2)$, add to $\kappa(q_1-q_2)-\kappa(q_1-q_2)$, which is special in that it is $0$. It happens because $V$ depends only on the difference $q_1-q_2$: raising both heights by the same amount does not change it. We will see later that this is why the pipe's two loads will be equal and opposite in \cref{sec.pipe}.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\subsection{Readout, inclination, response}\label{sec.boxes}
+
+Every example in this chapter is worked out from the same few pieces. Here we lay them out in general. If they seem abstract, read on: every section will give an example of them. You can return here to see the general shape.
+
+First off, each part, which fills a box, has a \emph{state}, which is what it keeps from one moment to the next. We write $S$ for the set of states the part can be in, so each state is some $s:S$. 
+
+The part then sends a \emph{value} forward out of each of its output ports, where that value is a function of the state, and at each of those ports a \emph{load} comes back from whatever the port is wired to. Writing
+$r\colon S\to Q$ for the part's \emph{readout}, where $Q$ is the set of values the part can send, the value it reads out at $s$ is $q\coloneqq r(s)$. At that point, write $\load:\tang^*_qQ$ for the load coming back, which is a covector at $q$. We refer to it as the \emph{received load} through that output port. When the value is a list of numbers $q=(q_1,\dots,q_m)$, i.e.\ when it lands in a product space $Q=Q_1\times\cdots\times Q_m$, the load coming back will be a row of numbers $\load=(\load_1,\dots,\load_m)$, one for each. In this book a load is just that, whatever comes back across an outgoing wire.
+
+The box containing a part may also have input ports, where values arrive; the part sends loads back along them. The tank of \cref{sec.one_tank} has no input ports, but the pipe of \cref{sec.pipe} will. We write $X$ for the set of values that can arrive, so the value arriving is some $x:X$; when the box has $n$ input ports, $X=X_1\times\cdots\times X_n$ is a product, and $x=(x_1,\dots,x_n)$ has one value $x_i:X_i$ at each port; when the box has no input ports, $X$ is a one-point space.
+
+A part may also have its own inclination field (\cref{sec.held_form}). It depends on the arriving value as well as on the state, so it is a 1-form $\effort$ on $S\times X$. A point $x:X$ determines the fiber inclusion $x\colon S\to S\times X$, $s'\mapsto(s',x)$, and a point $s:S$ determines the fiber inclusion $s\colon X\to S\times X$, $x'\mapsto(s,x')$. The pullbacks $x^*\effort$ and $s^*\effort$ are therefore 1-forms on $S$ and $X$, respectively \eqref{eqn.pullback}. Their values $x^*\effort_s$ and $s^*\effort_x$ are the two components of the covector $\effort_{(s,x)}$ \eqref{eqn.T_products}.
+
+We refer to $x^*\effort_s:\tang^*_sS$ as the part's \emph{internal inclination}, and to $s^*\effort_x:\tang^*_xX$ as its \emph{pushback}, or \emph{load pushed back} through its input ports, a row $(\effort_1,\dots,\effort_n)$ of covectors $\effort_i:\tang^*_{x_i}X_i$ \eqref{eqn.T_products}, the $i$th one being sent back along the $i$th input port.
+\begin{center}
+\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb port sep=13, bb port pad=.45, bb={2}{2}, part fill, minimum width=1.1cm] (b) {$\boxname{part}$};
+	\draw[ar, load={$\effort_1$}] ($(b_in1)+(-4.2,0)$) -- node[value label, pos=.6]{$x_1$} (b_in1);
+	\draw[ar, load={$\effort_n$}] ($(b_in2)+(-4.2,0)$) -- node[value label, pos=.6]{$x_n$} (b_in2);
+	\draw[ar, load={$\load_1$}] (b_out1) -- node[value label, pos=.65]{$q_1$} ++(4.2,0);
+	\draw[ar, load={$\load_m$}] (b_out2) -- node[value label, pos=.65]{$q_m$} ++(4.2,0);
+	\node at ($(b_in1)!.5!(b_in2)+(-2.1,.6)$) {$\vdots$};
+	\node at ($(b_out1)!.5!(b_out2)+(2.1,.6)$) {$\vdots$};
+\end{tikzpicture}
+\figcaption{A part. The values, in blue, are carried forward along the wires: \val{$x_1,\dots,x_n$} arrive at its input ports and \val{$q_1,\dots,q_m$} leave its output ports. The covectors, in red, are carried back along the same wires: the loads \frc{$\effort_1,\dots,\effort_n$} it pushes back through its input ports and the loads \frc{$\load_1,\dots,\load_m$} it receives through its output ports.}\label{fig.part_ports}
+\end{center}
+
+Often $\effort$ is \emph{exact}: it comes from a function $\objective\colon S\times X\to\rr$, which we can think of as a cost landscape, whose downhill slope is exactly
+$\effort\coloneqq-d\objective$. In this case, the internal inclination is the landscape's downhill slope along the state, $x^*\effort_s=-\partial_s\objective$, and the pushback is its downhill slope along the arriving value, $s^*\effort_x=-\partial_x\objective$ \eqref{eqn.partial_differential}.
+
+Not every $\effort$ is exact, and \cref{prop.closed} gives a quick way to rule out a cost function. When $S\times X$ is $\rr^d$, write the full field in coordinates $m_1,\dots,m_d$ as $\effort=\sum_{i=1}^d f_i\,dm_i$, with scalar coefficient functions $f_i\colon\rr^d\to\rr$. If $\partial_{m_j}f_i\neq\partial_{m_i}f_j$ for even one pair $i,j$, then no cost function gives $\effort$. The waterfall of \cref{sec.waterfall} is a part whose pushback cannot be coming from a cost function.
+
+In terms of ``order of operations'', it works like this. On each step every part first sends a value out of each of its output ports, and these values arrive at input ports. Then each part sends back along each input port its pushback at the value that arrived there, receives a load at each of its own output ports, adds it to its own internal inclination once it is carried back to its state, and updates its state accordingly. Note that a part does not wait for what arrives to settle how it will push back: in state $s$, the 1-form $s^*\effort$ on $X$ already gives its pushback $s^*\effort_x$ for every value $x$ that could arrive. It is one 1-form on the tuple of values received through all the input ports together, since the pushback at one port can depend on the values arriving at the others, as we'll see with the pipe in \cref{sec.pipe}.
+\begin{center}
+\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={0}{1}, part fill, minimum width=1.1cm, minimum height=.8cm] (b1) {$\boxname{part}_1$};
+	\node[bb={1}{0}, part fill, minimum width=1.1cm, minimum height=.8cm, right=4.2 of b1_out1] (b2) {$\boxname{part}_2$};
+	\draw[ar, load={$\load$}] (b1_out1) -- node[value label, pos=.65]{$q$} (b2_in1);
+\end{tikzpicture}
+\figcaption{Two parts. The value \val{$q$} that the first reads out is carried forward to the second, and the load \frc{$\load$} that the second pushes back through its input port at \val{$q$} is the load the first receives through its output port.}\label{fig.two_parts}
+\end{center}
+
+The part's \emph{total inclination} is its internal inclination plus the loads, as they're carried back to its state. The state shows the value $q=r(s)$ through its readout $r$, and a load $\load:\tang^*_qQ$ on that value falls back on the state through the transpose $(\tang_sr)^\top\colon \tang^*_qQ\to \tang^*_sS$; the covector $(\tang_sr)^\top(\load):\tang^*_sS$ it gives is the \emph{load-induced inclination} at the state.%
+\footnote{In a neural network, backpropagation computes each parameter's load-induced inclination, one part at a time, by the chain rule \eqref{eqn.chain_rule}; this is how it solves what machine learning calls the \emph{credit assignment} problem~\cite[\S III-D, p.~20]{minsky1961steps}. We work an example in \cref{sec.neural_network}.} So the total inclination at $s$ is
+\[%\label{eqn.total_inclination}
+x^*\effort_s+(\tang_sr)^\top(\load):\tang^*_sS.
+\]
+The part's \emph{response function} turns its total inclination into a vector at its state, its \emph{response}, and the state moves by it. In this chapter the response function will always be a linear map
+\[\defineTerm{sharpR}_s\colon \tang^*_sS\to \tang_sS\] 
+at each state, a number or a matrix: you can think of it like a learning rate, or as $\frac{1}{m}$ for a mass $m$: the larger the mass, the less it responds to an impulse.
+At the  moment, its state holds only a position, so the speed an impulse gives it is spent by the next step; in the next section \cref{sec.heat_waves}, we will let the state also hold momentum, so that the received change can last much longer.
+
+As alluded to above, the response function can also depend on the state $s$, hence the subscript $\sharpR_s$. Adding the resulting vector to $s$ by the identification of tangent spaces \eqref{eqn.tangent_vec}, one \emph{update} takes the state $s$ to the new state
+\begin{equation}\label{eqn.one_step}
+s'\coloneqq s+\sharpR_s\bigl(x^*\effort_s+(\tang_sr)^\top(\load)\bigr).
+\end{equation} 
+
+This step holds what the part receives fixed for one unit of time and updates its state once. That can be done by hand, and we'll be doing that sort of calculation repeatedly throughout this chapter. For a neural network learning in discrete steps (\cref{sec.neural_network}) it is the update itself; for water, which flows continuously, this is an approximation to what is better modeled as a differential equation. To get between them, one can shrink the time-step size to 0, something we will do in \cref{ch.behavior}, which gives the corresponding differential equation (\cref{prop.duration_tangent}).
+
+The update \eqref{eqn.one_step} is in some sense the master equation of the book. In every part, the state $s$ reads out values forward; values arrive at the part's input ports, and its inclination field sends pushbacks backward along them; loads arrive at its output ports; and then the state responds by updating like this. We will see this equation again in \cref{sec.open_running}, as the update of an open arrangement \eqref{eqn.open_step}, where it is generalized to a setting where a step may have any duration.
+
+\begin{exercise}
+\label{exc.one_step}
+Suppose a part has states $S\coloneqq\rr$, one input port with $X\coloneqq\rr$, and one output port with $Q\coloneqq\rr$. Its readout is given by $r(s)\coloneqq2s$, its cost function by $\objective(s,x)\coloneqq\tfrac12(s-x)^2$, and its response function by $\sharpR_s(\xi')\coloneqq\tfrac12\xi'$. Throughout, its state is $s=1$, the value arriving at its input is $x=3$, and the load coming back at its output is $\load=2$.
+\[%\label{eqn.one_step_example}
+\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={1}{1}, part fill, minimum width=1.1cm] (b) {$\boxname{part}$};
+	\draw[ar, load={$s^*\effort_x$}] ($(b_in1)+(-2.5,0)$) -- node[value label, pos=.6]{$x$} (b_in1);
+	\draw[ar, string decoration pos=.2, load={$\load$}] (b_out1) -- node[value label, pos=.62]{$q=2s$} ++(4.5,0);
+\end{tikzpicture}
+\]
+\begin{enumerate}[label=(\alph*)]
+	\item Find the internal inclination $x^*\effort_s$ and the pushback $s^*\effort_x$.
+	\item Find $(\tang_sr)^\top(\load)$ and the total inclination.
+	\item Find the new state $s'$.
+	\item Which load at the output, in place of $\load=2$, would leave the state where it is?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The internal inclination is $x^*\effort_s=-\partial_s\objective=x-s=2$, and the pushback is $s^*\effort_x=-\partial_x\objective=s-x=-2$: the part leans toward the value arriving, and its pushback pulls that value toward its state.
+	\item The transpose $(\tang_sr)^\top$ multiplies by $2$, so the load-induced inclination is $(\tang_sr)^\top(\load)=4$, and the total inclination is $2+4=6$.
+	\item By the general update \eqref{eqn.one_step}, the new state is $s'=1+\tfrac12\cdot6=4$.
+	\item The state stays where it is exactly when the total inclination is $0$, that is, when $2+2\load=0$; so the load is $\load=-1$.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+%---------------------------------------------------%
+\section{Pipes vs.\ waterfalls}\label{sec.two_tanks}
+%---------------------------------------------------%
+
+Our first source of examples will be water in tanks. We start with one tank by itself (\cref{sec.one_tank}), and then connect two tanks in three ways: by a pipe (\cref{sec.pipe}), by a waterfall (\cref{sec.waterfall}), and by a pump (\cref{sec.pump}).
+The two tanks and the wiring are the same each time; what changes is the part connecting them, which receives the two tanks' pressures and returns a flow to each. 
+
+Through a pipe, the levels even out and come to rest. Over a waterfall, the lower tank fills from the upper, but the upper tank never feels the lower. And with a pump, water moves at a fixed rate regardless of the levels, so neither tank feels the other. In each case we compute the updates by hand, using an equation like the general update \eqref{eqn.one_step}.
+
+\subsection{One tank}\label{sec.one_tank}
+
+Our first example will be a tank of water with straight walls, of cross-sectional area $A$, and an opening at its base. 
+\[%\label{eqn.tank_picture}
+\begin{tikzpicture}[font=\scriptsize, baseline=(current bounding box.center)]
+	\fill[water] (0,0) rectangle (1,1.2);
+	\fill[water] (1,.05) rectangle (1.35,.22);
+	\draw[wall] (0,1.7) -- (0,0) -- (1,0) -- (1,.05) -- (1.35,.05);
+	\draw[wall] (1,1.7) -- (1,.22) -- (1.35,.22);
+	\draw[->, >=Stealth, thin, valuecolor] (1.45,.37) -- node[above=-1pt, font=\small]{\val{$q$}} (2.05,.37);
+	\draw[<-, >=Stealth, thin, loadcolor] (1.45,-.1) -- node[below=-1pt]{\frc{$\load$}} (2.05,-.1);
+	\node at (.5,.6) {area $A$};
+	\node[below] at (.5,0) {$\boxname{tank}$};
+\end{tikzpicture}
+\]
+The pressure $q$ of the tank is a value that it reports to the outside world. Any place that the report reaches is able to send a load backwards along the very same wire, which in turn inclines the tank's state to change.
+
+In our theory, we'll model the tank as a part filling a box whose only port corresponds to that opening, like this:
+\[%\label{eqn.tank_box}
+\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={0}{1}, matter fill, minimum width=1.1cm, align=center] (t) {$\boxname{tank}$\\[-1pt]{\tiny $A$}};
+	\draw[ar, load={$\load$}] (t_out1) -- node[value label, pos=.6]{$q$} ++(2.5,0);
+\end{tikzpicture}
+\]
+
+The tank's state is the volume $s$ of water in it. The value it reads out is the pressure at its base; taking water's weight per unit volume to be $1$, this is the height of the water, $q\coloneqq s/A$. What comes back at the port is a flow $\load$, the volume of water entering through the opening per unit of time, negative when water leaves.\footnote{In this book a load is whatever comes backwards along a wire: here a flow, and for the masses of \cref{sec.waves} a force.}
+Its readout is $r(s)\coloneqq s/A$, so the flow induces the inclination $(\tang_sr)^\top(\load)=\load/A$ at its state (\cref{exc.tank_differential}); since it has no internal inclination, this is its total inclination.
+One might think a tank is inclined to lose its water, but it loses water only through its opening, and how much depends on what is on the other side: a pipe, a waterfall, or a cap. Whatever is there receives the pressure $q$ the tank sends out and returns the flow $\load$. For example, if it is capped, it keeps its water, so we should indeed think that a tank has no internal inclination.
+
+The tank's response function $\sharpR_s$ must turn this back into the volume that flowed in, so it multiplies by $A$. As in the general update \eqref{eqn.one_step}, after one step the volume is\footnote{Remember, primes like $s'$ never mean derivative in this book. They always mean ``related idea'', as how $s'$ is the next state after $s$.}
+\[%\label{eqn.tank_step} 
+s'\coloneqq s+A\cdot\frac{\load}{A}=s+\load. 
+\] 
+What flows in is added to the state. The detour through the inclination ($\load\overset{(\tang_sr)^\top}{\longmapsto}\load/A\overset{\sharpR_s}{\longmapsto}\load$) looks unnecessary here, since $A$ appears and cancels (see \cref{exc.tank_height}), but it is what lets the same procedure give the update of a tank of any shape (\cref{exc.tank_shape}) and, in \cref{sec.neural_network}, the update of a neural network, where the load-induced inclination is computed by the chain rule.
+
+\begin{exercise}
+\label{exc.tank_height} 
+Take the tank's state to be the height $q$ of its water rather than its volume.
+\begin{enumerate}[label=(\alph*)]
+	\item What is its readout, and what inclination does a flow $\load$ induce at its state?
+	\item What must its response function be for one update to add the volume $\load$?
+	\item Write the update \eqref{eqn.one_step} for this tank, and check
+that it agrees with $s'=s+\load$.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The readout is the identity, $r(q)\coloneqq q$, so the transpose of its differential sends $\load$ to $\load$.
+	\item The volume is $Aq$, so adding the volume $\load$ raises the height by $\load/A$: the response
+function
+multiplies by $1/A$.
+	\item The new height is $q'=q+\load/A$; multiplying by $A$ gives $Aq'=Aq+\load$, which is $s'=s+\load$. Here $A$ appears once, in the
+response function;
+with the volume as the state, it appeared twice and cancelled.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+\label{exc.tank_shape}
+Suppose the tank does not have straight walls: its cross-section at height $q$ has area $A(q)$, as shown here:
+\[%\label{eqn.tank_shape}
+\begin{tikzpicture}[font=\scriptsize, baseline=(current bounding box.center),
+	dim/.style={<->, >={Straight Barb[length=3pt,width=3.5pt]}, thin}]
+	\begin{scope}
+		\clip (-1.2,-.05) rectangle (1.2,1.5);
+		\fill[water]
+			plot[smooth, tension=.7] coordinates {(-.55,0) (-.62,.45) (-.9,1.05) (-.8,1.5) (-.5,1.95) (-.6,2.2)}
+			-- plot[smooth, tension=.7] coordinates {(.6,2.2) (.5,1.95) (.8,1.5) (.9,1.05) (.62,.45) (.55,0)}
+			-- cycle;
+	\end{scope}
+	\fill[water] (.5,0) rectangle (.95,.17);
+	\draw[wall]
+		plot[smooth, tension=.7] coordinates {(-.6,2.2) (-.5,1.95) (-.8,1.5) (-.9,1.05) (-.62,.45) (-.55,0)}
+		-- (.95,0);
+	\draw[wall] (.95,.17) -- (.575,.17)
+		-- plot[smooth, tension=.7] coordinates {(.575,.17) (.62,.45) (.9,1.05) (.8,1.5) (.5,1.95) (.6,2.2)};
+	\draw[->, >=Stealth, blue!50!black, thin] (1.05,.085) -- (1.4,.085);
+	\draw[dim, blue!50!black] (-.8,1.5) -- node[below=-1pt] {$A(q)$} (.8,1.5);
+	\draw[gray!60, dotted] (-.8,1.5) -- (-1.5,1.5);
+	\draw[gray!60, dotted] (-.55,0) -- (-1.5,0);
+	\draw[dim] (-1.4,0) -- node[left=-1pt] {$q$} (-1.4,1.5);
+\end{tikzpicture}
+\]
+The pressure at its base will be proportional to the height, so for simplicity we equate them.\footnote{
+More generally, the pressure is $D$ times the height, where $D$ is the weight of water per unit volume;
+we take $D\coloneqq1$.}
+
+Take the tank's state to be the volume $s$ of water in it, take its output to be the pressure $q$ at its base, i.e.\ the height of the water, and take its response function to be $\sharpR_s(\xi)\coloneqq A(q)\,\xi$, multiplying an inclination by the cross-section at the water's current height. The volume and height are related by $s=\int_0^q A(z)\,dz$, with $A(q)>0$ at the water's surface. To find how a change in volume changes the pressure, differentiate this relation using the fundamental theorem of calculus and the chain rule. Then use \cref{eqn.one_step} to show that a load $\load$ arriving at its port changes the volume by exactly $\load$, whatever the tank's shape.
+\begin{solution}
+Since the volume is $s=\int_0^{q}A(z)\,dz$, differentiating gives $1=A(q)\,\tang_sr$, where $r(s)\coloneqq q$ is the readout, so $\tang_sr$ multiplies a vector by $1/A(q)$, and $(\tang_sr)^\top(\load)=\load/A(q)$.
+A load $\load$ at the port therefore becomes the inclination $\load/A(q)$ of the volume, and the response function multiplies it by its reciprocal, so the volume changes by $\load$. The shape enters twice, once in how the output depends on the state and once in the response function, and the two cancel.
+\end{solution}
+\end{exercise}
+
+\subsection{The pipe}\label{sec.pipe}
+
+\[%\label{eqn.pipe_picture}
+\begin{tikzpicture}[font=\scriptsize, baseline=(current bounding box.center)]
+	\fill[water] (0,0) rectangle (1,1.4);
+	\fill[water] (4,0) rectangle (5,.7);
+	\fill[water] (1,.05) rectangle (4,.22);
+	\draw[wall] (0,1.9) -- (0,0) -- (1,0) -- (1,.05) -- (4,.05) -- (4,0) -- (5,0) -- (5,1.9);
+	\draw[wall] (1,1.9) -- (1,.22) -- (4,.22) -- (4,1.9);
+	\draw[->, >=Stealth, thin, valuecolor] (1.15,.4) -- node[above=-1pt, font=\small]{\val{$q_1$}} (2.15,.4);
+	\draw[<-, >=Stealth, thin, loadcolor] (1.15,-.12) -- node[below=-1pt]{\frc{$-I(q_1,q_2)$}} (2.15,-.12);
+	\draw[->, >=Stealth, thin, valuecolor] (3.85,.4) -- node[above=-1pt, font=\small]{\val{$q_2$}} (2.85,.4);
+	\draw[<-, >=Stealth, thin, loadcolor] (3.85,-.12) -- node[below=-1pt]{\frc{$I(q_1,q_2)$}} (2.85,-.12);
+	\node[below] at (.5,0) {$\boxname{tank}_1$};
+	\node[below] at (4.5,0) {$\boxname{tank}_2$};
+	\node at (2.5,.42) {pipe};
+\end{tikzpicture}
+\hspace{4em}
+\twotankpic{pipe}{-I(q_1,q_2)}{I(q_1,q_2)}
+\]
+
+Next we'll connect two straight-walled tanks, of cross-sections $A_1$ and $A_2$, by a pipe between their openings. The pipe will be modeled as a part without any state. A real pipe does hold water, but---assuming that the pipe is full and that its walls aren't stretchy---the fact that water is (basically) incompressible~\cite[\S12.3, Table~12.1]{moebs2016university1} means that as much water flows out of one end as flows in at the other and that the amount of water in the pipe does not change. This makes the above model a good one: water passes through it without piling up anywhere along the way, so the pipe has no state to track. 
+
+On the other hand, a pipe full of gas, which does compress, should be modeled differently (\cref{ex.gas_pipe}). However unless otherwise specified, whenever we say ``pipe'' in this book, we mean a resistance-only pipe---incompressible fluid without momentum---since this case is the simplest.
+
+The pipe's two input ports receive the pressures $q_1$ and $q_2$ that the tanks read out, and it sends a flow back along each, which we take to be proportional to the difference in pressure across it, as we did for water moving slowly through a narrow pipe. A part's pushback is minus the partial differential of its cost function along the arriving value (\cref{sec.boxes}), so we give the pipe a cost function whose downhill slope is that flow, out of the first tank and into the second: 
+\[%\label{eqn.pipe_cost}
+\objective(q_1,q_2)\coloneqq\tfrac{\kappa}{2}(q_1-q_2)^2,
+\]
+where $\kappa>0$ is the pipe's \emph{conductance}: how easily water passes through it.
+
+\begin{exercise}
+\label{exc.pipe_cost}
+Consider the pipe as above, with conductance $\kappa>0$, receiving the pressures $q_1$ and $q_2$ from the two tanks, and with cost function $\objective(q_1,q_2)\coloneqq\tfrac{\kappa}{2}(q_1-q_2)^2$.
+\begin{enumerate}[label=(\alph*)]
+	\item For which pressures $q_1,q_2$ is $\objective$ smallest?
+	\item Suppose $q_1>q_2$. Does lowering $q_1$ a little raise or lower the cost? How about lowering $q_2$ a little?
+	\item Find the partial differentials $\partial_{q_1}\objective$ and $\partial_{q_2}\objective$, and show that each is multiplication by some factor. 
+	\item Show that the two factors are negatives of each other.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item $\objective\geq0$, and $\objective=0$ exactly when $q_1=q_2$: the cost is least when the levels are equal.
+	\item Lowering $q_1$ lowers the cost, since it brings the levels closer; lowering $q_2$ raises it, since it moves them apart. So the downhill slope of $\objective$ points toward lowering $q_1$ and raising $q_2$; this is the pushback computed next.
+	\item $\partial_{q_1}\objective$ multiplies a vector at $q_1$ by $\kappa(q_1-q_2)$, and $\partial_{q_2}\objective$ multiplies a vector at $q_2$ by $-\kappa(q_1-q_2)$. 
+	\item The two factors, $\kappa(q_1-q_2)$ and $-\kappa(q_1-q_2)$, are negatives of each other.
+As in \cref{exc.pipe_partials}, this is because $\objective$ depends only on the difference $q_1-q_2$.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+The value arriving at the pipe is the pair of pressures $x\coloneqq(q_1,q_2)$, one at each of its two input ports. The pipe's pushback is minus the partial differential of its cost function along the arriving pressures \eqref{eqn.partial_differential}:
+\[%\label{eqn.pipe_pushback}
+\effort_x=\bigl(-\partial_{q_1}\objective,\,-\partial_{q_2}\objective\bigr)=(-I,\,I)\qqwhere I\coloneqq\kappa(q_1-q_2).
+\]
+So $I$ is the flow through the pipe from the first tank to the second. The pipe returns $-I$ to the first tank, which loses that much water, and $I$ to the second, which gains it, as the pictures show.
+
+\begin{exercise}[Why the pipe has only a pushback]\label{exc.pipe_stateless}
+Consider the pipe as above, a part without any state, with conductance $\kappa>0$ and cost function $\objective(q_1,q_2)\coloneqq\tfrac{\kappa}{2}(q_1-q_2)^2$, receiving the pair of pressures $x\coloneqq(q_1,q_2)$.
+\begin{enumerate}[label=(\alph*)]
+	\item In \cref{sec.boxes}, a part's 1-form $\effort$ is on $S\times X$. For the pipe, what are the set $S$ of its states and the set $X$ of values arriving at it?
+	\item There, $\effort$ at $(s,x)$ is a pair $(x^*\effort_s,s^*\effort_x)$. Why do we write the pipe's 1-form as just $\effort$?
+	\item Each tank receives a load at its output port, as in \cref{sec.one_tank}; write $\load_1$ and $\load_2$ for the first tank's and the second's. How are they related to the pipe's pushback $\effort_x$?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The pipe has no state, so the set $S$ of its states is a one-point space; the value arriving is a pair of numbers, so $X=\rr^2$.
+	\item Since $S$ is a single point, the state has nowhere to move, so there is no direction for an internal inclination to point in, and $x^*\effort_s$ is $0$. So all of the pipe's 1-form is its pushback $\effort$, whose value at $x$ gives the flows it sends back to the two tanks.
+	\item They are its two entries, $\load_1=-I$ and $\load_2=I$: what a part sends back along an input port arrives as the load at the output port wired to it.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+One step goes as follows. Each tank reads out its pressure $q_i\coloneqq s_i/A_i$, the volume $s_i$ of water in it divided by its cross-section; the pipe receives both and returns its two flows, $-I$ to the first tank and $I$ to the second; and each tank takes the update of \cref{sec.one_tank} with the flow it receives:
+\begin{equation}\label{eqn.pipe_step}
+s_1'\coloneqq s_1-I,\qquad s_2'\coloneqq s_2+I,\qquad\text{where }I\coloneqq\kappa\Bigl(\frac{s_1}{A_1}-\frac{s_2}{A_2}\Bigr).
+\end{equation}
+
+Let's do it by hand.
+Use unit areas, $A_1\coloneqq1$ and $A_2\coloneqq1$, and the conductance $\kappa\coloneqq\tfrac14$,
+and start with $4$ units of water in the first tank and none in the second. At the first step the flow is $I=\tfrac14(4-0)=1$, so the state $(s_1,s_2)$, the two volumes, goes from $(4,0)$ to $(3,1)$. Then $I=\tfrac12$, giving $(2.5,1.5)$; then $I=\tfrac14$, giving $(2.25,1.75)$. The difference between the levels is cut in half at each step, so the levels even out, i.e.\ the state approaches $(2,2)$ at which point $I=0$. From there, each tank's total inclination would be zero, and its update would leave it where it is. The levels approach each other without sloshing past, since the pipe has no state by which to remember how fast its water was moving; we will give it such a state in \cref{ex.pipe_momentum}.
+
+Note that the total is $4$ at every step. We did not tell the pipe to conserve water; it does so because the two flows it returns are equal and opposite, which comes from its cost function seeing only the difference $q_1-q_2$: raising both pressures together doesn't change anything.
+
+\begin{exercise}[How fast the levels even out]\label{exc.pipe_gap}
+Consider the two tanks, of cross-sections $A_1$ and $A_2$, joined by a pipe of conductance $\kappa$, updating by the pipe's flow \eqref{eqn.pipe_step}.
+\begin{enumerate}[label=(\alph*)]
+	\item To track the gap in height rather than volume, start from $q_1\coloneqq s_1/A_1$, $q_2\coloneqq s_2/A_2$ and the new heights $q_1'\coloneqq s_1'/A_1$, $q_2'\coloneqq s_2'/A_2$. Subtract the new heights using \cref{eqn.pipe_step}, and show that at each step the difference $q_1-q_2$ of the levels is multiplied by $1-\kappa\bigl(\frac{1}{A_1}+\frac{1}{A_2}\bigr)$.
+	\item
+	With unit cross-sections, $A_1\coloneqq1$ and $A_2\coloneqq1$,
+	which conductance $\kappa$ evens the levels out in one step?
+	\item
+	With unit cross-sections, $A_1\coloneqq1$ and $A_2\coloneqq1$, and unit conductance, $\kappa\coloneqq1$,
+	starting from volumes $(s_1,s_2)=(4,0)$, what happens? Is that what water does?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The new levels are $q_1'=q_1-I/A_1$ and $q_2'=q_2+I/A_2$, so $q_1'-q_2'=(q_1-q_2)-I\bigl(\frac{1}{A_1}+\frac{1}{A_2}\bigr)$, and substituting the flow $I=\kappa(q_1-q_2)$ gives the factor.
+	\item The factor is $1-2\kappa$, which is $0$ when $\kappa=\tfrac12$.
+	\item The factor is $-1$: the state goes $(4,0)\to(0,4)\to(4,0)$, and the levels swap forever. Water does not do this. The step holds the flow fixed for a whole unit of time, while in the water the flow falls as the levels approach; the swapping comes from the step being too long, and shrinking it, as in \cref{ch.inclined_material_coupling}, removes it.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+\label{exc.pipe_areas}
+Consider the two tanks joined by the pipe, updating by the pipe's flow \eqref{eqn.pipe_step},
+now with cross-sections $A_1\coloneqq1$ and $A_2\coloneqq3$ and the pipe's conductance $\kappa\coloneqq\tfrac38$,
+and start with $8$ units of water in the first tank and none in the second.
+\begin{enumerate}[label=(\alph*)]
+	\item Find the state $(s_1,s_2)$ and the levels $(q_1,q_2)$ after each of the first three steps.
+	\item Where are the tanks headed? Do they end up with equal volumes?
+	\item At each step, which level moves more, and why?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item At the first step the flow is $I=\tfrac38(8-0)=3$, so the state goes from $(8,0)$ to $(5,3)$, where the levels are $(5,1)$. Then $I=\tfrac38(5-1)=\tfrac32$, giving the state $(\tfrac72,\tfrac92)$ with levels $(\tfrac72,\tfrac32)$; then $I=\tfrac38\cdot2=\tfrac34$, giving the state $(\tfrac{11}4,\tfrac{21}4)$ with levels $(\tfrac{11}4,\tfrac74)$.
+	\item The difference of the levels is halved at each step, as \cref{exc.pipe_gap} predicts, since $1-\tfrac38\bigl(1+\tfrac13\bigr)=\tfrac12$; so the levels even out. The total stays $8$, and equal levels $q$ hold $q+3q=8$ units, so $q=2$ and the state approaches $(2,6)$. The volumes end up unequal: the pipe evens out the levels, not the volumes, and the wider tank ends with three times as much water.
+	\item The first level moves three times as far as the second: the flow $I$ lowers the first level by $I/A_1=I$ and raises the second by $I/A_2=I/3$, since the same water spread over a wider tank changes its level less.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\begin{example}[A compressible-fluid pipe]\label{ex.gas_pipe}
+In this example, we show how to model a pipe whose contents compress. The gas in the pipe becomes a third tank, and each half of the pipe becomes a part without any state between two tanks. Unlike the water pipe, such a pipe can take in more than it lets out, and the difference is the gas it gains.
+
+Suppose two tanks of gas, kept at a fixed temperature, are joined by a pipe full of the same gas, what we'll refer to as a \emph{compressible-fluid pipe}. By the ideal gas law~\cite[\S2.1, eqn.~(2.1)]{ling2016university2}, gas in a container of fixed volume at a fixed temperature has a pressure proportional to the amount of gas in it. So each tank reads out its pressure $q_i\coloneqq s_i/A_i$ from the amount $s_i$ of gas in it, just as a water tank does, where $A_i>0$ is how much gas the tank takes in per unit of pressure.
+
+The gas in the pipe, the third tank, holds the amount $s$ at the pressure $q\coloneqq s/A$ for its own $A>0$, and each half of the pipe is what we'll refer to as a \emph{joint}:
+\[%\label{eqn.gas_tanks}
+\boxname{two\_tanks\_of\_gas}={}\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm] (m1) {tank$_1$};
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm, below=7 of m1] (m2) {pipe's gas};
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm, below=7 of m2] (m3) {tank$_2$};
+	\node[dot, right=1 of m2_out1] (d2) {};
+	\node[bb port sep=4, bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.1cm, anchor=west] (s1) at ($(m1_out1)!.5!(m2_out1)+(9,0)$) {$\boxname{joint}$};
+	\node[bb port sep=4, bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.1cm, anchor=west] (s2) at ($(m2_out1)!.5!(m3_out1)+(9,0)$) {$\boxname{joint}$};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(m1) (m3) (s1) (s2) ($(m1.north)+(0,2)$) ($(m3.south)-(0,4)$)}] (Y) {};
+	\end{scope}
+	\draw[ar, string decoration pos=.2, load={$-I(q_1,q)$}] (m1_out1) to node[value label, pos=.62]{$q_1$} (s1_in1);
+	\draw (m2_out1) -- (d2);
+	\draw[ar, string decoration pos=.75, load={$I(q_1,q)$}] (d2) to (s1_in2);
+	\draw[ar, string decoration pos=.75, load={$-I(q,q_2)$}] (d2) to (s2_in1);
+	\draw[ar, string decoration pos=.2, load={$I(q,q_2)$}] (m3_out1) to node[value label, pos=.62]{$q_2$} (s2_in2);
+	\node[value label] at ($(d2)+(3,2.2)$) {$q$};
+	\node[value label] at ($(d2)+(3,-2.2)$) {$q$};
+\end{tikzpicture}
+\]
+The gas in the pipe reads out its pressure to both halves, so its wire splits at a dot, and the two flows they send back to it add up, as we will see in more detail later in \cref{sec.springs}.
+
+Each half is itself a resistance-only pipe, with a flow law $I\colon\rr\times\rr\to\rr$: it passes the flow $I(q_a,q_b)$ from its end at pressure $q_a$ to its end at pressure $q_b$. The water pipe above has the linear flow law $I(q_a,q_b)\coloneqq\kappa(q_a-q_b)$.
+\end{example}
+
+\begin{exercise}[Two halves make one pipe]\label{exc.gas_pipe_halves}
+Consider the compressible-fluid pipe of \cref{ex.gas_pipe}, between tanks at the pressures $q_1$ and $q_2$, with the gas in the pipe at the pressure $q$, and with both halves having the linear flow law $I(q_a,q_b)\coloneqq\kappa(q_a-q_b)$ for a conductance $\kappa>0$, so that the first passes $\kappa(q_1-q)$ from the first tank into the gas in the pipe, and the second passes $\kappa(q-q_2)$ from the gas in the pipe into the second tank.
+\begin{enumerate}[label=(\alph*)]
+	\item At which pressure $q$ does the gas in the pipe take in as much as it lets out?
+	\item What is the flow through the pipe then, and which resistance-only pipe passes the same flow?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The gas in the pipe takes in as much as it lets out when $\kappa(q_1-q)=\kappa(q-q_2)$, that is, at the pressure $q=\tfrac12(q_1+q_2)$ halfway between the tanks'.
+	\item The flow is then $\kappa(q_1-q)=\tfrac\kappa2(q_1-q_2)$, the flow through the resistance-only pipe of conductance $\tfrac\kappa2$. So while the gas in the pipe does not change, the two halves pass what one resistance-only pipe does, since a resistance-only pipe is one whose contents never change.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\subsection{The waterfall}\label{sec.waterfall}
+% the picture after Sontag's free-flow tanks, background/09stat_mech.pdf p. 73
+
+\[%\label{eqn.waterfall_picture}
+\begin{tikzpicture}[font=\scriptsize, baseline=(current bounding box.center)]
+	\fill[water] (0,1.6) rectangle (1,2.5);
+	\fill[water] (1.3,0) rectangle (3.4,.5);
+	\fill[water] (1,1.6) rectangle (1.25,1.75);
+	\fill[blue!25] (1.25,1.6) .. controls (1.5,1.6) and (1.75,1.2) .. (1.8,.5) -- (1.66,.5) .. controls (1.62,1.1) and (1.45,1.5) .. (1.25,1.75) -- cycle;
+	\draw[wall] (0,2.9) -- (0,1.6) -- (1.25,1.6);
+	\draw[wall] (1,2.9) -- (1,1.75) -- (1.25,1.75);
+	\draw[wall] (1.3,1.1) -- (1.3,0) -- (3.4,0) -- (3.4,1.1);
+	\draw[->, >=Stealth, thin, valuecolor] (1.15,2.2) -- (1.75,2.2) node[right=-1pt, font=\small]{\val{$q_1$}};
+	\draw[<-, >=Stealth, thin, loadcolor] (1.15,1.92) -- (1.75,1.92) node[right=-1pt]{\frc{$-I(q_1)$}};
+	\draw[->, >=Stealth, thin, valuecolor] (2.3,.62) -- node[left=1pt, font=\small]{\val{$q_2$}} (2.3,1.22);
+	\draw[<-, >=Stealth, thin, loadcolor] (2.6,.62) -- node[right=1pt]{\frc{$I(q_1)$}} (2.6,1.22);
+	\node[left] at (0,2) {$\boxname{tank}_1$};
+	\node[below] at (2.35,0) {$\boxname{tank}_2$};
+	\node[left] at (1.5,1.3) {waterfall};
+\end{tikzpicture}
+\hspace{4em}
+\twotankpic{waterfall}{-I(q_1)}{I(q_1)}
+\]
+
+Now suppose the first tank sits above the second, and its opening is a short spout from which water falls through the air into the second tank. Like the pipe, the waterfall itself is a part without any state; its two input ports receive the pressures $q_1$ and $q_2$, and it sends a flow back along each. 
+
+What differs is what lies at the right-hand side. The right-hand side of the pipe was the second tank, at pressure $q_2$; the right-hand side of the spout is open air, where the pressure is $0$, since a tank's pressure counts only the water above its base. 
+So the spout carries the pipe's flow with $0$ in place of $q_2$:
+\[%\label{eqn.spout_flow}
+I(q_1)\coloneqq\kappa q_1,
+\]
+where $\kappa>0$ is now the spout's conductance. (Water pouring from a wide hole flows more like $\sqrt{q_1}$; any law in $q_1$ alone would also work fine here; we're just taking the simplest.) As long as the second tank's water stays below the spout, what falls lands in it whatever its level. And just like the pipe's flow, the spout's flow out of the first tank is the pushback of a cost function, the pipe's with $0$ in place of $q_2$:
+\begin{equation}\label{eqn.spout_cost}
+\objective(q_1)\coloneqq\tfrac\kappa2q_1^2,\qquad-\partial_{q_1}\objective=-\kappa q_1=-I(q_1).
+\end{equation}
+
+The waterfall returns $-I(q_1)$ to the first tank and $I(q_1)$ to the second, as the pictures show, so its pushback is
+\[%\label{eqn.waterfall_pushback}
+\effort_x=\bigl(-I(q_1),\,I(q_1)\bigr).
+\]
+Why does the waterfall receive $q_2$ at all? In our theory a wire carries a value forward and a load back together, so a part can return a flow to a tank only along the wire on which that tank reports its pressure. To deliver water to the second tank, the waterfall must be wired to it, and so $q_2$ arrives whether or not it is used. The waterfall doesn't make any use of it as long as the second tank's water stays below the spout; if the water were to rise past the spout, the flow might begin to depend on $q_2$. 
+
+Anyway, the flow returned to the first tank has no $q_2$ component in it: the first tank drains, but how fast depends only on its own level, never on the second tank's. This is what it means for the upper tank never to feel the lower.
+
+Calculating an update for the waterfall is the same as it was for the pipe, with the waterfall's flow in place of the pipe's:
+\begin{equation}\label{eqn.waterfall_step}
+s_1'\coloneqq s_1-I,\qquad s_2'\coloneqq s_2+I,\qquad\text{where }I\coloneqq\kappa\frac{s_1}{A_1}.
+\end{equation}
+
+Let's do it by hand.
+Use unit areas, $A_1\coloneqq1$ and $A_2\coloneqq1$, and the spout's conductance $\kappa\coloneqq\tfrac12$,
+and start again with $4$ units of water in the first tank and none in the second. The flow is $I=2$, so the state $(s_1,s_2)$, the pair of volumes, goes from $(4,0)$ to $(2,2)$. The levels are now equal, so a pipe would stop here. But the waterfall keeps pouring: $I=1$ gives $(1,3)$, then $I=\tfrac12$ gives $(\tfrac12,\tfrac72)$. The first tank's volume is halved at each step, and it empties into the second, the state approaching $(0,4)$. 
+
+If we start instead with $8$ units in the second tank: the state goes $(4,8)$, $(2,10)$, $(1,11)$, $(\tfrac12,\tfrac{23}2)$. The first tank's volumes, $4,2,1,\tfrac12$, are the same as they were before; nothing about the second tank state reaches the first tank. Through a pipe, the same start would send water from the second tank back into the first.
+
+As with the pipe, the two flows are equal and opposite, so the total is conserved: $4$, or $12$, at every step. But this time no cost function is being descended: the water leaving the first tank is simply the water landing in the second. Write $\effort=(\effort_1,\effort_2)$ for the flows a part returns to the two tanks; we refer to the derivative $\partial_{q_2}\effort_1$ as the \emph{sensitivity} of $\effort_1$ to $q_2$. Through the pipe, $\partial_{q_2}\effort_1=\partial_{q_1}\effort_2=\kappa$; through the waterfall, $\partial_{q_2}\effort_1=0$ while $\partial_{q_1}\effort_2=\kappa$.
+
+For any cost function the two sensitivities would agree (\cref{prop.closed}), so the waterfall's pushback is not minus the differential of any cost function: it is a 1-form that is not exact. Nothing here is special to the waterfall: by the same proposition, one-way influence like the waterfall's cannot come from a cost function alone. How far each tank moves in answer to the load arriving at its port is set by its own response: through a pipe between unequal tanks, the narrower one's level moves farther (\cref{exc.pipe_areas}).
+
+\begin{exercise}
+[A waterfall cannot have any cost function]
+\label{exc.waterfall_cost}
+Throughout this exercise, consider two tanks joined by the waterfall, which returns the flow $-I$ to the first tank and $I$ to the second with $I=\kappa q_1$, where $\kappa>0$ is the spout's conductance. 
+\begin{enumerate}[label=(\alph*)]
+	\item By the spout's cost function \eqref{eqn.spout_cost}, the spout's flow out of the first tank is the pushback of the cost function $\objective(q_1)\coloneqq\tfrac\kappa2q_1^2$. Suppose someone tells you that this means the whole waterfall has a cost function. Read $\objective$ as a function of both pressures, find minus its differential $(-\partial_{q_1}\objective,\,-\partial_{q_2}\objective)$, and compare it with the waterfall's pushback. What is missing, i.e.\ why is the person wrong? 
+\item Use \cref{prop.closed} to show that no
+cost function
+$\objective(q_1,q_2)$ can possibly have the waterfall's pushback as minus its differential.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item Since $\objective$ does not depend on $q_2$, minus its differential is $(-\kappa q_1,\,0)$. The waterfall's pushback is $(-\kappa q_1,\,\kappa q_1)$, so what is missing is the flow $\kappa q_1$ into the second tank: the spout's cost accounts for the water leaving the first tank, not for its landing in the second. A cost function that also gave the second tank its flow would need $-\partial_{q_2}\objective=\kappa q_1$, and (b) shows that none can.
+\item
+The waterfall's two sensitivities, $\partial_{q_2}\effort_1$ and $\partial_{q_1}\effort_2$, are $0$ and $\kappa$, which differ since $\kappa>0$. If the waterfall's pushback were minus the differential of a cost function $\objective(q_1,q_2)$, its two flows would be $\effort_1=-\partial_{q_1}\objective$ and $\effort_2=-\partial_{q_2}\objective$, and by \cref{prop.closed} the two derivatives would agree, $\partial_{q_2}\effort_1=\partial_{q_1}\effort_2$. So there is no such cost function.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\subsection{The pump}\label{sec.pump}
+
+\[%\label{eqn.pump_picture}
+\begin{tikzpicture}[font=\scriptsize, baseline=(current bounding box.center)]
+	\fill[water] (0,0) rectangle (1,1.4);
+	\fill[water] (4,0) rectangle (5,.7);
+	\fill[water] (1,.05) rectangle (4,.22);
+	\draw[wall] (0,1.9) -- (0,0) -- (1,0) -- (1,.05) -- (2.33,.05);
+	\draw[wall] (2.67,.05) -- (4,.05) -- (4,0) -- (5,0) -- (5,1.9);
+	\draw[wall] (1,1.9) -- (1,.22) -- (2.33,.22);
+	\draw[wall] (2.67,.22) -- (4,.22) -- (4,1.9);
+	\draw[thick, fill=white] (2.5,.135) circle (.2);
+	\fill (2.4,.135) -- (2.58,.235) -- (2.58,.035) -- cycle;
+	\draw[->, >=Stealth, thin, valuecolor] (1.15,.4) -- node[above=-1pt, font=\small]{\val{$q_1$}} (2.1,.4);
+	\draw[<-, >=Stealth, thin, loadcolor] (1.15,-.12) -- node[below=-1pt]{\frc{$I_0$}} (2.1,-.12);
+	\draw[->, >=Stealth, thin, valuecolor] (3.85,.4) -- node[above=-1pt, font=\small]{\val{$q_2$}} (2.9,.4);
+	\draw[<-, >=Stealth, thin, loadcolor] (3.85,-.12) -- node[below=-1pt]{\frc{$-I_0$}} (2.9,-.12);
+	\node[below] at (.5,0) {$\boxname{tank}_1$};
+	\node[below] at (4.5,0) {$\boxname{tank}_2$};
+	\node[above] at (2.5,.35) {pump};
+\end{tikzpicture}
+\hspace{4em}
+\twotankpic{pump}{I_0}{-I_0}
+\]
+
+Finally, join the two tanks' openings through a pump. We take the simplest pump, which moves water from the second tank into the first at a fixed rate $I_0>0$, whatever the levels on either side; \cref{exc.leaky_pump} treats a pump that slows down as it pushes against a higher level. Like the pipe and the waterfall, the pump is a part without any state; its two input ports receive the pressures $q_1$ and $q_2$, and it returns $I_0:\rr$ to the first tank and $-I_0$ to the second, as the pictures show, so its pushback is 
+\[%\label{eqn.pump_pushback} 
+\effort_x=(I_0,\,-I_0).
+\] 
+Neither pressure appears in it: like the waterfall, the pump is wired to both tanks so that it can return a flow to each, and it doesn't make any use of either pressure that arrives. So neither tank feels the other. We leave what drives the pump---a motor and its supply of power---outside the model; the part just says what flow it returns to each side.
+
+An update is calculated as before, with the pump's flows in place of the pipe's:
+\begin{equation}\label{eqn.pump_step} 
+s_1'\coloneqq s_1+I_0,\qquad s_2'\coloneqq s_2-I_0. 
+\end{equation} 
+
+Let's do it by hand.
+Use unit areas, $A_1\coloneqq1$ and $A_2\coloneqq1$, and the pump's rate $I_0\coloneqq1$,
+and start with $2$ units of water in the first tank and $6$ in the second. The state $(s_1,s_2)$, the two volumes, goes $(2,6)$, $(3,5)$, $(4,4)$, $(5,3)$, and so on: the flow is $1$ at every step, whether the first tank's level is below the second's, level with it, or above it. At $(4,4)$, where a pipe would rest, the pump goes on pushing water from the lower level up into the higher.  Our model of the pump holds only while the second tank has water to give.
+
+As with the pipe, the two flows are equal and opposite, so the total stays $8$; and here too that is because the pump's pushback is minus the differential of a cost function 
+\[%\label{eqn.pump_cost} 
+\objective(q_1,q_2)\coloneqq I_0(q_2-q_1), 
+\] 
+which sees only the difference of the pressures (\cref{exc.pump_cost}).
+
+Unlike the pipe's cost function, this one slopes the same way everywhere: moving water into the first tank always lowers it further. It has no lowest point, which is why the pump never comes to rest. 
+
+So the pump has a cost function, and yet neither tank feels the other. This is not an exception to what the waterfall showed: \cref{prop.closed} asks only that the two sensitivities be equal, and through the pump both are $0$, as through the pipe both are $\kappa$. The pump's water goes one way, and its influence goes neither way; no cost function can give influence that goes one way only, as over the waterfall.%
+\footnote{The companion code runs the pipe, the waterfall, and the pump between a straight-walled tank and a cone-shaped one. It checks each one's update, that the pipe evens out the levels, and that the pipe's two sensitivities agree while the waterfall's do not (\arrcode{tests/test_two_tanks.py}).} 
+
+\begin{exercise}
+\label{exc.pump_cost}
+Consider the two tanks joined by the pump above, which returns the flow $I_0>0$ to the first tank and $-I_0$ to the second whatever the tanks' pressures $q_1$ and $q_2$, and let $\objective(q_1,q_2)\coloneqq I_0(q_2-q_1)$.
+\begin{enumerate}[label=(\alph*)]
+	\item Show that minus the differential of $\objective$ along the arriving pressures, $(-\partial_{q_1}\objective,\,-\partial_{q_2}\objective)$, is the pump's pushback.
+	\item
+Writing $\effort=(\effort_1,\effort_2)$ for the flows the pump returns to the two tanks, find the sensitivities $\partial_{q_2}\effort_1$ and $\partial_{q_1}\effort_2$. 
+Do they agree, as \cref{prop.closed} says they must?
+	\item Does $\objective$ have a lowest point? What does your answer say about where the tanks come to rest?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The partial differential $\partial_{q_1}\objective$ multiplies a vector at $q_1$ by $-I_0$, and $\partial_{q_2}\objective$ multiplies a vector at $q_2$ by $I_0$, so minus the differential is $(I_0,\,-I_0)$, which is the pump's pushback.
+	\item Both derivatives are $0$, since neither flow depends on either pressure, so they agree.
+	\item No: raising $q_1$ or lowering $q_2$ always lowers $\objective$ further, so it has no lowest point. The tanks never come to rest, since the flows the pump returns,
+i.e.\ minus the differential of $\objective$, are never $0$; in the model the second tank's volume eventually goes below $0$, which is where the model stops describing a real pump.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+\label{exc.leaky_pump}
+Consider the two tanks, of cross-sections $A_1$ and $A_2$ and pressures $q_1$ and $q_2$, joined by a pump that moves water from the second tank into the first at the rate $I_0>0$ but also lets water slip back through it as the pipe of \cref{sec.pipe} would, with conductance $\kappa>0$. So it returns the flow $I_0-\kappa(q_1-q_2)$ to the first tank and $-I_0+\kappa(q_1-q_2)$ to the second.
+\begin{enumerate}[label=(\alph*)]
+	\item Find a cost function $\objective(q_1,q_2)$ such that $-d\objective$ is this pushback. Start with the pump's cost $I_0(q_2-q_1)$ and the pipe's cost $\tfrac\kappa2(q_1-q_2)^2$, and use the linearity of differentiation to combine their pushbacks.
+	\item At which difference of levels $q_1-q_2$ does the leaky pump return no flow?
+	\item
+	Use unit cross-sections, $A_1\coloneqq1$ and $A_2\coloneqq1$, the pump's rate $I_0\coloneqq1$, and the conductance $\kappa\coloneqq\tfrac14$,
+	and start with volumes $(s_1,s_2)=(4,4)$. Compute three steps, each adding to each tank's volume the flow returned to it, as in the pump's update \eqref{eqn.pump_step}.
+Where are the tanks headed?
+	\item With the cross-sections and conductance of (c),
+take the pump's rate to be $I_0\coloneqq0$,
+so that the flow returned to the first tank is $-\kappa(q_1-q_2)$, and start from the state $(6,2)$ that the tanks of (c) approach.
+Where are the tanks headed now?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The cost function is the sum of the pump's and the pipe's, $\objective(q_1,q_2)\coloneqq I_0(q_2-q_1)+\tfrac{\kappa}{2}(q_1-q_2)^2$: minus its partial differential along $q_1$ is $I_0-\kappa(q_1-q_2)$, and minus its partial differential along $q_2$ is the negative of that.
+	\item The flow $I_0-\kappa(q_1-q_2)$ is $0$ when $q_1-q_2=I_0/\kappa$, which is also where $\objective$ is lowest: the leaky pump comes to rest holding the first tank's level that far above the second's.
+	\item The flow returned to the first tank is $1-\tfrac14(s_1-s_2)$. The state goes from $(4,4)$ to $(5,3)$, then to $(5.5,2.5)$, then to $(5.75,2.25)$. The tanks are headed to $(6,2)$, where the first level is $4=I_0/\kappa$ above the second, as (b) says; the remaining gap to that difference halves at each step.
+	\item With $I_0=0$ the leaky pump is the pipe of \cref{sec.pipe}, so the levels even out: the state goes from $(6,2)$ to $(5,3)$, then to $(4.5,3.5)$, approaching $(4,4)$. The difference of levels in (c)
+is held only by a pump with $I_0>0$.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+%-----------------------------------------------------------%
+\section{Heat and waves along a chain}\label{sec.heat_waves}
+%-----------------------------------------------------------%
+
+Two tanks joined by a pipe are the smallest case of a pattern that recurs throughout classical physics: a chain of parts, each joined to the next by a joint (we'll model each joint also as a part) without any state. The joint receives the values of the parts at its two ends and returns a load to each that depends only on the difference between those values.
+
+In this section the chain is three masses joined by two springs:
+\begin{equation}\label{eqn.chain_wd}
+\begin{tikzpicture}[font=\scriptsize, baseline=(current bounding box.center),
+	spring/.style={decorate, decoration={coil, aspect=.45, segment length=3.2pt, amplitude=3.2pt, pre length=2pt, post length=2pt}},
+	mass/.style={draw, thick, fill=gray!25, minimum width=.7cm, minimum height=.7cm, inner sep=0pt}]
+	\draw[thick] (-.3,0) -- (5.3,0);
+	\node[mass, anchor=south] (m1) at (.35,0) {};
+	\node[mass, anchor=south] (m2) at (2.5,0) {};
+	\node[mass, anchor=south] (m3) at (4.65,0) {};
+	\draw[spring] (m1.east) -- (m2.west);
+	\draw[spring] (m2.east) -- (m3.west);
+	\node[above] at (m1.north) {mass};
+	\node[above] at (m2.north) {mass};
+	\node[above] at (m3.north) {mass};
+	\node[above=2pt] at ($(m1.east)!.5!(m2.west)$) {spring};
+	\node[above=2pt] at ($(m2.east)!.5!(m3.west)$) {spring};
+\end{tikzpicture}
+\hspace{4em}
+\chainpic{mass}{spring}{chain}
+\end{equation}
+
+Each spring is modeled as a part, like the pipe was in \cref{sec.pipe}. It receives the positions of the masses at its two ends and returns a load to each, pulling the two together when the spring is stretched and pushing them apart when it is squeezed. Thus a pushback---the load a part returns along its input ports---can pull instead. Three masses is the fewest for which at least one of them has two neighbors, which is why we chose it for this by-hand calculation.
+
+Note that the middle mass's position is copied to both springs, and the two loads that come back to it add up. In fact, this falls out of the math, as we'll see in \cref{sec.springs}, and it will end up giving rise to Kirchhoff's current law when we get to electricity (\cref{sec.kcl}). Kirchhoff's other circuit law, that the voltages around any closed loop add up to zero, will come out of the math too (\cref{sec.kcl}). 
+
+The boxes for the masses are drawn white because what fills them is what changes throughout this section. If the parts keep no momentum, like masses creeping through thick syrup, each step moves them only according to the force on them at that moment. In this case the differences even out until the chain comes to rest, just as the tanks' levels did. This is also how heat spreads along a metal rod cut into three segments, with each segment's temperature in place of a mass's position (\cref{sec.heat}). 
+
+On the other hand, if the masses keep their momentum, they overshoot what's dictated by the force on them at the moment, and the chain continues to vibrate with waves (\cref{sec.waves}). Finally, with capacitors in the ``mass'' boxes and resistors in ``spring'' boxes, the same calculation gives the voltages in a circuit. As we mentioned the currents coming back to the middle capacitor add up to give the rate at which it gains charge, and this is Kirchhoff's current law (\cref{sec.kcl}).
+
+\subsection{The springs}\label{sec.springs}
+
+As a part, a spring is modeled exactly the same way that a pipe was, except with positions in place of pressures. Its two input ports receive the positions $x_1$ and $x_2$ of the masses at its two ends, each measured relative to where that mass sits when the spring is relaxed, and so that moving the first mass by $x_1$ and the second by $x_2$ stretches the spring by $x_2-x_1$.
+
+We take the force the spring exerts to be proportional to how far it is stretched, which is Hooke's law and is how a spring behaves when it is not stretched too far. In other words we give the spring the cost function 
+\[%\label{eqn.spring_cost} 
+\objective(x_1,x_2)\coloneqq\tfrac{\kappa}{2}(x_1-x_2)^2, 
+\] 
+where $\kappa>0$ is the \emph{spring constant}: how hard the spring pulls for each unit it is stretched. This is the pipe's cost function, with the $\kappa$ role, then played by conductance, now played by spring constant.
+
+The value arriving at the spring is the pair of positions $x\coloneqq(x_1,x_2)$, and as for the pipe, its 1-form is just its pushback, minus the partial differential of its cost function along the arriving positions:
+\begin{equation}\label{eqn.spring_pushback}
+\effort_x=\bigl(-\partial_{x_1}\objective,\,-\partial_{x_2}\objective\bigr)=\bigl(\kappa(x_2-x_1),\,\kappa(x_1-x_2)\bigr).
+\end{equation}
+When the spring is stretched, i.e.\ when $x_2>x_1$, the first mass is pulled to the right and the second to the left, toward each other; when it is squeezed, i.e.\ when $x_1>x_2$, they are pushed apart.
+
+Now wire the three masses to two springs as in the picture at the start of this section, the first spring of spring constant $\kappa_1$ between the first and second masses, the second of spring constant $\kappa_2$ between the second and third. 
+\[%\label{eqn.mass_chain}
+\boxname{chain}={}\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm] (m1) {mass$_1$};
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm, below=4 of m1] (m2) {mass$_2$};
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm, below=4 of m2] (m3) {mass$_3$};
+	\node[dot, right=5 of m2_out1] (d2) {};
+	\node[bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.3cm, anchor=west, align=center] (s1) at ($(m1_out1)!.5!(m2_out1)+(12,1)$) {$\boxname{spring}_1$\\[-1pt]{\tiny $\kappa_1$}};
+	\node[bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.3cm, anchor=west, align=center] (s2) at ($(m2_out1)!.5!(m3_out1)+(12,-1)$) {$\boxname{spring}_2$\\[-1pt]{\tiny $\kappa_2$}};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(m1) (m3) (s1) (s2) ($(m1.north)+(0,2)$) ($(m3.south)-(0,2.5)$)}] (Y) {};
+	\end{scope}
+	\draw[ar, load={$\load_1$}] (m1_out1) to node[value label]{$x_1$} (s1_in1);
+	\draw[ar, load={$\load_2$}] (m2_out1) -- node[value label]{$x_2$} (d2);
+	\draw[ar] (d2) to (s1_in2);
+	\draw[ar] (d2) to (s2_in1);
+	\draw[ar, load={$\load_3$}] (m3_out1) to node[value label]{$x_3$} (s2_in2);
+\end{tikzpicture}
+\]
+The masses read out their positions $x_1$, $x_2$, $x_3$, and the load that comes back to each mass, here a force, is what the springs it is wired to return. The first spring receives $(x_1,x_2)$, so by the spring's pushback \eqref{eqn.spring_pushback} it returns $\kappa_1(x_2-x_1)$ to the first mass and $\kappa_1(x_1-x_2)$ to the second. The second spring receives $(x_2,x_3)$ and returns $\kappa_2(x_3-x_2)$ to the second mass and $\kappa_2(x_2-x_3)$ to the third. The second mass's wire splits to both springs. The dot copies $x_2$ to both springs by the map $\rr\to\rr^2$ given by $x\mapsto(x,x)$, whose differential is the column $\begin{pmatrix}1\\1\end{pmatrix}$; its transpose sends the two loads $(\load,\load')$ that come back to $\load+\load'$, so they add. Altogether, the load on each mass is
+\begin{equation}\label{eqn.chain_loads} 
+\load_1=\kappa_1(x_2-x_1),\qquad\load_2=\kappa_1(x_1-x_2)+\kappa_2(x_3-x_2),\qquad\load_3=\kappa_2(x_2-x_3). 
+\end{equation} 
+
+We'll later see a general pattern, so we might as well set it up now. The loads and positions can be each arranged as a column vector, such that their relationship, as in the chain's loads \eqref{eqn.chain_loads}, becomes a matrix:
+\[%\label{eqn.graph_laplacian} 
+\begin{pmatrix}\load_1\\\load_2\\\load_3\end{pmatrix}=-\begin{pmatrix}\kappa_1&-\kappa_1&0\\-\kappa_1&\kappa_1+\kappa_2&-\kappa_2\\0&-\kappa_2&\kappa_2\end{pmatrix}\begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}. 
+\] 
+This matrix is called the \emph{graph Laplacian} of the chain~\cite[\S2.2]{spielman2015spectral}; it generalizes to arbitrary networks as we'll see in \cref{ex.graph_laplacian}. Each mass has a row, with the spring constants of its springs added up on the diagonal, and to each off-diagonal entry---representing another mass---either 0 if they're not directly connected or  minus the spring constant of the adjoining spring if they are.
+
+Each row of the Laplacian adds up to $0$. What that implies is that if you move every mass by the same amount $c$ then the positions change by the column $(c,c,c)$, so multiplying the matrix by that column gives, in each row, $c$ times that row's sum, which is $0$. In other words, moving all three masses by the same amount changes none of the loads. This makes sense, since no spring is stretched any more or less. 
+
+Similarly, since the matrix is symmetric, each column adds up to $0$ too, so the three loads add up to $0$: what a spring gives to one mass it takes from the other, just like the pipe's two flows did. 
+
+\begin{exercise}
+\label{exc.chain_loads}
+Consider the three masses joined by two springs as above,
+both springs of unit spring constant, $\kappa_1\coloneqq1$ and $\kappa_2\coloneqq1$,
+the masses reading out their positions $x_1$, $x_2$, $x_3$, each measured from where that mass sits when the springs are relaxed.
+\begin{enumerate}[label=(\alph*)]
+	\item The first mass is moved $1$ to the right and the others are where they sit at rest, so $(x_1,x_2,x_3)=(1,0,0)$. Find the loads $\load_1,\load_2,\load_3$. Which spring is stretched or squeezed?
+	\item Now $(x_1,x_2,x_3)=(1,0,-1)$. Find the loads.
+Why is there no load on the middle mass?
+	\item Now $(x_1,x_2,x_3)=(1,1,1)$. Find the loads.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item By the formula for the chain's loads \eqref{eqn.chain_loads}, the loads are $\load_1=0-1=-1$, $\load_2=(1-0)+(0-0)=1$ and $\load_3=0-0=0$. The first spring is squeezed by $1$, since the first mass has moved toward the second, so it pushes the first mass back to the left and the second mass to the right; the second spring is neither stretched nor squeezed,
+so no load comes back to the third mass yet.
+	\item The loads are $\load_1=0-1=-1$, $\load_2=(1-0)+(-1-0)=0$ and $\load_3=0-(-1)=1$. Both springs are squeezed by $1$, so each pushes the middle mass equally hard, from opposite sides, and the two loads cancel; the end masses are each pushed outward.
+	\item All three loads are $0$: every mass has moved by the same amount, so neither spring is stretched or squeezed.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\subsection{Heat}\label{sec.heat}
+
+\begin{equation}\label{eqn.heat_plot}
+\begin{tikzpicture}[font=\scriptsize, baseline=(current bounding box.center)]
+	\draw[thick, fill=red!45] (0,0) rectangle (1,.45);
+	\draw[thick, fill=blue!20] (1,0) rectangle (2,.45);
+	\draw[thick, fill=blue!20] (2,0) rectangle (3,.45);
+	\node[below] at (.5,0) {hot};
+	\node[below] at (1.5,0) {cold};
+	\node[below] at (2.5,0) {cold};
+\end{tikzpicture}
+\hspace{3em}
+\begin{tikzpicture}[font=\scriptsize, baseline=(current bounding box.center)]
+\begin{axis}[width=6.5cm, height=4.2cm, xmin=0, xmax=12.5, ymin=0, ymax=8.5,
+	xlabel={step}, ylabel={temperature}, axis lines=left, xtick={0,4,8,12}, ytick={0,4,8},
+	every axis plot/.append style={thick, mark size=1.3pt}]
+	\addplot[red!70!black, mark=*] coordinates {(0,8) (1,6) (2,5) (3,4.375) (4,3.938) (5,3.617) (6,3.379) (7,3.201) (8,3.067) (9,2.967) (10,2.892) (11,2.836) (12,2.793)};
+	\addplot[violet, mark=*] coordinates {(0,0) (1,2) (2,2.5) (3,2.625) (4,2.656) (5,2.664) (6,2.666) (7,2.667) (8,2.667) (9,2.667) (10,2.667) (11,2.667) (12,2.667)};
+	\addplot[blue!70!black, mark=*] coordinates {(0,0) (1,0) (2,0.5) (3,1) (4,1.406) (5,1.719) (6,1.955) (7,2.133) (8,2.266) (9,2.366) (10,2.441) (11,2.498) (12,2.54)};
+	\node[above right, red!70!black] at (axis cs:3,4.375) {first};
+	\node[below right, violet] at (axis cs:1.9,2.55) {middle};
+	\node[below right, blue!70!black] at (axis cs:7,2.13) {last};
+\end{axis}
+\end{tikzpicture}
+\end{equation}
+We now take the same wiring diagram \eqref{eqn.chain_wd} and fill its open boxes with the three segments of a metal rod, the first one of which is hot and the other two of which are cold, as pictured above. We wrap the rod in insulation so that it doesn't lose heat to the air, and we treat each segment as having one temperature throughout.\footnote{
+This approximation is accurate when heat moves within a segment much more easily than it passes in and out of it~\cite[\S1.3, pp.~21--23]{lienhard2024heat}. Alternatively, we could subdivide our model of the rod into as many segments as we like, taking shorter steps as the segments get smaller, for as much accuracy as we want; this will be easier once we have a more general setup in \cref{sec.heat_waves_composed}. Finally, we could take the limit of smaller and smaller segments, as we explain in \cref{sec.segments_limit}, or simply accept that we are being approximate.} 
+Each segment is a part whose state is its temperature $\theta_i:\rr$, which it also reads out. Like the tank, a segment has no internal inclination: if it's left alone, it keeps its heat.
+
+Between two neighboring segments, heat flows from the hotter to the colder at a rate proportional to the difference in their temperatures; this is Fourier's law~\cite[\S1.3, eqns.~(1.8)--(1.9), pp.~11--13]{lienhard2024heat}. So a joint between two segments is the analog of a spring in \cref{sec.springs}, with temperatures in place of positions: the joint between the first two segments has the cost function $\tfrac{\kappa_1}{2}(\theta_1-\theta_2)^2$, where $\kappa_1>0$ is now its \emph{conductance}, how easily heat passes through it, and likewise the joint between the last two, with conductance $\kappa_2>0$. What comes back to each segment---what in general we refer to as the load---is a flow of heat into it, negative when heat leaves, just as a flow of water came back to the tank. The flows into the three segments, minus the derivatives of the joints' cost functions, are the loads \eqref{eqn.chain_loads} with $\theta_i$ in place of $x_i$: 
+\[%\label{eqn.heat_flows} 
+\load_1=\kappa_1(\theta_2-\theta_1),\qquad\load_2=\kappa_1(\theta_1-\theta_2)+\kappa_2(\theta_3-\theta_2),\qquad\load_3=\kappa_2(\theta_2-\theta_3). 
+\] 
+
+How a segment responds to the heat that flows in is set by its \emph{heat capacity} $C_i>0$, the heat it takes to warm that segment by one degree: a flow $\load_i$ into it warms it by $\load_i/C_i$~\cite[\S1.3, eqns.~(1.19)--(1.20), pp.~21--22]{lienhard2024heat}. The segment reads out its temperature unchanged, so the flow $\load_i$ induces the inclination $\load_i$ itself at its state, and its response function multiplies by $1/C_i$, just as the tank's response function multiplied by $1/A$ when its state was its height (\cref{exc.tank_height}). The heat capacity plays the role of the cross-section: a wider tank's level, like a bigger segment's temperature, moves less for the same inflow. A segment's state is its temperature alone; unlike a moving mass, it doesn't keep any momentum. So by the general update \eqref{eqn.one_step}, one update is
+\begin{equation}\label{eqn.heat_step}
+\theta_i'\coloneqq\theta_i+\frac{\load_i}{C_i}\qquad(i=1,2,3).
+\end{equation}
+
+Let's do it by hand.
+Use unit heat capacities, $C_1\coloneqq1$, $C_2\coloneqq1$, and $C_3\coloneqq1$, and the conductances $\kappa_1\coloneqq\tfrac14$ and $\kappa_2\coloneqq\tfrac14$,
+and start with the first segment at temperature $8$ and the other two at $0$. At the first step the first joint carries $\tfrac14(8-0)=2$ from the first segment to the middle one, and the second joint doesn't carry anything, since the middle and last segments are equally cold; so the temperatures $(\theta_1,\theta_2,\theta_3)$ go from $(8,0,0)$ to $(6,2,0)$. Then the two joints carry $1$ and $\tfrac12$, giving $(5,2.5,0.5)$; then $\tfrac58$ and $\tfrac12$, giving $(4.375,2.625,1)$. The heat reaches the last segment only through the middle one, a step late. The plot above continues the steps: all three temperatures approach $\tfrac83$, the middle one fastest (\cref{exc.heat_middle}). Their sum, which is the total heat since each heat capacity is $1$, stays $8$ at every step, because the three flows add up to $0$ (\cref{sec.springs}).
+
+\begin{exercise}
+[Why a rod's interior temperature settles first]
+\label{exc.heat_middle}
+Consider the three rod segments,
+with unit heat capacities, $C_1\coloneqq1$, $C_2\coloneqq1$, and $C_3\coloneqq1$, and both
+joints of conductance $\kappa>0$, updating by $\theta_i'=\theta_i+\load_i/C_i$ \eqref{eqn.heat_step} from the temperatures $(\theta_1,\theta_2,\theta_3)=(8,0,0)$.
+\begin{enumerate}[label=(\alph*)]
+	\item Show using the segments' update \eqref{eqn.heat_step} that $\theta_1+\theta_2+\theta_3=8$ at every step.
+	\item Using (a), show that the middle segment's
+difference
+from $\tfrac83$ is multiplied by $1-3\kappa$ at each step: $\theta_2'-\tfrac83=(1-3\kappa)\bigl(\theta_2-\tfrac83\bigr)$.
+	\item Show that the difference between the end segments is multiplied by $1-\kappa$ at each step: $\theta_1'-\theta_3'=(1-\kappa)(\theta_1-\theta_3)$.
+	\item
+	Take $\kappa\coloneqq\tfrac14$, as in the plot
+	\eqref{eqn.heat_plot}. Which of the two shrinks faster? Where are the end segments headed?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The three flows add up to $0$ (\cref{sec.springs}), and with heat capacities $1$ each step adds its flow to each temperature, so the sum of the temperatures does not change. It starts at $8+0+0=8$.
+	\item The middle segment's new temperature is $\theta_2'=\theta_2+\kappa(\theta_1-\theta_2)+\kappa(\theta_3-\theta_2)=\theta_2+\kappa(\theta_1+\theta_3)-2\kappa\theta_2$. By (a), $\theta_1+\theta_3=8-\theta_2$, so $\theta_2'=(1-3\kappa)\theta_2+8\kappa$, and subtracting $\tfrac83$ from both sides gives $\theta_2'-\tfrac83=(1-3\kappa)\theta_2-\tfrac83(1-3\kappa)=(1-3\kappa)\bigl(\theta_2-\tfrac83\bigr)$.
+	\item The end segments' new temperatures are $\theta_1'=\theta_1+\kappa(\theta_2-\theta_1)$ and $\theta_3'=\theta_3+\kappa(\theta_2-\theta_3)$, so $\theta_1'-\theta_3'=(\theta_1-\theta_3)-\kappa(\theta_1-\theta_3)=(1-\kappa)(\theta_1-\theta_3)$.
+	\item With $\kappa=\tfrac14$, the middle segment's
+difference
+from $\tfrac83$ is multiplied by $\tfrac14$ at each step and the end segments' difference by $\tfrac34$, so the middle settles first, as the plot shows. It does so because the flow into the middle segment depends on the end segments only through their sum $\theta_1+\theta_3$, which (a) ties to $\theta_2$. The end segments' sum $8-\theta_2$ approaches $\tfrac{16}3$ and their difference approaches $0$, so each of them approaches $\tfrac83$, from either side.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+[Keeping the step from overshooting]
+\label{exc.heat_long_step}
+Consider the three rod segments,
+with unit heat capacities, $C_1\coloneqq1$, $C_2\coloneqq1$, and $C_3\coloneqq1$, now with both joints of unit conductance, $\kappa_1\coloneqq1$ and $\kappa_2\coloneqq1$,
+updating by $\theta_i'=\theta_i+\load_i/C_i$ \eqref{eqn.heat_step} from the temperatures $(\theta_1,\theta_2,\theta_3)=(8,0,0)$.
+\begin{enumerate}[label=(\alph*)]
+	\item Find the temperatures after each of the first two steps.
+	\item Is that what heat does?
+	\item With both joints of conductance $\kappa$, for which $\kappa$ does the middle segment's
+difference
+from $\tfrac83$ keep its sign at every step, as in the plot? Use \cref{exc.heat_middle}(b).
+	\item The pipe between two tanks of cross-sections $1$ keeps its levels from swapping past each other whenever its conductance is at most $\tfrac12$ (\cref{exc.pipe_gap}). Why does the chain need a smaller conductance?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item At the first step the flows are $\load_1=0-8=-8$, $\load_2=(8-0)+(0-0)=8$ and $\load_3=0$, so the temperatures go from $(8,0,0)$ to $(0,8,0)$. At the second step the flows are $\load_1=8$, $\load_2=(0-8)+(0-8)=-16$ and $\load_3=8$, so the temperatures go to $(8,-8,8)$.
+	\item No. Heat flows only from hotter to colder, so no segment can become colder than the coldest segment was, yet the middle segment reaches $-8$. The step holds each flow fixed for a whole unit of time, while in the rod the flows shrink as the temperatures approach each other; the step is too long, and shrinking it, as in \cref{ch.inclined_material_coupling}, removes the problem.
+	\item The factor $1-3\kappa$ is at least $0$ exactly when $\kappa\leq\tfrac13$. 
+	\item The pipe's factor  was $1-2\kappa$, which allows conductances up to $\tfrac12$.
+Each tank of the pipe moves by $\kappa(q_1-q_2)$, which is $2\kappa$ times its difference from the common level. The middle segment moves by $\kappa$ times its difference from each of its two neighbors, and since the three temperatures add up to $8$, those two differences add up to $3\bigl(\theta_2-\tfrac83\bigr)$; so it moves by $3\kappa$ times its difference from $\tfrac83$, and the chain needs a smaller conductance, or a shorter step, than a single pipe does.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+\label{exc.heat_held}
+Consider the three rod segments,
+with unit heat capacities, $C_2\coloneqq1$ and $C_3\coloneqq1$, for the last two segments and the joints' conductances $\kappa_1\coloneqq\tfrac14$ and $\kappa_2\coloneqq\tfrac14$,
+but now the first segment sits on a heater that holds it at temperature $8$, whatever flows out of it.
+\begin{enumerate}[label=(\alph*)]
+	\item What response
+function
+should the first segment have?
+	\item Starting from the temperatures $(\theta_1,\theta_2,\theta_3)=(8,0,0)$, find the temperatures after each of the first three steps.
+	\item Where are the temperatures headed? Does their sum $\theta_1+\theta_2+\theta_3$ stay the same? If not, where does the heat come from?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item Its response
+function
+should multiply by $0$, so that its temperature stays at $8$ whatever flows; it behaves like a segment of unboundedly large heat capacity.
+	\item At the first step the middle segment receives $\tfrac14(8-0)+\tfrac14(0-0)=2$ and the last segment receives $0$, so the temperatures go to $(8,2,0)$. Then the middle segment receives $\tfrac14(8-2)+\tfrac14(0-2)=1$ and the last $\tfrac14(2-0)=\tfrac12$, giving $(8,3,0.5)$; then $\tfrac54-\tfrac58=\tfrac58$ and $\tfrac58$, giving $(8,3.625,1.125)$.
+	\item The segments are at rest only when no heat flows, which is when $\theta_2=8$ and $\theta_3=\theta_2$, so the temperatures approach $(8,8,8)$. Their sum grows from $8$ toward $24$. The heat comes from the heater, which lies outside the model, just as the pump's motor did in \cref{sec.pump}.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\begin{exercise}[The gas pipe is like the rod]\label{exc.gas_pipe_rod}
+Consider the compressible-fluid pipe of \cref{ex.gas_pipe}: two tanks of gas at the pressures $q_1$ and $q_2$, with $A_1,A_2>0$ the gas each takes in per unit of pressure, the gas in the pipe at the pressure $q$, with its own $A>0$, and both of the pipe's joints having the linear flow law $I(q_a,q_b)\coloneqq\kappa(q_a-q_b)$ for a conductance $\kappa>0$, so that the first passes $\kappa(q_1-q)$ from the first tank into the gas in the pipe, and the second passes $\kappa(q-q_2)$ from the gas in the pipe into the second tank.
+Each of the three, holding the amounts $s_1$, $s$, and $s_2$ of gas, reads out its pressure $q_1\coloneqq s_1/A_1$, $q\coloneqq s/A$, or $q_2\coloneqq s_2/A_2$, and adds to its amount the flow it receives, just as the tank of \cref{sec.one_tank} does.
+\begin{enumerate}[label=(\alph*)]
+	\item Write one update in the pressures $(q_1,q,q_2)$.
+	\item Which part of the rod plays the role of each part of the gas pipe? Is there any difference between the two arrangements?
+	\item Could a joint of the rod return a flow given by a flow law like the general one of the gas pipe's joints, $I\colon\rr\times\rr\to\rr$ with $I(\theta,\theta)=0$?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The first tank receives $\kappa(q-q_1)$, the gas in the pipe receives $\kappa(q_1-q)+\kappa(q_2-q)$, and the second tank receives $\kappa(q-q_2)$. A flow $\load$ into a part changes its amount by $\load$ and so its pressure by $\load/A$, so one update is $q_1'=q_1+\kappa(q-q_1)/A_1$, $q'=q+\bigl(\kappa(q_1-q)+\kappa(q_2-q)\bigr)/A$, and $q_2'=q_2+\kappa(q-q_2)/A_2$.
+	\item The first tank, the gas in the pipe, and the second tank play the roles of the three segments, in that order, with the pressures $q_1$, $q$, $q_2$ as the temperatures $\theta_1$, $\theta_2$, $\theta_3$, and $A_1$, $A$, $A_2$ as the heat capacities $C_1$, $C_2$, $C_3$; the gas pipe's two joints play the roles of the rod's two joints, with $\kappa_1=\kappa_2=\kappa$. The loads of (a) are then those of the chain \eqref{eqn.chain_loads}, and the update of (a) is the segments' update \eqref{eqn.heat_step}. So there is no difference: it is the same arrangement, with gas in place of heat.
+	\item Yes. Nothing in the arrangement asks a joint's flow to be proportional to the difference of the values at its ends; a joint between segments at the temperatures $\theta_a$ and $\theta_b$ that returns $-I(\theta_a,\theta_b)$ to the first and $I(\theta_a,\theta_b)$ to the second still returns equal and opposite flows, so the total heat still stays the same.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\subsection{Waves}\label{sec.waves}
+
+\[%\label{eqn.wave_plot}
+\begin{tikzpicture}[font=\scriptsize, baseline=(current bounding box.center)]
+\begin{axis}[width=9cm, height=4.4cm, xmin=0, xmax=24.5, ymin=-3, ymax=8.6,
+	xlabel={step}, ylabel={position}, axis lines=left, xtick={0,4,8,12,16,20,24}, ytick={0,4,8},
+	every axis plot/.append style={thick, mark size=1.1pt}]
+	\addplot[gray!60, thin, mark=none, forget plot] coordinates {(0,0) (24.5,0)};
+	\addplot[red!70!black, mark=*] coordinates {(0,8) (1,8) (2,6) (3,3) (4,0.375) (5,-0.938) (6,-0.883) (7,-0.098) (8,0.716) (9,1.347) (10,2.131) (11,3.5) (12,5.399) (13,7.09) (14,7.527) (15,6.092) (16,3.125) (17,-0.142) (18,-2.265) (19,-2.416) (20,-0.814) (21,1.52) (22,3.488) (23,4.571) (24,4.983)};
+	\addplot[violet, mark=*] coordinates {(0,0) (1,0) (2,2) (3,4.5) (4,5.625) (5,4.531) (6,2.039) (7,0.018) (8,-0.017) (9,1.961) (10,4.468) (11,5.624) (12,4.562) (13,2.078) (14,0.036) (15,-0.034) (16,1.922) (17,4.436) (18,5.623) (19,4.593) (20,2.118) (21,0.054) (22,-0.05) (23,1.884) (24,4.404)};
+	\addplot[blue!70!black, mark=*] coordinates {(0,0) (1,0) (2,0) (3,0.5) (4,2) (5,4.406) (6,6.844) (7,8.08) (8,7.301) (9,4.692) (10,1.401) (11,-1.124) (12,-1.961) (13,-1.168) (14,0.437) (15,1.942) (16,2.953) (17,3.706) (18,4.642) (19,5.823) (20,6.697) (21,6.426) (22,4.562) (23,1.545) (24,-1.387)};
+	\node[right, red!70!black] at (axis cs:1.2,8) {first};
+	\node[above, violet] at (axis cs:4,5.7) {middle};
+	\node[right, blue!70!black] at (axis cs:7.3,8.1) {last};
+\end{axis}
+\end{tikzpicture}
+\]
+We now fill the open boxes of the chain \eqref{eqn.chain_wd} with three masses that slide without friction, as on ice, joined by the springs of \cref{sec.springs}; the frictionlessness will make waves. 
+
+Suppose we push the first mass $8$ units to the right, toward the middle one, hold the other two where they were, and let go. The first spring pushes the first mass left and the middle one right, and once the middle mass has moved right, the second spring is squeezed too, so it pushes the middle mass left and the last one right. When the middle mass gets to where the springs would have it rest, it does not stop there: it has momentum, so it overshoots, and the springs then have to bring it back.
+
+So a frictionless mass $i$'s state is now a pair of numbers $(q_i,\mom_i):\rr^2$
+(more precisely a point of $\tang^*\rr\cong\rr\times\rr^*$, as in the identification $\tang^*Q\cong Q\times Q^*$ \eqref{eqn.TT_def}, since a momentum, like a force, is a covector at the position). Here $q_i:\rr$ is its position, one coordinate of its state; what it reads out is the position $x_i$ below; and $\mom_i:\rr$ is its momentum, which is its mass $m_i>0$ times its velocity. If nothing pushes it, a mass with momentum $\mom_i$ moves by $\mom_i/m_i$ in one step, no matter what the loads the springs are bringing back. Numerical integration experts say that rather than read out the current position, we should read out the position it is headed to. That is, its readout is given by 
+\[%\label{eqn.mass_readout} 
+r(q_i,\mom_i)\coloneqq q_i+\frac{\mom_i}{m_i}, 
+\] 
+and this is the position $x_i$ that the springs receive. 
+
+A load $\load_i$ on that position is returned to both parts of the state: the transpose $(\tang_{(q_i,\mom_i)}r)^\top$ sends $\load_i$ to $(\load_i,\,\load_i/m_i)$, one entry for the position and one for the momentum.  These are $\load_i$ times the readout's partial derivatives, $\partial_{q_i}r=1$ and $\partial_{\mom_i}r=1/m_i$.
+
+A frictionless mass's internal inclination is minus the differential of its \emph{kinetic energy} $\tfrac{\mom_i^2}{2m_i}$, the energy of its motion. It is $(0,\,-\mom_i/m_i)$ as you can now check.
+
+\begin{exercise}
+\label{exc.waves_mass}
+Consider one of the masses, a block of mass $m>0$, with position $q:\rr$ and momentum $\mom:\rr$, whose readout $r\colon\rr^2\to\rr$ is given by $r(q,\mom)\coloneqq q+\mom/m$. 
+\begin{enumerate}[label=(\alph*)]
+	\item Find the differential $\tang_{(q,\mom)}r$ as a matrix, and its transpose $(\tang_{(q,\mom)}r)^\top$.
+	\item Check that the transpose $(\tang_{(q,\mom)}r)^\top$ sends a load $\load$ to $(\load,\,\load/m)$.
+	\item Find minus the differential of the kinetic energy $\tfrac{\mom^2}{2m}$, and check that it is $(0,\,-\mom/m)$.
+	\item Both mathematically and in terms of physics intuition, why is the first entry of that row $0$?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The partial derivatives of $r$ are $\partial_qr=1$ and $\partial_pr=1/m$, so the differential is the $1\times2$ matrix $\tang_{(q,\mom)}r=\begin{pmatrix}1&1/m\end{pmatrix}$ and its transpose is the $2\times1$ matrix $(\tang_{(q,\mom)}r)^\top=\begin{pmatrix}1\\1/m\end{pmatrix}$.
+	\item Applied to $\load$, the transpose gives the column with entries $\load$ and $\load/m$, which is the covector $(\load,\,\load/m)$ written as a column.
+	\item The kinetic energy $K(q,\mom)\coloneqq\tfrac{\mom^2}{2m}$ has partial derivatives $0$ along $q$ and $\mom/m$ along $\mom$, so the row of minus its partials is $(0,\,-\mom/m)$.
+	\item The kinetic energy does not depend on the position, so moving the position does not change it. A frictionless mass on its own is not inclined to be anywhere in particular; only the springs pull it toward a place.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+Its response function is the matrix
+\begin{equation}\label{eqn.wave_response}
+\sharpR\coloneqq\begin{pmatrix}1/m_i&-1\\1&0\end{pmatrix},
+\end{equation}
+which does the two things a frictionless mass's response has to do. A force changes a mass's momentum and nothing else; this is Newton's second law. The load $\load_i$ reaches the state through the transpose of the readout's differential as $(\load_i,\load_i/m_i)$, and the response function Newton told us to use sends that to $(0,\load_i)$, putting all of it into the momentum. And a mass's position changes by its velocity $\mom_i/m_i$: the response function sends the internal inclination $(0,-\mom_i/m_i)$ to $(\mom_i/m_i,0)$, all of it on the position. It is the only matrix that does both (\cref{exc.waves_response}). So by the general update \eqref{eqn.one_step}, one update is
+\begin{equation}\label{eqn.wave_step}
+q_i'\coloneqq q_i+\frac{\mom_i}{m_i},\qquad \mom_i'\coloneqq\mom_i+\load_i\qquad(i=1,2,3).
+\end{equation}
+In words, the frictionless mass coasts forward by the velocity $\mom_i/m_i$, and then the load the springs return at its new position is added to its momentum. Unlike the update in \cref{sec.heat}, the response function \eqref{eqn.wave_response} does not move the state downhill: the frictionless mass's internal inclination $(0,-\mom_i/m_i)$ points toward a smaller momentum, so an update that followed it, the way the rod's update followed the joints' pushback, would slow the frictionless mass down; this response function instead sends that inclination into the position, and the momentum keeps its size until a force changes it. Numerical analysts call this update \emph{symplectic Euler}~\cite[\S2.1, pp.~4--5]{gauckler2017dynamics}.\footnote{What might be a more intuitive update, which computes both updates from just the frictionless mass's position rather than where it's headed, turns out to let the energy of this system grow without bound; this book's choice keeps it bounded, as long as the step is not too big (\cref{exc.waves_one_spring}).}
+
+\begin{exercise}
+\label{exc.waves_response}
+Consider one of the masses, a block of mass $m>0$, with position $q:\rr$ and momentum $\mom:\rr$, readout $r(q,\mom)\coloneqq q+\mom/m$, internal inclination $(0,\,-\mom/m)$, and response function $\sharpR\coloneqq\begin{pmatrix}1/m&-1\\1&0\end{pmatrix}$, and let $\load$ be the load that comes back to it.
+\begin{enumerate}[label=(\alph*)]
+	\item Find its total inclination.
+	\item Check that $\sharpR(0,-\mom/m)=(\mom/m,0)$ and $\sharpR(\load,\load/m)=(0,\load)$, and use these with the general update \eqref{eqn.one_step} to obtain the update \eqref{eqn.wave_step}.
+	\item To see whether the physical requirements determine the response, write an arbitrary matrix as $\begin{pmatrix}a&b\\c&d\end{pmatrix}$ and apply it to the two covectors in (b). Show that $\sharpR$ is the only $2\times2$ matrix that sends $(0,-\mom/m)$ to $(\mom/m,0)$ for every $\mom$ and $(\load,\load/m)$ to $(0,\load)$ for every $\load$.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item By \cref{exc.waves_mass}, the transpose sends $\load$ to $(\load,\,\load/m)$; adding the internal inclination $(0,\,-\mom/m)$ gives the total inclination $\bigl(\load,\,(\load-\mom)/m\bigr)$.
+	\item The matrix sends $(0,-\mom/m)$ to $\bigl(\tfrac1m\cdot0-(-\mom/m),\,0\bigr)=(\mom/m,0)$ and $(\load,\load/m)$ to $\bigl(\load/m-\load/m,\,\load\bigr)=(0,\load)$. The total inclination of (a) is the sum of these two covectors, so, since $\sharpR$ is linear, it is sent to $(\mom/m,0)+(0,\load)=(\mom/m,\load)$. By the general update \eqref{eqn.one_step}, the new state is $(q,\mom)+(\mom/m,\load)$, that is, $q'=q+\mom/m$ and $\mom'=\mom+\load$, which is the masses' update \eqref{eqn.wave_step}.
+	\item Write the matrix as $\begin{pmatrix}a&b\\c&d\end{pmatrix}$. It sends $(0,-\mom/m)$ to $(-b\mom/m,\,-d\mom/m)$, which is $(\mom/m,0)$ for every $\mom$ exactly when $b=-1$ and $d=0$. It then sends $(\load,\load/m)$ to $(a\load-\load/m,\,c\load)$, which is $(0,\load)$ for every $\load$ exactly when $a=1/m$ and $c=1$. So the matrix must be $\sharpR$.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+In physics, a spring's cost function is called its \emph{potential energy}, and the chain's total energy, the masses' kinetic energies plus the springs' potential energies at the masses' positions, 
+\[%\label{eqn.hamiltonian}
+\sum_{i=1}^3\frac{\mom_i^2}{2m_i}+\frac{\kappa_1}{2}(q_1-q_2)^2+\frac{\kappa_2}{2}(q_2-q_3)^2,
+\]
+is called its \emph{Hamiltonian}. We'll show in \cref{exc.waves_sum} that even though we're using discrete updates, the chain's total momentum stays constant throughout a run. The Hamiltonian should as well, but it does not: the update we use in this section changes it a little each step. This is a well-known problem for numerical integrators. Numerical analysts use this update because it keeps the energy from growing, as the next exercise shows for a single frictionless mass.
+
+\begin{exercise}
+[How the load is approximated]
+\label{exc.waves_one_spring}
+The footnote on symplectic Euler, after the masses' update \eqref{eqn.wave_step}, compared two ways of updating a mass. In both, the position moves by the velocity, $q'\coloneqq q+\mom/m$; they differ in the readout, where the load that changes the momentum is computed. The update we've used this section computes it at the new position $q'$, since the frictionless mass reads out $q+\mom/m=q'$. The more intuitive update computes it at the old position $q$. 
+
+Consider a single block of unit mass, $m\coloneqq1$,
+joined by a spring of unit spring constant, $\kappa\coloneqq1$,
+to a wall, so that the spring receives the position $x$ the frictionless mass reads out and the wall's position $0$, and, by the spring's pushback \eqref{eqn.spring_pushback} with $\kappa=1$, returns the load $-x$ to the frictionless mass and $x$ to the wall. The wall is a part like the segment held by a heater in \cref{exc.heat_held}: it receives its load, but its response function is $0$, so it stays at $0$.
+\[%\label{eqn.mass_on_spring}
+\boxname{mass\_on\_a\_spring}={}\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={0}{1}, fill=white, minimum width=1.1cm] (m) {mass};
+	\node[bb={0}{1}, fill=white, minimum width=1.1cm, below=5 of m] (w) {wall};
+	\node[bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.1cm, anchor=west, align=center] (s) at ($(m_out1)!.5!(w_out1)+(4.5,0)$) {$\boxname{spring}$\\[-1pt]{\tiny $\kappa=1$}};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(m) (w) (s) ($(m.north)+(0,2)$) ($(w.south)-(0,2)$)}] (Y) {};
+	\end{scope}
+	\draw[string decoration pos=.2, ar, load={$-x$}] (m_out1) to node[value label, pos=.32]{$x$} (s_in1);
+	\draw[string decoration pos=.2, ar, load={$x$}] (w_out1) to node[value label, pos=.32]{$0$} (s_in2);
+\end{tikzpicture}
+\]
+The frictionless mass has position $q$ and momentum $\mom$. The first update below is the masses' update \eqref{eqn.wave_step} with $m=1$, since the load $-x$ is computed at the readout $x=q+\mom=q'$; the two updates, side by side, are
+\[%\label{eqn.new_vs_old_load}
+\begin{array}{lll}
+\text{load computed at the new position:}&q'\coloneqq q+\mom,&\mom'\coloneqq\mom-q',\\
+\text{load computed at the old position:}&q'\coloneqq q+\mom,&\mom'\coloneqq\mom-q.
+\end{array}
+\]
+\begin{enumerate}[label=(\alph*)]
+	\item Starting from $(q,\mom)=(1,0)$, take six steps of the first kind, computing the load at the new position. Find the position and momentum after each.
+	\item At the start and after each of those steps, find the total energy $\tfrac12\mom^2+\tfrac12q^2$, the frictionless mass's kinetic energy plus the spring's potential energy at the frictionless mass's position. Does it grow?
+	\item Starting again from $(1,0)$, take four steps of the second kind, computing the load at the old position. Find the position, momentum, and total energy after each.
+	\item What is the only difference between the two updates, and what does it do?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The position and momentum go from $(1,0)$ to $(1,-1)$, $(0,-1)$, $(-1,0)$, $(-1,1)$, $(0,1)$, and $(1,0)$, so after six steps the frictionless mass is back where it started.
+	\item The total energy is $\tfrac12$ at the start and then $1$, $\tfrac12$, $\tfrac12$, $1$, $\tfrac12$, and $\tfrac12$. It goes up and down between $\tfrac12$ and $1$, but it does not grow.
+	\item The position and momentum go from $(1,0)$ to $(1,-1)$, $(0,-2)$, $(-2,-2)$, and $(-4,0)$, and the total energy goes from $\tfrac12$ to $1$, $2$, $4$, and $8$: it doubles at every step, and the frictionless mass swings farther out each time.
+	\item The only difference is $q'$ against $q$ in the momentum's update: whether the load is computed at the position the frictionless mass has just moved to, or at the one it has just left. With the new position, the energy of the vibrating mass stays bounded; with the old one, it grows without bound. That is why the frictionless mass in this section reads out the position it is headed to. (Computing the load at the old position also works if the position then moves by the new momentum, $\mom'=\mom-q$ and then $q'=q+\mom'$; what fails is the second update's using only old values.)
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+Let's work out the first few steps by hand, with the numbers of \cref{sec.heat}:
+unit masses $m_i\coloneqq1$, spring constants $\kappa_j\coloneqq\tfrac14$,
+and the positions $(q_1,q_2,q_3)$ starting at $(8,0,0)$ with the momenta $(\mom_1,\mom_2,\mom_3)$ at $(0,0,0)$. At the first step the masses read out $(8,0,0)$, so by the formula for the chain's loads \eqref{eqn.chain_loads}, the loads are $(-2,2,0)$; the positions stay $(8,0,0)$, since no mass has momentum yet to coast with, and the momenta become $(-2,2,0)$. It hasn't moved, but it's about to.
+
+At the second step the masses read out $(6,2,0)$, the loads are $(-1,\tfrac12,\tfrac12)$, the positions become $(6,2,0)$, and the momenta $(-3,\tfrac52,\tfrac12)$. At the third step the positions become $(3,4.5,0.5)$. 
+
+Comparing to the heat in the rod from \cref{sec.heat}, we see some commonalities and some differences. The loads are the same, both obtained from the formula for the chain's loads \eqref{eqn.chain_loads}, and the total stays $8$ in both cases (\cref{exc.waves_sum}). But the rod's temperatures settle at $\tfrac83$, while the wave's masses go past it---as we see that the middle one already has $4.5>2.67$ by the third step---and never settle. What makes the difference between them is the momentum. The notion of \emph{drag} lets us go from one to the other.%
+\footnote{The companion code builds both chains by filling the same wiring pattern in two ways, e.g.\ chains of any length with their ends held by walls. It checks that without momentum the masses update exactly as the rod's temperatures do and come to rest at $\tfrac83$, and that with momentum each update is the one worked here, the plots included (\arrcode{tests/test_heat_equation.py}, \arrcode{tests/test_wave_equation.py}).} 
+\begin{exercise}
+[What the chain conserves]
+\label{exc.waves_sum}
+Consider the three masses joined by two springs as above, each mass with position $q_i$ and momentum $\mom_i$, updating by coasting and then taking the load \eqref{eqn.wave_step}.
+\begin{enumerate}[label=(\alph*)]
+	\item Show that the total momentum $\mom_1+\mom_2+\mom_3$ is the same at every step.
+	\item
+	Use unit masses, $m_1\coloneqq1$, $m_2\coloneqq1$, and $m_3\coloneqq1$,
+	starting at rest from the positions $(q_1,q_2,q_3)=(8,0,0)$. Show that $q_1+q_2+q_3=8$ at every step.
+	\item Now let the masses $m_1$, $m_2$, $m_3$ be unequal, again starting at rest. To find a conserved quantity when the masses differ, multiply each position update by its mass and add: examine $m_1q_1+m_2q_2+m_3q_3$. Show that this weighted sum stays the same at every step.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The three loads add up to $0$ (\cref{sec.springs}), and each step adds its load to each momentum, so the total momentum does not change.
+	\item The total momentum starts at $0$, so by (a) it is $0$ at every step. With masses $1$, each step adds $\mom_i$ to $q_i$, so it adds $\mom_1+\mom_2+\mom_3=0$ to the sum of the positions, which therefore stays at its starting value $8$.
+	\item Each step adds $\mom_i/m_i$ to $q_i$, and so adds $\mom_i$ to $m_iq_i$. Since the momenta add up to $0$ at every step, the sum $m_1q_1+m_2q_2+m_3q_3$ stays the same. Divided by $m_1+m_2+m_3$, it is the masses' average position weighted by mass, which physicists call their center of mass.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+Ideal waves have no drag, real waves have some drag, and heat has its drag at $100\%$. Drag takes away a fraction $c$ of each mass's momentum at every step, so that the update becomes
+\[%\label{eqn.drag_step}
+q_i'\coloneqq q_i+\frac{\mom_i}{m_i},\qquad\mom_i'\coloneqq(1-c)\mom_i+\load_i
+\]
+(\cref{exc.waves_drag}). With $c=0$ we have the ideal waves above. With as much drag as a step allows, $c=1$, a mass keeps none of its momentum from one step to the next, and the positions the masses read out update exactly as the rod's temperatures did. In between, write $x_i\coloneqq q_i+\mom_i/m_i$ for the position the mass reads out. After the first step, $q_i$ is the position that the mass had read out one step earlier, and substituting the update gives
+\begin{equation}\label{eqn.heavy_ball}
+x_i'=x_i+\frac{\load_i}{m_i}+(1-c)(x_i-q_i),
+\end{equation}
+so each step keeps the fraction $1-c$ of the last move. This is the ``heavy-ball method'' that Polyak studied to speed up gradient descent on a cost function~\cite[\S2, eqn.~(9), p.~799]{polyak1964ru}. 
+
+\begin{exercise}
+\label{exc.waves_drag}
+Consider one of the chain's masses, a block of mass $m_i$, with position $q_i$ and momentum $\mom_i$, that also
+is slowed by drag: for some $0\leq c\leq1$, its internal inclination gains what a load $-c\mom_i$ on the position it reads out would give once carried back to its state, beside the load $\load_i$ the springs return.
+
+\begin{enumerate}[label=(\alph*)]
+	\item Could this drag come from the springs? Why or why not?
+	\item Use the transpose of \cref{exc.waves_mass} to carry $-c\mom_i$ back as $(-c\mom_i,-c\mom_i/m_i)$, and add it to the internal inclination $(0,-\mom_i/m_i)$. Apply the response matrix in \cref{eqn.wave_response} to the total inclination, including the load the springs return. Show that one update takes the state to $q_i'=q_i+\mom_i/m_i$ and $\mom_i'=(1-c)\mom_i+\load_i$.
+	\item
+	Take $c\coloneqq1$, unit masses $m_1\coloneqq1$, $m_2\coloneqq1$, and $m_3\coloneqq1$, and spring constants $\kappa_1\coloneqq\tfrac14$ and $\kappa_2\coloneqq\tfrac14$,
+	starting at rest from the positions $(q_1,q_2,q_3)=(8,0,0)$. Find the positions the masses read out before the first step and after each of the first three steps, and compare them with the temperatures in \cref{sec.heat}.
+	\item The drag is part of the mass's internal inclination, which becomes $(0,-\mom_i/m_i)+(-c\mom_i,\,-c\mom_i/m_i)=(-c \mom_i,\,-(1+c)\mom_i/m_i)$, minus the differential of the kinetic energy plus the drag carried back by the transpose of \cref{exc.waves_mass}. Use \cref{prop.closed} to show that when $c>0$ it is not minus the differential of any function of $(q_i,\mom_i)$.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item No. The load a spring returns depends only on the positions its two ends read out, whereas $-c\,\mom_i$ depends on this mass's own momentum and acts even when no spring is stretched. Drag belongs to the mass itself: it is part of the mass's own internal inclination, the share of its momentum it loses to what it slides through at each step, whatever load comes in. 
+	\item The drag falls back on the state through the same transpose as the load the springs return, so the total inclination is the one above with $\load_i-c \mom_i$ in place of $\load_i$. By the masses' update \eqref{eqn.wave_step}, which holds for any load at the position that was read out, the update is $q_i'=q_i+\mom_i/m_i$ and $\mom_i'=\mom_i+\load_i-c \mom_i=(1-c)\mom_i+\load_i$.
+	\item With $c=1$ the new momentum is just the load, $\mom_i'=\load_i$. Before the first step the masses read out $(8,0,0)$, and the loads are $(-2,2,0)$. After it the positions are still $(8,0,0)$ and the momenta $(-2,2,0)$, so the masses read out $(6,2,0)$. After the next two steps they read out $(5,2.5,0.5)$ and then $(4.375,2.625,1)$. These are the temperatures of the rod in \cref{sec.heat}, step for step.
+	\item The internal inclination has the component $-c \mom_i$ along the position and $-(1+c)\mom_i/m_i$ along the momentum. The first changes along the momentum at the rate $\partial_{\mom_i}(-c \mom_i)=-c$, while the second changes along the position at the rate $\partial_{q_i}\bigl(-(1+c)\mom_i/m_i\bigr)=0$, and these differ when $c>0$; so by \cref{prop.closed} this internal inclination is not minus the differential of any function. Like the waterfall's pushback, drag cannot have any cost function behind it.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+\begin{example}[An inertial pipe]\label{ex.pipe_momentum}
+In this example, we show that when the water in a pipe keeps its momentum, the levels of the two tanks overshoot: water still moving when the levels are even carries the second level past the first, which the resistance-only pipe of \cref{sec.pipe} never does.
+
+Consider the two tanks of \cref{sec.pipe},
+of unit cross-sections, $A_1\coloneqq1$ and $A_2\coloneqq1$,
+holding the volumes $s_1$ and $s_2$ and reading out the pressures $q_1\coloneqq s_1$ and $q_2\coloneqq s_2$, now joined by an inertial pipe, one whose water keeps its momentum, just as the masses of this section do. 
+\[%\label{eqn.inertial_pipe_wd}
+\boxname{two\_tanks}={}\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb port sep=7, bb port pad=.5, bb={2}{0}, fill=white, minimum width=1.5cm, align=center] (p) {inertial pipe\\[-1pt]{\tiny $m,\kappa$}};
+	\node[bb={0}{1}, fill=white, minimum width=1.1cm, left=5 of p_in1] (t1) {tank$_1$};
+	\node[bb={0}{1}, fill=white, minimum width=1.1cm, left=5 of p_in2] (t2) {tank$_2$};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(t1) (t2) (p) ($(t1.north)+(0,2)$) ($(t2.south)-(0,2.5)$)}] (Y) {};
+	\end{scope}
+	\draw[ar, load={$-\mom/m$}] (t1_out1) -- node[value label, pos=.7]{$q_1$} (p_in1);
+	\draw[ar, load={$\mom/m$}] (t2_out1) -- node[value label, pos=.7]{$q_2$} (p_in2);
+\end{tikzpicture}
+\]
+The pipe's state is the momentum $\mom:\rr$ of its water, which carries the flow $\mom/m$ from the first tank to the second, where $m>0$ plays the role of a mass and is larger for a longer, narrower pipe. The pipe receives the pressures $q_1$ and $q_2$ and returns $-\mom/m$ to the first tank and $\mom/m$ to the second. 
+
+The pipe's internal inclination is $q_1-q_2-\mom/(m\kappa)$: the difference of the pressures pushes the water toward the second tank, and friction in the pipe, of conductance $\kappa>0$, takes away the fraction $1/(m\kappa)$ of its momentum at every step, as drag does for a mass in \cref{exc.waves_drag}. A force changes the momentum and nothing else, so the pipe's response function is $1\colon \tang^*_\mom\rr\to \tang_\mom\rr$. The pipe has no output ports, so no load comes back to it, and by the general update \eqref{eqn.one_step} its new momentum is its momentum plus its internal inclination. Each tank takes the update $s'\coloneqq s+\load$ of \cref{sec.one_tank} with the flow the pipe returns to it. So one update is
+\[%\label{eqn.inertial_pipe_step}
+s_1'\coloneqq s_1-\frac{\mom}{m},\qquad s_2'\coloneqq s_2+\frac{\mom}{m},\qquad \mom'\coloneqq\mom+q_1-q_2-\frac{\mom}{m\kappa}.
+\]
+Take $m\coloneqq8$ and $\kappa\coloneqq\tfrac14$,
+so that $\mom'=\tfrac12\mom+s_1-s_2$, and start with the volumes $(s_1,s_2)=(4,0)$ and the water in the pipe at rest, $\mom=0$. The first step moves no water and gives it the momentum $4$. After the next four steps the volumes are $(3.5,0.5)$, $(2.75,1.25)$, $(2,2)$, and $(1.4375,2.5625)$, with the momenta $6$, $6$, $4.5$, and $2.25$. The levels are even after the fourth step, but the water is still moving, with momentum $4.5$, so it keeps flowing and the second level passes the first.
+
+Another way to obtain overshoot would be to keep the resistance-only pipe and give each tank a momentum, using the masses' readout and update with drag from \cref{exc.waves_drag}, with volume in place of position. The two tank momenta would then be independent. If both start at zero, the pipe's equal and opposite loads keep the momenta equal and opposite, even when the initial levels differ; equal masses and equal drag then ensure that one tank loses exactly as much water as the other gains. The states with opposite momenta form a subsystem preserved by every update.
+
+But the same model also allows both momenta to be positive. The wave update would then increase both volumes, creating water in a closed pair of tanks. Putting the momentum in the pipe avoids this extra freedom: whatever its initial momentum, the pipe returns equal and opposite flows, so every update conserves the total volume.
+\end{example}
+
+\begin{exercise}[Where the momentum settles]\label{exc.pipe_momentum_settles}
+Consider the inertial pipe of \cref{ex.pipe_momentum}, with the momentum $\mom$ of its water, the role of a mass $m>0$, and conductance $\kappa>0$, receiving the pressures $q_1$ and $q_2$, with internal inclination $q_1-q_2-\mom/(m\kappa)$.
+\begin{enumerate}[label=(\alph*)]
+	\item At which momentum is the pipe's internal inclination $0$?
+	\item What flow does the pipe pass then, and how does it compare with the resistance-only pipe of \cref{sec.pipe}?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The internal inclination is $0$ when $\mom/(m\kappa)=q_1-q_2$, that is, at the momentum $\mom=m\kappa(q_1-q_2)$.
+	\item The flow is then $\mom/m=\kappa(q_1-q_2)$, the flow through the resistance-only pipe of \cref{sec.pipe}. So that pipe is this one with its water's momentum always where the push of the pressures and the friction balance, which is close to true when $m\kappa$ is small, so that the momentum settles quickly.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+\subsection{Capacitors, resistors, and Kirchhoff's laws}\label{sec.kcl}
+
+\[%\label{eqn.rc_circuit_picture}
+\begin{circuitikz}[font=\scriptsize, baseline=(current bounding box.center)]
+	\draw (0,2) to[R, l=resistor, *-*] (2.4,2) to[R, l=resistor, -*] (4.8,2);
+	\draw (0,2) to[C, l=capacitor] (0,0);
+	\draw (2.4,2) to[C, l=capacitor] (2.4,0);
+	\draw (4.8,2) to[C, l=capacitor] (4.8,0);
+	\draw (0,0) -- (4.8,0);
+	\draw (2.4,0) node[ground] {};
+\end{circuitikz}
+\hspace{2.5em}
+\chainpic{capacitor}{resistor}{circuit}
+\]
+In the final subsection on this theme, we fill the boxes of the chain with capacitors and its couplers with resistors, as pictured above. A \emph{capacitor} is a pair of metal plates, close together, that stores electric charge. We wire one plate of each capacitor to a common \emph{ground}, and we measure every voltage from there, so the ground's voltage is $0$ and it does not appear in the wiring diagram.\footnote{We'll see examples of capacitors that aren't wired to ground in \cref{sec.other_examples}.}
+ Each capacitor is a part whose state is the charge $s_i:\rr$ on its other plate, and it reads out its voltage 
+\[%\label{eqn.capacitor_voltage} 
+q_i\coloneqq\frac{s_i}{C_i}, 
+\] 
+where $C_i>0$ is its \emph{capacitance}, the charge it holds for each unit of voltage~\cite[\S8.1, eqn.~(8.1)]{ling2016university2}. What comes back to it---what in general we refer to as the load---is a \emph{current} $\load_i$, the charge flowing onto it per unit of time, which is negative when charge leaves.
+
+So a capacitor stands in the same place as the tank of \cref{sec.one_tank}, with charge in place of water, voltage in place of pressure, and capacitance in place of cross-section. Like the tank, it has no internal inclination, since when it is left alone, it keeps its charge. The current $\load_i$ induces the inclination $\load_i/C_i$ at its state, and like in \cref{sec.one_tank} its response
+function goes and reverses that, 
+multiplying by $C_i$, so one update is given by adding the current to the charge: 
+\begin{equation}\label{eqn.circuit_step} 
+s_i'\coloneqq s_i+\load_i\qquad(i=1,2,3). 
+\end{equation} 
+
+A \emph{resistor} lets charge through it at a rate proportional to the voltage across it, that is, to the difference between the voltages at its two ends; this is Ohm's law~\cite[\S9.4, eqn.~(9.11)]{ling2016university2}. So a resistor is the analog of a spring in \cref{sec.springs}, with voltages in place of positions. 
+
+The resistor between the first two capacitors receives their voltages $(q_1,q_2)$ and has the cost function $\tfrac{\kappa_1}{2}(q_1-q_2)^2$, where $\kappa_1>0$ is its \emph{conductance}, how easily charge passes through it (the reciprocal of what is usually called its resistance); likewise the resistor between the last two capacitors has conductance $\kappa_2>0$. The first resistor's pushback, minus the derivative of its cost function, is exactly how we define the current $\kappa_1(q_1-q_2)$ running through it, returned as $-\kappa_1(q_1-q_2)$ to the first capacitor and $\kappa_1(q_1-q_2)$ to the second.
+
+\begin{exercise}[Tanks, heat, or waves?]\label{exc.kcl_which}
+Consider the three capacitors of this section, of capacitances $C_i>0$, holding the charges $s_i$ and reading out the voltages $q_i\coloneqq s_i/C_i$, joined by resistors of conductances $\kappa_j>0$ and updating by adding the current to the charge \eqref{eqn.circuit_step}. 
+\begin{enumerate}[label=(\alph*)] 
+	\item Consider first only the first two capacitors, joined by the first resistor. Which arrangement of
+\cref{sec.two_tanks}---the pipe, the waterfall, or the pump---has the same update? 
+	\item What plays the role of each tank's volume, its cross-section, and its pressure? What plays the role of the pipe's conductance? 
+	\item Now take all three capacitors. Write $q_i'\coloneqq s_i'/C_i$ for each capacitor's voltage after the update \eqref{eqn.circuit_step}, and show that $q_i'=q_i+\load_i/C_i$. 
+	\item Which update of
+\cref{sec.heat_waves}---the rod's update \eqref{eqn.heat_step} or the masses' update \eqref{eqn.wave_step}---matches the update $q_i'=q_i+\load_i/C_i$ of (c)?  What plays the role of each segment's temperature and heat capacity? 
+	\item
+Use unit capacitances, $C_i\coloneqq1$, and the conductances $\kappa_j\coloneqq\tfrac14$,
+the numbers the rod had in \cref{sec.heat}. Does the circuit
+oscillate forever the way the masses of ideal waves do in  \cref{sec.waves}? What would it need in order to oscillate? 
+\end{enumerate} 
+\begin{solution} 
+\begin{enumerate}[label=(\alph*)] 
+	\item It is the two tanks joined by the pipe. The first resistor returns $-I$ to the first capacitor and $I$ to the second, where $I=\kappa_1\bigl(\frac{s_1}{C_1}-\frac{s_2}{C_2}\bigr)$, so the update is $s_1'=s_1-I$ and $s_2'=s_2+I$, which is the two tanks' update \eqref{eqn.pipe_step}. The resistor's current depends on both voltages, so it is not the waterfall, whose flow depends only on the upper tank's level, nor the pump, whose flow depends on neither level.
+	\item Comparing the two updates, each charge $s_i$ plays the role of a tank's volume, each capacitance $C_i$ that of its cross-section $A_i$, and each voltage $q_i$ that of its pressure $q_i$. The resistor's conductance $\kappa_1$ plays the role of the pipe's conductance $\kappa$.
+	\item Dividing both sides of the update $s_i'=s_i+\load_i$ by $C_i$ gives $s_i'/C_i=s_i/C_i+\load_i/C_i$. The left side is $q_i'$ and the first term on the right is $q_i$, so $q_i'=q_i+\load_i/C_i$.
+	\item It is the rod's update \eqref{eqn.heat_step}, whose flows are, like the currents $\load_i$, the loads \eqref{eqn.chain_loads},
+with each voltage $q_i$ playing the role of a segment's temperature $\theta_i$, each capacitance $C_i$ that of its heat capacity, and the resistors' conductances those of the joints. It is not the masses' update \eqref{eqn.wave_step}, which keeps a momentum beside each position, while a capacitor's state is its charge alone.
+	\item No. A capacitor's state is its charge alone, so the current onto it at each step depends only on the voltages at that step, and once the voltages are even nothing keeps charge moving;
+at these conductances
+the voltages even out without swinging past each other, just as the temperatures did in the plot of \cref{sec.heat}.
+At conductances above $\tfrac13$ the update itself swings them past each other, as in \cref{exc.heat_long_step}, but that comes from the step being too long, not from the circuit.
+To oscillate, the circuit would need something that keeps a current going, as momentum keeps a mass moving. A coil does this. We can model it just like the inertial pipe of \cref{ex.pipe_momentum}, with charge in place of water, and with the coil's magnetic field keeping the current going just like how the water's momentum keeps it flowing. We will come to the coil in \cref{sec.circuits}.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+ The currents onto the three capacitors are the loads \eqref{eqn.chain_loads} with $q_i$ in place of $x_i$:
+\[%\label{eqn.capacitor_currents}
+\load_1=\kappa_1(q_2-q_1),\qquad\load_2=\kappa_1(q_1-q_2)+\kappa_2(q_3-q_2),\qquad\load_3=\kappa_2(q_2-q_3).
+\]
+
+Now look at the junction above the middle capacitor, where it meets both resistors; in the wiring diagram it is the dot. Kirchhoff's current law says that the currents flowing into a junction add up to the currents flowing out of it~\cite[\S10.3, eqn.~(10.4)]{ling2016university2}, so that charge neither piles up at a junction nor disappears from it. Here the current $\kappa_1(q_1-q_2)$ flows in through the first resistor and $\kappa_2(q_3-q_2)$ through the second, and their sum $\load_2$ flows out onto the middle capacitor. This is the rule we have used at every dot since the springs: the dot copies the middle capacitor's voltage forward to both resistors, and the
+transpose of copying adds the currents they send back (\cref{sec.springs}).%
+\footnote{The companion code copies one capacitor's voltage to three resistors, without any part that adds currents, and checks that its charge changes by the sum of the three currents. It also runs a loop of three capacitors joined by resistors, as in \cref{exc.kcl_loop}, and checks that the total charge stays the same while the voltages even out (\arrcode{tests/test_kirchhoff_node.py}).}
+
+Use unit capacitances, $C_1\coloneqq1$, $C_2\coloneqq1$, and $C_3\coloneqq1$, and the conductances $\kappa_1\coloneqq\tfrac14$ and $\kappa_2\coloneqq\tfrac14$,
+and put a charge of $8$ on the first capacitor and none on the others. With capacitances $1$, each voltage equals its charge, so the update \eqref{eqn.circuit_step} is the update \eqref{eqn.heat_step} of the rod, and the charges $(s_1,s_2,s_3)$ go exactly as the temperatures did in \cref{sec.heat}: from $(8,0,0)$ to $(6,2,0)$, then to $(5,2.5,0.5)$, then to $(4.375,2.625,1)$, and on toward $\tfrac83$ each, as the plot there shows. The voltages even out, and the total charge stays $8$ at every step, because the three currents add up to $0$ (\cref{sec.springs}).
+
+Kirchhoff's other law, the voltage law, says that around any closed loop in a circuit, the voltages across its elements add up to zero~\cite[\S10.3, eqn.~(10.5)]{ling2016university2}. Our circuit has a loop that goes up from the ground through the first capacitor, across the first resistor, and back down through the second capacitor to the ground. Going around it, the voltage rises by $q_1$ across the first capacitor, falls by $q_1-q_2$ across the first resistor, and falls by $q_2$ across the second capacitor, and indeed $q_1-(q_1-q_2)-q_2=0$. The same happens around any loop, since the voltage across each element is the difference of the voltages at its two ends, so each of those is added once and subtracted once; \cref{exc.kcl_loop} has a loop made of resistors alone.
+
+\begin{exercise}
+\label{exc.kcl_loop}
+Consider the circuit of this section with a third resistor, of conductance $\kappa_3>0$, joining the first capacitor's junction to the third's, so that each capacitor is joined to each of the others by a resistor:
+\[%\label{eqn.kcl_loop_circuit}
+\begin{circuitikz}[font=\scriptsize, baseline=(current bounding box.center)]
+	\draw (0,2) to[R, l=$\kappa_1$, *-*] (2.8,2) to[R, l=$\kappa_2$, -*] (5.6,2);
+	\draw (0,2) -- (0,3.2) to[R, l=$\kappa_3$] (5.6,3.2) -- (5.6,2);
+	\draw (0,2) to[C] (0,0);
+	\draw (2.8,2) to[C] (2.8,0);
+	\draw (5.6,2) to[C] (5.6,0);
+	\draw (0,0) -- (5.6,0);
+	\draw (2.8,0) node[ground] {};
+\end{circuitikz}
+\]
+Throughout, the capacitors
+have unit capacitances, $C_1\coloneqq1$, $C_2\coloneqq1$, and $C_3\coloneqq1$, and
+read out their voltages $q_1$, $q_2$, $q_3$. Each capacitor updates as in the circuit's update \eqref{eqn.circuit_step}, adding to its charge the current $\load_i$ that comes back to it. Each resistor returns the current through it to its two ends (for instance, the first resistor returns $-\kappa_1(q_1-q_2)$ to the first capacitor and $\kappa_1(q_1-q_2)$ to the second); and where a capacitor's voltage is copied to two resistors, the currents they return add.
+\begin{enumerate}[label=(\alph*)]
+	\item Draw the wiring diagram of this circuit, with a box for each capacitor and each resistor, as the picture at the start of this section does for the chain.
+	\item Going around the loop of resistors, from the first capacitor's junction to the second's, to the third's, and back to the first's, the voltages across the three resistors are $q_1-q_2$ and $q_2-q_3$ and $q_3-q_1$, respectively. Show that they add up to $0$.
+	\item Find the current $\load_i$ onto each capacitor, and show that the three currents add up to $0$.
+	\item
+	Take the three conductances $\kappa_1\coloneqq\tfrac14$, $\kappa_2\coloneqq\tfrac14$, and $\kappa_3\coloneqq\tfrac14$,
+	and start with the charges $(s_1,s_2,s_3)=(8,0,0)$. Find the charges after each of the first two steps.
+	\item Does the first capacitor's charge approach $\tfrac83$ faster or slower than in the chain without the third resistor, and why?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The wiring diagram is
+	\[%\label{eqn.kcl_loop_wd}
+\boxname{circuit}={}\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm] (c1) {capacitor$_1$};
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm, below=6.5 of c1] (c2) {capacitor$_2$};
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm, below=6.5 of c2] (c3) {capacitor$_3$};
+	\node[dot, right=3 of c1_out1] (d1) {};
+	\node[dot, right=3 of c2_out1] (d2) {};
+	\node[dot, right=3 of c3_out1] (d3) {};
+	\node[bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.3cm, anchor=west, align=center] (r1) at ($(c1_out1)!.5!(c2_out1)+(9,0)$) {$\boxname{resistor}_1$\\[-1pt]{\tiny $\kappa_1$}};
+	\node[bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.3cm, anchor=west, align=center] (r2) at ($(c2_out1)!.5!(c3_out1)+(9,0)$) {$\boxname{resistor}_2$\\[-1pt]{\tiny $\kappa_2$}};
+	\node[bb port sep=4, bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.3cm, anchor=west, align=center] (r3) at ($(c2_out1)+(18,0)$) {$\boxname{resistor}_3$\\[-1pt]{\tiny $\kappa_3$}};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(c1) (c3) (r1) (r2) (r3) ($(c1.north)+(0,2)$) ($(c3.south)-(0,2.5)$)}] (Y) {};
+	\end{scope}
+	\draw (c1_out1) -- node[value label]{$q_1$} (d1);
+	\draw (c2_out1) -- node[value label]{$q_2$} (d2);
+	\draw (c3_out1) -- node[value label]{$q_3$} (d3);
+	\draw[ar, string decoration pos=.7, load={}] (d1) to (r1_in1);
+	\draw[ar, string decoration pos=.7, load={}] (d2) to (r1_in2);
+	\draw[ar, string decoration pos=.7, load={}] (d2) to (r2_in1);
+	\draw[ar, string decoration pos=.7, load={}] (d3) to (r2_in2);
+	\draw[ar, load={}] let \p1=(r1.north east), \p2=(d1), \n1={max(\y1+\bby,\y2)}, \n2=\bbportlen in
+		(d1) to (\x2+\n2,\n1) -- (\x1+\n2,\n1) to (r3_in1);
+	\draw[ar, load={}] let \p1=(r2.south east), \p2=(d3), \n1={min(\y1-\bby,\y2)}, \n2=\bbportlen in
+		(d3) to (\x2+\n2,\n1) -- (\x1+\n2,\n1) to (r3_in2);
+\end{tikzpicture}
+	\]
+	Each capacitor's voltage is copied to the two resistors at its junction, so every capacitor has a dot, where in the chain only the middle one did.
+	\item The sum is $(q_1-q_2)+(q_2-q_3)+(q_3-q_1)=0$, since each voltage is added once and subtracted once.
+	\item Each capacitor receives the currents from the two resistors at its junction, so the currents are $\load_1=\kappa_1(q_2-q_1)+\kappa_3(q_3-q_1)$, $\load_2=\kappa_1(q_1-q_2)+\kappa_2(q_3-q_2)$ and $\load_3=\kappa_2(q_2-q_3)+\kappa_3(q_1-q_3)$. Each resistor returns two currents that are negatives of each other, so the three currents add up to $0$.
+	\item At the first step the voltages are $(8,0,0)$, so the currents are $\load_1=\tfrac14(0-8)+\tfrac14(0-8)=-4$, $\load_2=\tfrac14(8-0)+\tfrac14(0-0)=2$ and $\load_3=\tfrac14(0-0)+\tfrac14(8-0)=2$, and the charges go to $(4,2,2)$. At the second step the currents are $\load_1=\tfrac14(2-4)+\tfrac14(2-4)=-1$, $\load_2=\tfrac14(4-2)+\tfrac14(2-2)=\tfrac12$ and $\load_3=\tfrac14(2-2)+\tfrac14(4-2)=\tfrac12$, and the charges go to $(3,2.5,2.5)$.
+	\item Faster. In the loop, the first capacitor's distance from $\tfrac83$ goes from $\tfrac{16}3$ to $\tfrac43$ to $\tfrac13$, shrinking by a factor of $4$ at each step, while in the chain its charge went from $8$ to $6$ to $5$, so its distance went from $\tfrac{16}3$ to $\tfrac{10}3$ to $\tfrac73$. In the loop the first capacitor sends charge directly to both of the others, while in the chain it reaches the third capacitor only through the middle one.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+%-----------------------------------------%
+\section{A small neural network learning}%
+\label{sec.neural_network}
+%-------------------------------------------------------------%
+
+Here we show that
+each parameter of a neural network can be thought of as a bead on its own rail, pushed around by the training data, and that passing loads back through the network's wiring is backpropagation.
+
+We work it by hand, one step at a time.
+
+Here we train a small neural network.
+\[%\label{eqn.training_wd}
+\boxname{training}={}\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[op] (x1) {$\times$};
+	\node[bb={0}{1}, fill=white, minimum width=.9cm, anchor=east] (d) at ($(x1.220)+(-3.5,-3)$) {datum};
+	\node[bb={0}{1}, fill=white, minimum width=.9cm, anchor=east] (w1) at ($(x1.140)+(-3.5,3)$) {weight};
+	\node[op, anchor=center] (p) at ($(x1.east)+(4.5,3)$) {$+$};
+	\node[bb={0}{1}, fill=white, minimum width=.9cm, anchor=east] (w2) at ($(p.140)+(-4,3)$) {bias};
+	\node[op, right=2.5 of p.east] (t) {$\tanh$};
+	\node[op, anchor=center] (x2) at ($(t.east)+(4.5,2.5)$) {$\times$};
+	\node[bb={0}{1}, fill=white, minimum width=.9cm, anchor=east] (w3) at ($(x2.140)+(-4,3)$) {weight};
+	\node[bb port sep=2.5, bb port pad=.5, bb={2}{0}, effort fill, minimum width=.9cm, anchor=west] (L) at ($(x2.east)+(6,-1.25)$) {$\boxname{loss}$};
+	\node[bb={0}{1}, fill=white, minimum width=.9cm, anchor=east] (lab) at ($(L_in2)+(-4,-4)$) {label};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(d) (w1) (w3) (L) (lab) ($(w3.north)+(0,2)$)}] (Y) {};
+	\end{scope}
+	\draw[ar, load={}] (d_out1) to[in=220] (x1.220);
+	\draw[ar, load={}] (w1_out1) to[in=140] (x1.140);
+	\draw[ar, load={}] (x1.east) to[in=220] (p.220);
+	\draw[ar, load={}] (w2_out1) to[in=140] (p.140);
+	\draw[ar, load={}] (p.east) to (t.west);
+	\draw[ar, load={}] (t.east) to[in=220] (x2.220);
+	\draw[ar, load={}] (w3_out1) to[in=140] (x2.140);
+	\draw[ar, load={}] (x2.east) to node[value label, pos=.7]{answer} (L_in1);
+	\draw[ar, load={}] (lab_out1) to (L_in2);
+\end{tikzpicture}
+\]
+A \emph{neural network} computes an answer from a given value, its \emph{datum}, in stages called \emph{layers}. Ours has two. The first layer multiplies the datum $x:\rr$ by a \emph{weight} $w_1:\rr$, adds a \emph{bias} $w_2:\rr$, and bends the result by the hyperbolic tangent $\tanh\colon\rr\to\rr$, an S-shaped function that rises from $-1$ to $1$ and whose slope at $z:\rr$ is $1-\tanh^2z$. The second layer multiplies what the first sends it by another weight $w_3:\rr$. So the network's answer is
+\[%\label{eqn.network_answer} 
+y\coloneqq w_3\tanh(w_1x+w_2). 
+\] 
+
+Training data comes as a list of examples, each a datum together with the answer it should get, called its \emph{label} $\ell:\rr$. Training the neural network means moving the three \emph{parameters} $w_1$, $w_2$, and $w_3$ so that the answers come closer to the labels. Two layers with one weight each make the smallest network in which the load-passing is nontrivial. A larger network has vectors and matrices where ours has numbers, but it's quite similar (see \cref{ex.backprop_exact}).
+
+We model training as the arrangement pictured above. Each parameter is held as the state of an arrangement filling a white box, which it also reads out. We can think of that parameter as the position of a bead on a rail (mentioned in \cref{sec.shared_grammar}). The circles $\times$, $+$, and $\tanh$ are not parts like those we saw in \cref{sec.boxes}, whose value comes from a state, but they will be arrangements in our generalized sense, and they should be understandable enough at this stage that the reader doesn't have to worry about it.
+
+The loss acts just like the spring in \cref{sec.springs}, with spring constant $1$. It ties the answer to the label: its cost function is half the square of the error,
+\[%\label{eqn.loss_cost} 
+\objective(y,\ell)\coloneqq\tfrac12(y-\ell)^2. 
+\] 
+The datum and the label are white boxes too. Each is filled by an arrangement whose state is its place in a list of examples: it reads out that example's datum, or its label, ignores the load that comes back, and advances to the next example.
+
+One step of training starts by sending values forward. Take the first weight, the bias, and the second weight to be $(w_1,w_2,w_3)=(1,-1,2)$, and the example to be the datum $x=1$ with the label $\ell=1$. The first $\times$ sends $w_1x=1$ forward; the $+$ sends $1+(-1)=0$; the $\tanh$ sends $\tanh0=0$; and the second $\times$ sends the answer $y=2\cdot0=0$. The answer is short of the label by $1$.
+
+Then the loads come back. By the spring's pushback \eqref{eqn.spring_pushback} with spring constant $1$, the loss returns $\ell-y=1$
+to the answer (\cref{exc.nn_loss}),
+pulling it up toward the label, and $y-\ell=-1$ to the label's box, which a fixed list of examples ignores. 
+
+
+\begin{exercise}
+[Loss as a spring]
+\label{exc.nn_loss}
+Consider the loss of this section, with cost function $\objective(y,\ell)\coloneqq\tfrac12(y-\ell)^2$ in the answer $y:\rr$ and the label $\ell:\rr$.
+\begin{enumerate}[label=(\alph*)]
+	\item Find the pushback $\bigl(-\partial_y\objective,\,-\partial_\ell \objective\bigr)$ that the loss returns to the answer and to the label.
+	\item Compare the pushback of (a) with the spring's pushback \eqref{eqn.spring_pushback}. Which spring constant gives the loss, and which positions do the answer and the label play?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The partial derivative of the cost in the answer is $\partial_y\objective=y-\ell$, so the loss returns $\ell-y$ to the answer; its partial derivative in the label is $\partial_\ell \objective=\ell-y$, so it returns $y-\ell$ to the label. The two are equal and opposite.
+	\item With spring constant
+$1$,
+the spring's cost function $\tfrac12(x_1-x_2)^2$ is the loss's, with the answer as the first position $x_1$ and the label as the second $x_2$, and the spring \eqref{eqn.spring_pushback} returns $(x_2-x_1,\,x_1-x_2)=(\ell-y,\,y-\ell)$. So the loss is a spring of constant $1$ between the answer and the label, pulling each toward the other.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+Each of $\times$, $+$, and $\tanh$ passes the load at its output back to each of its inputs, multiplied by the partial derivative of its output in that input; this is the transpose of its differential, the same rule by which a state answers for the load on its readout (\cref{sec.boxes}), and by which the loads add where a wire splits (\cref{sec.springs}).
+
+\begin{exercise}
+[What each map and parameter passes back]
+\label{exc.nn_boxes}
+Consider the maps and parameters of this section, with a load $\load:\rr$ coming back at the output of each.
+\begin{enumerate}[label=(\alph*)]
+	\item The $\times$ receives the values $a:\rr$ and $b:\rr$ and sends $ab$ forward. What load does it pass back to each input? Use \cref{exc.product_differential}.
+	\item The $\tanh$ receives $z:\rr$ and sends $\tanh z$ forward. What load does it pass back?
+	\item The $+$ receives $a:\rr$ and $b:\rr$ and sends $a+b$ forward. What load does it pass back to each input?
+	\item The bias reads out its state $w_2:\rr$ unchanged.
+It has no internal inclination, and its response function multiplies by a number $\etaLR>0$, its learning rate.
+What inclination does the load $\load$ induce at its state? What is its response?
+	\item Suppose that in place of the $\tanh$ we had $z\mapsto z^2$, receiving $z:\rr$ and sending $z^2$ forward. What load would it pass back?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The differential of $(a,b)\mapsto ab$ at $(a,b)$ is the row $\begin{pmatrix}b&a\end{pmatrix}$, so its transpose sends $\load$ to $b\load$ at the first input and $a\load$ at the second. So each input receives the load multiplied by the other input.
+	\[%\label{eqn.times_backprop}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[op] (m) {$\times$};
+		\draw[ar, load={$b\load$}] ($(m.140)+(-6,3.5)$) to[in=140] node[value label, pos=.75]{$a$} (m.140);
+		\draw[ar, load={$a\load$}] ($(m.220)+(-6,-3.5)$) to[in=220] node[value label, pos=.75]{$b$} (m.220);
+		\draw[ar, load={$\load$}] (m.east) to node[value label, pos=.7]{$ab$} ++(4,0);
+	\end{tikzpicture}
+	\]
+	\item The derivative of $\tanh$ at $z$ is $1-\tanh^2z$, so the $\tanh$ passes back $(1-\tanh^2z)\,\load$.
+	\[%\label{eqn.tanh_backprop}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[op] (t) {$\tanh$};
+		\draw[ar, load={$(1-\tanh^2z)\,\load$}] ($(t.west)+(-5,0)$) to node[value label, pos=.7]{$z$} (t.west);
+		\draw[ar, load={$\load$}] (t.east) to node[value label, pos=.7]{$\tanh z$} ++(4.5,0);
+	\end{tikzpicture}
+	\]
+	\item The differential of $(a,b)\mapsto a+b$ is the row $\begin{pmatrix}1&1\end{pmatrix}$, so the $+$ passes $\load$ back to both inputs unchanged.
+	\[%\label{eqn.plus_backprop}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[op] (m) {$+$};
+		\draw[ar, load={$\load$}] ($(m.140)+(-6,3.5)$) to[in=140] node[value label, pos=.75]{$a$} (m.140);
+		\draw[ar, load={$\load$}] ($(m.220)+(-6,-3.5)$) to[in=220] node[value label, pos=.75]{$b$} (m.220);
+		\draw[ar, load={$\load$}] (m.east) to node[value label, pos=.7]{$a+b$} ++(4.5,0);
+	\end{tikzpicture}
+	\]
+	\item The readout is the identity, whose derivative is $1$, so the load $\load$ induces the inclination $\load$ itself at the state.
+With no internal inclination, its total inclination is that load-induced inclination, and its response is the learning rate times it, $\etaLR\,\load$.
+	\[%\label{eqn.weight_backprop}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[bb={0}{1}, fill=white, minimum width=.6cm] (w) {$w_2$};
+		\draw[ar, load={$\load$}] (w_out1) to node[value label, pos=.7]{$w_2$} ++(3.5,0);
+	\end{tikzpicture}
+	\]
+	\item The derivative of $z\mapsto z^2$ at $z$ is $2z$, so it would pass back $2z\,\load$.
+	\[%\label{eqn.square_backprop}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[op] (t) {$z^2$};
+		\draw[ar, load={$2z\,\load$}] ($(t.west)+(-4,0)$) to node[value label, pos=.7]{$z$} (t.west);
+		\draw[ar, load={$\load$}] (t.east) to node[value label, pos=.7]{$z^2$} ++(3.5,0);
+	\end{tikzpicture}
+	\]
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+Here is our update, with each wire's value written above it and the load that comes back along it written below, each map and parameter passing loads back by the rules of \cref{exc.nn_boxes}.
+\[%\label{eqn.training_step_wd}
+\boxname{training}={}\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[op] (x1) {$\times$};
+	\node[bb={0}{1}, fill=white, minimum width=.5cm, anchor=east] (d) at ($(x1.220)+(-5,-3.5)$) {$x$};
+	\node[bb={0}{1}, fill=white, minimum width=.5cm, anchor=east] (w1) at ($(x1.140)+(-5,3.5)$) {$w_1$};
+	\node[op, anchor=center] (p) at ($(x1.east)+(5,2)$) {$+$};
+	\node[bb={0}{1}, fill=white, minimum width=.5cm, anchor=east] (w2) at ($(p.140)+(-5,3.5)$) {$w_2$};
+	\node[op, right=3 of p.east] (t) {$\tanh$};
+	\node[op, anchor=center] (x2) at ($(t.east)+(5,2)$) {$\times$};
+	\node[bb={0}{1}, fill=white, minimum width=.5cm, anchor=east] (w3) at ($(x2.140)+(-5,3.5)$) {$w_3$};
+	\node[bb port sep=2.5, bb port pad=.5, bb={2}{0}, effort fill, minimum width=.9cm, anchor=west] (L) at ($(x2.east)+(4.5,-1.25)$) {$\boxname{loss}$};
+	\node[bb={0}{1}, fill=white, minimum width=.5cm, anchor=east] (lab) at ($(L_in2)+(-5,-5)$) {$\ell$};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(d) (w1) (w3) (L) (lab) ($(w3.north)+(0,2)$) ($(d.south)+(0,-2)$)}] (Y) {};
+	\end{scope}
+	\draw[ar, load={$2$}] (d_out1) to[in=220] node[value label, pos=.65]{$1$} (x1.220);
+	\draw[ar, load={$2$}] (w1_out1) to[in=140] node[value label, pos=.65]{$1$} (x1.140);
+	\draw[ar, load={$2$}] (x1.east) to[in=220] node[value label, pos=.65]{$1$} (p.220);
+	\draw[ar, load={$2$}] (w2_out1) to[in=140] node[value label, pos=.65]{$-1$} (p.140);
+	\draw[ar, load={$2$}] (p.east) to node[value label, pos=.7]{$0$} (t.west);
+	\draw[ar, load={$2$}] (t.east) to[in=220] node[value label, pos=.65]{$0$} (x2.220);
+	\draw[ar, load={$0$}] (w3_out1) to[in=140] node[value label, pos=.65]{$2$} (x2.140);
+	\draw[ar, load={$1$}] (x2.east) to node[value label, pos=.7]{$0$} (L_in1);
+	\draw[ar, load={$-1$}] (lab_out1) to node[value label, pos=.65]{$1$} (L_in2);
+\end{tikzpicture}
+\]
+So the loads on the first weight, the bias, and the second weight are $(\load_1,\load_2,\load_3)=(2,2,0)$.
+
+Each parameter ($w_1$, $w_2$, $w_3$) reads out its state unchanged, so the load $\load_i$ induces the inclination $\load_i$ itself at its state, as for the rod segments in \cref{sec.heat}. It has no internal inclination: without any example pulling on it, a parameter stays where it is. And its response function multiplies by a \emph{learning rate} $\defineTerm{etaLR}>0$, the same for all three. So by the general update \eqref{eqn.one_step}, one update is
+\begin{equation}\label{eqn.nn_step}
+w_i'\coloneqq w_i+\etaLR\,\load_i\qquad(i=1,2,3).
+\end{equation}
+With the learning rate $\etaLR=\tfrac1{10}$, the parameters go from $(1,-1,2)$ to $(1.2,-0.8,2)$, and on the same datum the answer is now $w_3'\tanh(w_1'x+w_2')=2\tanh(1.2-0.8)=2\tanh(0.4)\approx0.76$, which is closer to the label $1$ than $0$ was. 
+
+\begin{exercise}
+[Pulling the weights toward $0$]
+\label{exc.nn_decay}
+Consider the neural network of this section, but now give each parameter $w_i:\rr$ the cost function $\tfrac\gamma2w_i^2$ of its own state, where $i=1,2,3$ numbers the first weight, the bias, and the second weight as in the parameters' update \eqref{eqn.nn_step},
+for a number $\gamma>0$, so that each parameter is inclined toward $0$; this is called \emph{regularization}. The reason to want it is that a parameter costs something to keep track of, so the cheapest learner is the one that keeps track of its examples, parameters included, most briefly.\footnote{Both costs are description lengths. The squared-error loss is minus the log-density of the label under a Gaussian centered at the network's answer, and $\tfrac\gamma2w_i^2$ is minus the log-density of the parameter under a Gaussian centered at $0$ with variance $1/\gamma$, each up to a constant. So training with both finds the parameters that give the shortest account of the examples, parameters included, and a network that memorizes its examples does not shorten it~\cite[\S6.5.3]{barth2026sharedstructure}.} Throughout, each part's response function multiplies by the learning rate $\etaLR>0$.
+\begin{enumerate}[label=(\alph*)]
+	\item Find the internal inclination of the parameter $w_i$, and its update when the load $\load_i$ comes back to it.
+	\item
+	Take $\gamma\coloneqq1$, the learning rate $\etaLR\coloneqq\tfrac1{10}$,
+	the parameters $(w_1,w_2,w_3)=(1,-1,2)$, and the loads $(\load_1,\load_2,\load_3)=(2,2,0)$ of this section's update. Find the new parameters, and compare them with the $(1.2,-0.8,2)$ found without the cost.
+	\item
+With $\gamma=1$ and $\etaLR=\tfrac1{10}$ as in (b), suppose no example
+pulls on a parameter, so that $\load_i=0$ at every step. What happens to it over many steps?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The internal inclination is $-\partial_{w_i}\bigl(\tfrac\gamma2w_i^2\bigr)=-\gamma w_i$, which points toward $0$. Adding it to the load-induced inclination $\load_i$ gives the total inclination $\load_i-\gamma w_i$, so by the general update \eqref{eqn.one_step}, the new parameter is $w_i'=w_i+\etaLR(\load_i-\gamma w_i)=(1-\etaLR\gamma)\,w_i+\etaLR\,\load_i$.
+	\item The new parameters are $w_1'=0.9\cdot1+0.2=1.1$, $w_2'=0.9\cdot(-1)+0.2=-0.7$ and $w_3'=0.9\cdot2+0=1.8$. Each is $\tfrac1{10}$ of its old value closer to $0$ than the update without the cost gave, so the second weight $w_3$, which the example did not move, now shrinks from $2$ to $1.8$.
+	\item Each step multiplies it by
+$1-\etaLR\gamma=0.9$, so the parameter shrinks toward $0$. (With $\etaLR\gamma$ between $1$ and $2$ it would flip its sign at each step while shrinking, and with $\etaLR\gamma>2$ it would grow.)
+Machine learning calls this \emph{weight decay}. A parameter that the data stops pulling on fades away.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+The second weight $w_3$, the third parameter, did not move.
+It multiplied the first layer's value, which was $0$, so moving it would not have changed the answer. In general the load on each parameter is $\load_i=-\partial_{w_i}\bigl(\objective(w_3\tanh(w_1x+w_2),\ell)\bigr)$, the negative partial derivative of the loss's cost at that parameter (\cref{exc.nn_chain_rule}), so each parameter moves the way that would lower the cost, and moves farther the more steeply it would lower it. Passing the load (covector $\load$) backwards through the parts, one part at a time, is \emph{backpropagation}, which is how neural networks are trained in practice. That it gives each parameter exactly this load, in any network, is the chain rule \eqref{eqn.chain_rule}, as we will see in \cref{ex.backprop_exact}.\footnote{The companion code checks this for a two-layer network with several parameters in each layer: the loads passed back are minus the partial derivatives that a standard library computes, each update is $w_i'=w_i+\etaLR\,\load_i$ \eqref{eqn.nn_step}, and repeated steps fit the network to its examples (\arrcode{tests/test_gradient_descent.py}).}
+
+\begin{exercise}[Backpropagation is the chain rule]\label{exc.nn_chain_rule}
+Consider the neural network of this section, whose answer is $y\coloneqq w_3\tanh(w_1x+w_2)$ for the first weight $w_1:\rr$, the bias $w_2:\rr$ and the second weight $w_3:\rr$, trained by the loss with cost function $\objective(y,\ell)\coloneqq\tfrac12(y-\ell)^2$. Throughout, hold the datum $x:\rr$ and the label $\ell:\rr$ fixed, so that the cost $\objective\bigl(w_3\tanh(w_1x+w_2),\ell\bigr)$ is a function of the three parameters alone.
+\begin{enumerate}[label=(\alph*)]
+	\item Use the chain rule to find the cost's partial derivative in the second weight $w_3$.
+	\item Find its partial derivatives in the bias $w_2$ and the first weight $w_1$. Which factor in each comes from which map or parameter of \cref{exc.nn_boxes}?
+	\item At the parameters $(w_1,w_2,w_3)=(1,-1,2)$, the datum $x=1$, and the label $\ell=1$ of this section's update, check that minus each partial derivative is the load $\load_i$ on that parameter in the picture of the update.
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item Writing $y\coloneqq w_3\tanh(w_1x+w_2)$ for the answer, the chain rule gives the partial derivative $(y-\ell)\tanh(w_1x+w_2)$ in $w_3$.
+	\item The partial derivative in $w_2$ is $(y-\ell)\,w_3\bigl(1-\tanh^2(w_1x+w_2)\bigr)$, and the one in $w_1$ is that times $x$. Reading each from the left, $y-\ell$ is minus the load the loss returns to the answer; $w_3$ is what the second $\times$ multiplies by on the way to its other input; $1-\tanh^2(w_1x+w_2)$ is what the $\tanh$ multiplies by; the $+$ contributes the factor $1$; and $x$ is what the first $\times$ multiplies by on the way to $w_1$. So taking the derivative factor by factor is passing the load back through the second $\times$, the $\tanh$, the $+$, and the first $\times$ in turn.
+	\item There $\tanh(w_1x+w_2)=\tanh0=0$ and $y-\ell=-1$, so the partial derivatives in $w_1$, $w_2$, and $w_3$ are $-2$, $-2$, and $0$, and minus them are the loads $(\load_1,\load_2,\load_3)=(2,2,0)$ in the picture.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+
+Now we can say what \cref{sec.shared_grammar} meant in calling the temperature at each spot along a cooling iron rod a bead on its own rail, being trained to be close to its neighbors. Let's
+take the conductances to be $\kappa\coloneqq1$.
+
+In the rod of \cref{sec.heat}, the first
+joint joins
+the lefthand segment to the middle one, and has the cost function
+$\tfrac12(\theta_1-\theta_2)^2$
+in their temperatures $\theta_1$ and $\theta_2$. This is the loss of this
+section, with
+the first segment's temperature $\theta_1$ as the answer and the second segment's temperature $\theta_2$ as the label. The cost does not change when $\theta_1$ and $\theta_2$ are swapped, so it reads just as well with $\theta_2$ as the answer and $\theta_1$ as the label, and the joint pushes on both segments.
+Each segment reads out its temperature unchanged, just as a parameter here reads out its value, and updates by $\theta_i'=\theta_i+\load_i/C_i$ \eqref{eqn.heat_step}, which is the parameters' update \eqref{eqn.nn_step} with the reciprocal $1/C_i$ of the segment's heat capacity as its learning rate.
+What differs between learning and heat is how labels work. Here the label ignores the load the loss sends back to it, but in the rod the label is the middle segment, which takes that load as its own and moves too. So the segments train each other toward a common temperature, and the total heat, which no step changes, decides what that is. A segment held at a fixed temperature, as in \cref{exc.heat_held}, is a label that holds still, and the other segments are trained toward it.
+
+%------------------------------------------------%
+\section{A convection roll}\label{sec.convection}
+%------------------------------------------------%
+
+If you heat a layer of air from below, the air at the bottom warms up, so expands and rises, while the cooler air above falls down to take its place. If the heating is gentle, the air will stay still, and the heat will pass up through it like it passed along the rod of \cref{sec.heat}. But if it's heated more aggressively, the air starts to turn over in rolls, called \emph{convection rolls}~\cite[\S5, p.~134]{lorenz1963deterministic}. These rolls last only while the bottom is kept hotter than the top. In this section we'll see that the same arrangement of  parts gives either still air or a roll, depending on how much the air is heated. In \cref{sec.attuned} we talked about driven forms, and this is such a case.
+
+We take the simplest body of air that can roll: air filling a closed square loop of pipe that stands upright, with a hot plate under its bottom part and a cold plate over its top part, as pictured.
+\[%\label{eqn.convection_loop}
+\begin{tikzpicture}[font=\scriptsize, scale=1.4, transform shape, baseline=(current bounding box.center)]
+	\fill[black!10] (0,0) rectangle (2.6,2.6);
+	\fill[white] (.7,.7) rectangle (1.9,1.9);
+	\draw[wall] (0,0) rectangle (2.6,2.6);
+	\draw[wall] (.7,.7) rectangle (1.9,1.9);
+	\foreach \a/\b in {0/.7, 1.9/2.6} {
+		\draw[thin, gray] (\a,\a) -- (\b,\b);
+		\draw[thin, gray] (\a,2.6-\a) -- (\b,2.6-\b);
+	}
+	\fill[red!45] (-.1,-.28) rectangle (2.7,-.08);
+	\fill[blue!45] (-.1,2.68) rectangle (2.7,2.88);
+	\node[below=1pt] at (1.3,-.28) {hot plate};
+	\node[above=1pt] at (1.3,2.88) {cold plate};
+	\node at (1.3,.35) {bottom};
+	\node at (1.3,2.25) {top};
+	\node[rotate=90] at (.35,1.3) {left};
+	\node[rotate=-90] at (2.25,1.3) {right};
+	\draw[->, >=Stealth, thick, gray] (3.0,.6) -- (3.0,2.0);
+	\draw[->, >=Stealth, thick, gray] (-.4,2.0) -- (-.4,.6);
+\end{tikzpicture}
+\hspace{.2in}
+\boxname{still\_loop}={}\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm] (cold) {cold plate};
+	\foreach \n/\prev/\lab in {top/cold/top, left/top/left, right/left/right, bottom/right/bottom, hot/bottom/hot plate}
+		\node[bb={0}{1}, fill=white, minimum width=1.3cm, below=4 of \prev] (\n) {\lab};
+	\coordinate (J1a) at ($(cold_out1)!.5!(top_out1)+(8.5,1.5)$);
+	\coordinate (J6a) at ($(bottom_out1)!.5!(hot_out1)+(8.5,-1.5)$);
+	\foreach \j/\f in {J1/0, J2/.2, J3/.4, J4/.6, J5/.8, J6/1}
+		\node[bb port sep=2, bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.1cm, anchor=west] (\j) at ($(J1a)!\f!(J6a)$) {$\boxname{joint}$};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(cold) (hot) (J1) (J6) ($(cold.north)+(0,2)$) ($(hot.south)-(0,2.5)$)}] (Y) {};
+	\end{scope}
+	\foreach \t in {top, left, right, bottom} \node[dot, right=3 of \t_out1] (d\t) {};
+	\coordinate (dcold) at ($(cold_out1)+(3,0)$);
+	\coordinate (dhot) at ($(hot_out1)+(3,0)$);
+	\draw[string decoration pos=-5.94mm, ar, load={}] (cold_out1) -- node[value label]{$\theta_{\mathrm{cold}}$} (dcold) to (J1_in1);
+	\draw (top_out1) -- node[value label]{$\theta_{\mathrm N}$} (dtop);
+	\draw (left_out1) -- node[value label]{$\theta_{\mathrm W}$} (dleft);
+	\draw (right_out1) -- node[value label]{$\theta_{\mathrm E}$} (dright);
+	\draw (bottom_out1) -- node[value label]{$\theta_{\mathrm S}$} (dbottom);
+	\draw[string decoration pos=-5.94mm, ar, load={}] (hot_out1) -- node[value label]{$\theta_{\mathrm{hot}}$} (dhot) to (J6_in2);
+	\draw[string decoration pos=.72, ar, load={}] (dtop) to (J1_in2);
+	\draw[string decoration pos=.72, ar, load={}] (dtop) to (J2_in1);
+	\draw[string decoration pos=.72, ar, load={}] (dtop) to (J3_in1);
+	\draw[string decoration pos=.72, ar, load={}] (dleft) to (J2_in2);
+	\draw[string decoration pos=.72, ar, load={}] (dleft) to (J4_in1);
+	\draw[string decoration pos=.72, ar, load={}] (dright) to (J3_in2);
+	\draw[string decoration pos=.72, ar, load={}] (dright) to (J5_in1);
+	\draw[string decoration pos=.72, ar, load={}] (dbottom) to (J4_in2);
+	\draw[string decoration pos=.72, ar, load={}] (dbottom) to (J5_in2);
+	\draw[string decoration pos=.72, ar, load={}] (dbottom) to (J6_in1);
+\end{tikzpicture}
+\]
+ 
+\subsection{Without buoyancy}\label{sec.convection_still}
+
+We cut the loop into four segments, the bottom, right, top, and left,
+or south, east, north, and west, as on a map, and treat each as a rod segment in \cref{sec.heat}.\footnote{We're imagining that each part has one temperature throughout---as though it's well-stirred.}
+For now, we take each segment to have just its temperature as its state,
+$\theta_{\mathrm S}$, $\theta_{\mathrm E}$, $\theta_{\mathrm N}$, or $\theta_{\mathrm W}$, which it also reads out, and
+a response function that multiplies by $1/C$, where $C>0$ is the segment's heat capacity. 
+
+We also include two plates, a hot and a cold plate.
+The plates are parts like the segments, each with its temperature as its state, but held fixed,
+as in \cref{exc.heat_held}: this is accomplished by making the plate respond to loads by ignoring them (e.g.\ multiply by 0 if you like), so the plates stay at $\theta_{\mathrm{hot}}$ or at $\theta_{\mathrm{cold}}$ respectively, no matter what flows in or out. 
+
+So far,
+the loop is just like the rod of \cref{sec.heat}, except closed up into a ring, with an additional plate at its bottom and at its top. Each two neighboring segments are joined by the joint as they were in \cref{sec.heat}, and so is each plate to its segment; to keep the numbers simple, we give all six joints the same conductance $\kappa>0$.
+Each joint receives the temperatures $(\theta_1,\theta_2)$ of the two things it joins, a segment or a plate on each side, and has the cost function $\objective$ given by $\objective(\theta_1,\theta_2)\coloneqq\tfrac{\kappa}{2}(\theta_1-\theta_2)^2$, as in \cref{sec.heat}, and it accordingly returns as pushback
+\[%\label{eqn.joint_pushback}
+\bigl(-\partial_{\theta_1}\objective,\,-\partial_{\theta_2}\objective\bigr)=\bigl(\kappa(\theta_2-\theta_1),\,\kappa(\theta_1-\theta_2)\bigr)\]
+ Each flow is positive when the other side is the warmer one, so heat passes from the warmer side to the cooler. A segment's wire splits to each of its joints, so the flows coming back to it add, just as the loads did at the middle mass in \cref{sec.springs}; for example, the east segment is joined to the south and north segments, so the heat flowing into it is $\load_{\mathrm E}=\kappa(\theta_{\mathrm S}-\theta_{\mathrm E})+\kappa(\theta_{\mathrm N}-\theta_{\mathrm E})$.
+Each segment reads out its temperature unchanged and its response function is multiplication by $1/C$, so each step adds $\load/C$ to its temperature, $\theta'\coloneqq\theta+\load/C$, as in the segments' update \eqref{eqn.heat_step}; the hot and cold plates do not move.
+
+
+\begin{exercise}
+\label{exc.convection_by_hand}
+Consider the loop without buoyancy, labeled ``still loop'' in the wiring diagram above,
+with the hot plate at temperature $\theta_{\mathrm{hot}}=12$, the cold plate at $\theta_{\mathrm{cold}}=0$, and all six joints of conductance $\kappa>0$.
+Take the temperatures of the four segments to be $(\theta_{\mathrm S},\theta_{\mathrm E},\theta_{\mathrm N},\theta_{\mathrm W})=(8,6,4,6)$.
+\begin{enumerate}[label=(\alph*)]
+	\item  Find the heat flowing into each segment, the numbers $\load_{\mathrm S}$, $\load_{\mathrm E}$, $\load_{\mathrm N}$, and $\load_{\mathrm W}$.
+	\item Show that the temperatures $(8,6,4,6)$ are at rest.
+	\item How much heat per unit of time does the south segment pass to the east segment, and how much does the east segment pass to the north segment?
+\end{enumerate}
+\begin{solution}
+\begin{enumerate}[label=(\alph*)]
+	\item The south segment is joined to the hot plate, the east segment, and the west segment, so the heat flowing into it is $\load_{\mathrm S}=\kappa(12-8)+\kappa(6-8)+\kappa(6-8)=0$. The north segment is joined to the cold plate, the east segment, and the west segment, so $\load_{\mathrm N}=\kappa(0-4)+\kappa(6-4)+\kappa(6-4)=0$. The east segment is joined to the south and north segments, so $\load_{\mathrm E}=\kappa(8-6)+\kappa(4-6)=0$, and likewise the west segment has $\load_{\mathrm W}=\kappa(8-6)+\kappa(4-6)=0$.
+	\item By (a), the heat flowing into every segment is $\load=0$, so by the update $\theta'=\theta+\load/C$ each new temperature $\theta'=\theta+0/C$ is the old one $\theta$, whatever the heat capacity $C>0$. No temperature moves.
+	\item The south segment passes $\kappa(8-6)=2\kappa$ to the east segment, and the east segment passes its $2\kappa$ on to the north segment, since $\kappa(6-4)=2\kappa$; the west segment does the same. So the south segment receives $\kappa(12-8)=4\kappa$ from the hot plate, and the north segment passes $\kappa(4-0)=4\kappa$ to the cold plate.
+\end{enumerate}
+\end{solution}
+\end{exercise}
+We've seen that with the plates at $12$ and $0$, the still loop rests at $(8,6,4,6)$, and
+heat passes straight through, $4\kappa$ per unit of time, from the hot plate up both sides to the cold plate.
+
+\subsection{With buoyancy}\label{sec.convection_buoyancy}
+
+But so far, we have not seen the air circulate. The reason is that we didn't include the notion of buoyancy, which is what makes the air move around the loop. Warm air is lighter than cool air, so when the right segment is warmer than the left, the right side of the loop is lighter than the left, and the air turns: up the right, across the top, down the left, and back along the bottom, as the gray arrows in the first picture show.
+
+Buoyancy works through pressure, so we now need each segment to remember how much air it holds, as well as how much heat (let's still say that the plates hold none). A gas presses harder the more of it there is and the warmer it is: in a closed space, its pressure is proportional to
+the mass of air in it
+multiplied by its temperature, counted from absolute zero~\cite[\S2.1, eqn.~(2.1)]{ling2016university2}. Air also has weight, so in the left and right segments, which stand upright, it presses harder at the lower end than at the upper end, by the weight of the air between them. A warmer side holds less air at the same pressure, so it weighs less.
+
+Each segment reads out its temperature and the pressure at each of its ends, and the joint between two neighboring segments is now also a pipe, as in \cref{sec.pipe}: it receives the pressures
+$q_1$ and $q_2$ at the two ends that meet there and has the pipe's cost function $\tfrac{\kappa_{\mathrm{air}}}{2}(q_1-q_2)^2$, so its pushback lets air through from the higher to the lower at the rate $\kappa_{\mathrm{air}}(q_1-q_2)$, where $\kappa_{\mathrm{air}}>0$ says how easily air passes. So when the right side is warmer, its lower end presses less on the bottom segment than the left side's does, and the air in the bottom segment is pushed to the right, and up. As with the tanks of \cref{sec.pipe}, nothing here remembers how fast the air was moving.
+
+A segment's state is now two numbers:
+the mass of air it holds,
+and its heat, counted from absolute zero. Its temperature is its heat divided by its heat capacity, which is proportional to
+that mass~\cite[\S2.3, eqn.~(2.13)]{ling2016university2}.
+What comes back to it is a flow of air and a flow of heat, and its response function adds each to how much of it the segment holds. 
+
+The moving air carries heat. Air leaving a segment through a joint enters the neighboring segment on the other side of it, at the temperature it left with, and is stirred in there. So it takes its heat with it.\footnote{Strictly, it brings a little more than its heat: the air behind it does work pushing it in. The steps in \cref{sec.convection_composed} count that too.} The joint between two neighboring segments therefore does three things: it passes heat as the joint of \cref{sec.heat} does, it lets air through as the pipe of \cref{sec.pipe} does, and it moves the heat that air takes with it, out of the segment the air leaves and into the segment it enters. Like the waterfall, the carrying is one-way: for a given flow of air, the heat it carries depends on the temperature of the segment it leaves, not of the segment it enters. And like the waterfall's water, the heat is moved, not made: what the four segments gain by carrying adds up to $0$ around the loop.
+
+The entire arrangement has the wiring diagram of the still loop in \cref{sec.convection_still}, with one change. The left (resp.\ right) segment sent its temperature along one wire that split at a dot to its two joints; now it sends along two wires, one for the top of the column and one for the bottom, each carrying its temperature and the pressure at that end. Also, the wires from the top and bottom segments now carry their pressure along with their temperature. Each of these segments still sends out only one wire because it lies flat and so has the same pressure at both of its ends. It is then split and sent to each of the joints at these two ends:
+\[%\label{eqn.flat_segment_split}
+\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={0}{1}, fill=white, minimum width=.9cm] (L) {left};
+	\node[dot, right=2 of L_out1] (d) {};
+	\node[bb port sep=2, bb port pad=.5, bb={2}{0}, effort fill, minimum width=.9cm, anchor=west] (Ja) at ($(d)+(4.5,4.5)$) {$\boxname{joint}$};
+	\node[bb port sep=2, bb port pad=.5, bb={2}{0}, effort fill, minimum width=.9cm, anchor=west] (Jb) at ($(d)+(4.5,-4.5)$) {$\boxname{joint}$};
+	\draw (L_out1) -- (d);
+	\draw[ar, string decoration pos=.7, load={}] (d) to (Ja_in2);
+	\draw[ar, string decoration pos=.7, load={}] (d) to (Jb_in1);
+	\node[font=\normalsize] (arrow) at ($(Ja.east)!.5!(Jb.east)+(3.5,0)$) {$\leadsto$};
+	\node[bb port sep=3.5, bb port pad=.5, bb={0}{2}, fill=white, minimum width=.9cm, right=3.5 of arrow] (L2) {left};
+	\node[bb port sep=2, bb port pad=.5, bb={2}{0}, effort fill, minimum width=.9cm, anchor=west] (Ja2) at ($(L2.east)+(6,4.5)$) {$\boxname{joint}$};
+	\node[bb port sep=2, bb port pad=.5, bb={2}{0}, effort fill, minimum width=.9cm, anchor=west] (Jb2) at ($(L2.east)+(6,-4.5)$) {$\boxname{joint}$};
+	\draw[ar, load={}] (L2_out1) to node[pos=.5, above=0pt]{upper end} (Ja2_in2);
+	\draw[ar, load={}] (L2_out2) to node[pos=.5, below=0pt]{lower end} (Jb2_in1);
+\end{tikzpicture}
+\]
+
+Working out the steps of the moving loop by hand would take several more pages, so we leave them to \cref{sec.convection_composed}; here we just say what they show. At the still state, the segments have temperatures $(8,6,4,6)$ with the plates at $12$ and $0$, and their air masses balance the pressures at every joint: the bottom segment matches the lower ends of both upright segments, and the top segment matches their upper ends.
+Each joint therefore receives equal pressures and passes no air.
+The heat flows cancel at each segment by \cref{exc.convection_by_hand}, so neither its air mass nor its heat changes.
+But no real loop is ever exactly even: a draft, or the jostling of the air's own molecules, always leaves one side a little warmer than the other. Say the right side is a little warmer than the left, and two things pull on that difference.
+Conduction pulls it back, evening out the two sides; and the flow it starts carries warm air from the bottom up the right side, pushing it further. 
+
+When the plates differ by less than a threshold set by the joints and by how much lighter warm air is, conduction wins and the difference between the sides dies out. When they differ by more, it grows, and whichever way it starts is the way it'll continue to turn. It does not grow forever: as the roll carries heat up, the bottom cools and the top warms, and the roll settles where carrying and conduction balance. It then carries more heat from the hot plate to the cold one than still air between the same plates would. Take the difference away, cooling the hot plate to the cold plate's temperature, and the roll dies: nothing then keeps the bottom warmer than the top, the two sides come to the same temperature, and the flow stops. So the roll is held only while it is driven.
+
+%--------------------------------------------------------------------------%
+\section{What's in common: Values forward, loads back}\label{sec.in_common}
+%--------------------------------------------------------------------------%
+
+Every example in this chapter was calculated the same way. Each part, say $A$, had a state which determined a value to send forward along each of its output wires; each such value arrived at some other part, which then sent a load back along that same wire. That load was received by part $A$'s output port and pulled back into the part's state. It was then added 
+to part $A$'s internal inclination,
+which may depend on the values arriving at $A$'s own input ports,
+at which point its state responded by moving somewhere new. Here we say what the arrangements needed from outside, and what changed from one example to the next.
+
+In the picture below, each wire carries a value forward, written above it, and a load back, written below it; where a wire splits at the dot, the value is copied and the loads coming back add (\cref{sec.springs}).
+\[%\label{eqn.values_forward_loads_back}
+\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb port sep=3.1, bb={1}{1}, fill=white, minimum width=1cm] (A1) {$A_1$};
+	\node[bb port sep=6.5, bb port pad=.5, bb={2}{1}, fill=white, minimum width=1cm, anchor=west] (A2) at ($(A1_out1)+(4,-3.25)$) {$A_2$};
+	\node[dot] (d) at ($(A1_in1)-(5,0)$) {};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(A1) (A2) (d) ($(d)-(4,0)$) ($(A2_out1)+(3.5,0)$) ($(A1.north)+(0,6)$) ($(A2.south)-(0,1)$)}] (B) {};
+	\end{scope}
+	\node[below=2pt] at (B.north) {\small $B$};
+	\coordinate (B_in1') at (B.west|-A1_in1);
+	\coordinate (B_out1') at (B.east|-A2_out1);
+	\coordinate (bend) at ($(d.center|-A2_in2)+(3,0)$);
+	\draw[ar, load={$\load_1+\load_2$}] (B_in1') to node[value label]{$x_0$} (d);
+	\draw[ar, string decoration pos=.55, load={$\load_1$}] (d) to node[value label, pos=.82]{$x_0$} (A1_in1);
+	\draw[ar, string decoration pos=-22.7mm, load={$\load_2$}] (d.center) to (bend) -- node[value label]{$x_0$} (A2_in2);
+	\draw[ar, load={$\load_3$}] (A1_out1) to node[value label, pos=.65]{$x_1$} (A2_in1);
+	\draw[ar, load={$\load_4$}] (A2_out1) to node[value label, pos=.65]{$x_2$} (B_out1');
+\end{tikzpicture}
+\]
+
+In every arrangement of this chapter, the external box had no ports, so every value and every load came from some part inside it. The external box $B$ pictured here has an input port and an output port, which could be used to attach it into an even bigger arrangement. That's the compositionality we'll introduce in the next chapter.
+
+But when the external box has ports of its own, each step needs more data: in the picture above, $A_1$ cannot update until something outside $B$ supplies the value at $B$'s input port ($x_0$), and $A_2$ cannot update until something outside $B$ supplies the load at $B$'s output port ($\load_4$). Throughout this chapter, whenever our examples needed something from outside like this, we put it inside as a part that ignores the load coming back to it: 
+\begin{itemize}
+	\item the lists of data and labels for the neural network (\cref{sec.neural_network}),
+	\item a rod segment held at a fixed temperature
+(\cref{exc.heat_held}), and 
+\item the hot and cold plates of the convection roll (\cref{sec.convection}).
+\end{itemize}
+
+What changed between the examples of this chapter was what filled the boxes. Here we recall each kind of part in the chapter, with what it keeps as its state, the value it reads out, the load that comes back to it, and its response function.\footnote{Here $A$ is the tank's area, $C_i$ is a segment's heat capacity or a capacitor's capacitance, $m_i$ is a mass, $(q_i,\mom_i)$ are its position and momentum, and $\etaLR$ is the learning rate.}
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lllll@{}}
+part & state & sent forward & comes back & response multiplies by\\
+\hline
+tank & volume $s$ & pressure $q=s/A$ & water flow $\load$ & $A$\\
+rod segment & temperature $\theta_i$ & $\theta_i$ & heat flow $\load_i$ & $1/C_i$\\
+frictionless mass & $(q_i,\mom_i)$ & $q_i+\mom_i/m_i$ & force $\load_i$ & the matrix \eqref{eqn.wave_response}\\
+capacitor & charge $s_i$ & voltage $q_i=s_i/C_i$ & current $\load_i$ & $C_i$\\
+parameter & $w_i$ & $w_i$ & minus a derivative $\load_i$ & $\etaLR$\\
+\end{tabular}
+\end{center}
+
+Two kinds of change made the differences between the examples. A part's pushback decides who feels whom: whether the load it sends back to one part is sensitive to the value arriving from another. The pipe, the waterfall, and the pump are each a coupling without any state of its own, wired to the same two tanks, and the three differ only in their pushback:
+\begin{itemize}
+\item through the pipe each tank feels the other, 
+\item over the waterfall only the lower one feels the upper, 
+\item and through the pump neither feels the other (\cref{sec.two_tanks}). 
+\end{itemize}
+And, as the table shows, the response function decides how a state answers a load: the rod segments and the frictionless masses receive loads given by the same formula \eqref{eqn.chain_loads}, but the frictionless masses keep their momentum and the rod segments have no momentum to speak of.
+
+In the examples of \crefrange{sec.two_tanks}{sec.neural_network}, we also did three things by hand that
+\cref{ch.inclined_material_coupling,ch.behavior} make precise.
+We held what each part receives fixed for one unit of time; \cref{prop.duration_tangent} lets that time shrink to $0$. We added the loads at each split by the rule of \cref{sec.springs}; \cref{sec.loads} states it in general. And for each example we wrote the update of the entire arrangement from scratch, out of what each part shows, the loads that come back to it, and how it responds; \cref{sec.imc_arrangements,sec.running} do this once for every closed system, and \cref{ch.inclined_material_coupling,ch.models_to_arrangements} check that doing so gives back the numbers of this chapter, and \cref{sec.convection_composed} works out the steps of the turning roll, which we only had stamina to describe in \cref{sec.convection}.
+
+%---------------------------%
+\section{Exercise solutions}
+%---------------------------%
+\Closesolutionfile{solutions}
+{\footnotesize\input{solutions-2}}
+
+\end{document}

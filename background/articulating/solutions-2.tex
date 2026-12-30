@@ -1,0 +1,364 @@
+% GENERATED at every typeset from the solution environments in the chapter file; an edit made here is lost. Each solution's first line names the file and line to edit.
+\begin{Sol}{2.1.2}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 161.
+\begin{enumerate}[label=(\alph*)]
+	\item $\tang_sr\colon \tang_s\rr\to \tang_{r(s)}\rr$ multiplies a vector $\dot s$ by $1/A$.
+	\item $(\tang_sr)^\top\colon \tang^*_{r(s)}\rr\to \tang^*_s\rr$ sends a covector $\xi$ to $\xi\circ \tang_sr$, which sends $\dot s$ to $\xi\dot s/A$; so it multiplies $\xi$ by $1/A$.
+	\item Both are $1\times1$.
+	\item The matrices are $\tang_sr=\bigl(1/A\bigr)$ and $(\tang_sr)^\top=\bigl(1/A\bigr)$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.1.3}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 179.
+\begin{enumerate}[label=(\alph*)]
+	\item $\tang_{(m_1,m_2)}f\colon \tang_{(m_1,m_2)}\rr^2\to \tang_{m_1m_2}\rr$ sends $(\dot m_1,\dot m_2)$ to $m_2\dot m_1+m_1\dot m_2$.
+	\item $(\tang_{(m_1,m_2)}f)^\top\colon \tang^*_{m_1m_2}\rr\to \tang^*_{(m_1,m_2)}\rr^2$ sends a covector $\xi$ to $\xi\circ \tang_{(m_1,m_2)}f$, which sends $(\dot m_1,\dot m_2)$ to $\xi(m_2\dot m_1+m_1\dot m_2)=(\xi m_2)\dot m_1+(\xi m_1)\dot m_2$; so it is the covector $(\xi m_2,\ \xi m_1)$.
+	\item $\tang_{(m_1,m_2)}f$ is $1\times2$ and its transpose is $2\times1$.
+	\item The matrices are $\tang_{(m_1,m_2)}f=\begin{pmatrix}m_2&m_1\end{pmatrix}$ and $(\tang_{(m_1,m_2)}f)^\top=\begin{pmatrix}m_2\\m_1\end{pmatrix}$; applied to $\xi$, the column gives $\begin{pmatrix}m_2\xi\\m_1\xi\end{pmatrix}$, the covector of (b) written as a column.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.1.4}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 196.
+\begin{enumerate}[label=(\alph*)]
+	\item The partial derivatives give the row $(m_1m_2^2,\ m_1^2m_2)$.
+	\item Since $dV_y=y$, we have $dV_{f(m_1,m_2)}=m_1m_2$, and by \cref{exc.product_differential} its image is $(m_1m_2\cdot m_2,\ m_1m_2\cdot m_1)$.
+	\item The chain rule always holds. Both are the row $(m_1m_2^2,\ m_1^2m_2)$.
+They must agree because, writing $m\coloneqq(m_1,m_2)$, the definition of the differential \eqref{eqn.differential} gives $dU_m=(\tang_mU)^\top(+1)$, and by the chain rule \eqref{eqn.chain_rule} this is $(\tang_mf)^\top\bigl((\tang_{f(m)}V)^\top(+1)\bigr)=(\tang_mf)^\top\bigl(dV_{f(m)}\bigr)$, which is exactly the expression you computed in (b), as desired.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.1.5}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 215.
+\begin{enumerate}[label=(\alph*)]
+	\item $\partial_{q_1}V$ multiplies a vector at $q_1$ by $\kappa(q_1-q_2)$.
+	\item $\partial_{q_2}V$ multiplies a vector at $q_2$ by $-\kappa(q_1-q_2)$.
+	\item Yes: each is a linear map $\rr\to\rr$, and every such map is multiplication by a number.
+	\item The two numbers, $\kappa(q_1-q_2)$ and $-\kappa(q_1-q_2)$, add to $\kappa(q_1-q_2)-\kappa(q_1-q_2)$, which is special in that it is $0$. It happens because $V$ depends only on the difference $q_1-q_2$: raising both heights by the same amount does not change it. We will see later that this is why the pipe's two loads will be equal and opposite in \cref{sec.pipe}.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.1.6}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 302.
+\begin{enumerate}[label=(\alph*)]
+	\item The internal inclination is $x^*\effort_s=-\partial_s\objective=x-s=2$, and the pushback is $s^*\effort_x=-\partial_x\objective=s-x=-2$: the part leans toward the value arriving, and its pushback pulls that value toward its state.
+	\item The transpose $(\tang_sr)^\top$ multiplies by $2$, so the load-induced inclination is $(\tang_sr)^\top(\load)=4$, and the total inclination is $2+4=6$.
+	\item By the general update \eqref{eqn.one_step}, the new state is $s'=1+\tfrac12\cdot6=4$.
+	\item The state stays where it is exactly when the total inclination is $0$, that is, when $2+2\load=0$; so the load is $\load=-1$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.2.1}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 365.
+\begin{enumerate}[label=(\alph*)]
+	\item The readout is the identity, $r(q)\coloneqq q$, so the transpose of its differential sends $\load$ to $\load$.
+	\item The volume is $Aq$, so adding the volume $\load$ raises the height by $\load/A$: the response
+function
+multiplies by $1/A$.
+	\item The new height is $q'=q+\load/A$; multiplying by $A$ gives $Aq'=Aq+\load$, which is $s'=s+\load$. Here $A$ appears once, in the
+response function;
+with the volume as the state, it appeared twice and cancelled.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.2.2}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 409.
+Since the volume is $s=\int_0^{q}A(z)\,dz$, differentiating gives $1=A(q)\,\tang_sr$, where $r(s)\coloneqq q$ is the readout, so $\tang_sr$ multiplies a vector by $1/A(q)$, and $(\tang_sr)^\top(\load)=\load/A(q)$.
+A load $\load$ at the port therefore becomes the inclination $\load/A(q)$ of the volume, and the response function multiplies it by its reciprocal, so the volume changes by $\load$. The shape enters twice, once in how the output depends on the state and once in the response function, and the two cancel.
+\end{Sol}
+\begin{Sol}{2.2.3}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 455.
+\begin{enumerate}[label=(\alph*)]
+	\item $\objective\geq0$, and $\objective=0$ exactly when $q_1=q_2$: the cost is least when the levels are equal.
+	\item Lowering $q_1$ lowers the cost, since it brings the levels closer; lowering $q_2$ raises it, since it moves them apart. So the downhill slope of $\objective$ points toward lowering $q_1$ and raising $q_2$; this is the pushback computed next.
+	\item $\partial_{q_1}\objective$ multiplies a vector at $q_1$ by $\kappa(q_1-q_2)$, and $\partial_{q_2}\objective$ multiplies a vector at $q_2$ by $-\kappa(q_1-q_2)$.
+	\item The two factors, $\kappa(q_1-q_2)$ and $-\kappa(q_1-q_2)$, are negatives of each other.
+As in \cref{exc.pipe_partials}, this is because $\objective$ depends only on the difference $q_1-q_2$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.2.4}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 479.
+\begin{enumerate}[label=(\alph*)]
+	\item The pipe has no state, so the set $S$ of its states is a one-point space; the value arriving is a pair of numbers, so $X=\rr^2$.
+	\item Since $S$ is a single point, the state has nowhere to move, so there is no direction for an internal inclination to point in, and $x^*\effort_s$ is $0$. So all of the pipe's 1-form is its pushback $\effort$, whose value at $x$ gives the flows it sends back to the two tanks.
+	\item They are its two entries, $\load_1=-I$ and $\load_2=I$: what a part sends back along an input port arrives as the load at the output port wired to it.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.2.5}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 510.
+\begin{enumerate}[label=(\alph*)]
+	\item The new levels are $q_1'=q_1-I/A_1$ and $q_2'=q_2+I/A_2$, so $q_1'-q_2'=(q_1-q_2)-I\bigl(\frac{1}{A_1}+\frac{1}{A_2}\bigr)$, and substituting the flow $I=\kappa(q_1-q_2)$ gives the factor.
+	\item The factor is $1-2\kappa$, which is $0$ when $\kappa=\tfrac12$.
+	\item The factor is $-1$: the state goes $(4,0)\to(0,4)\to(4,0)$, and the levels swap forever. Water does not do this. The step holds the flow fixed for a whole unit of time, while in the water the flow falls as the levels approach; the swapping comes from the step being too long, and shrinking it, as in \cref{ch.inclined_material_coupling}, removes it.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.2.6}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 529.
+\begin{enumerate}[label=(\alph*)]
+	\item At the first step the flow is $I=\tfrac38(8-0)=3$, so the state goes from $(8,0)$ to $(5,3)$, where the levels are $(5,1)$. Then $I=\tfrac38(5-1)=\tfrac32$, giving the state $(\tfrac72,\tfrac92)$ with levels $(\tfrac72,\tfrac32)$; then $I=\tfrac38\cdot2=\tfrac34$, giving the state $(\tfrac{11}4,\tfrac{21}4)$ with levels $(\tfrac{11}4,\tfrac74)$.
+	\item The difference of the levels is halved at each step, as \cref{exc.pipe_gap} predicts, since $1-\tfrac38\bigl(1+\tfrac13\bigr)=\tfrac12$; so the levels even out. The total stays $8$, and equal levels $q$ hold $q+3q=8$ units, so $q=2$ and the state approaches $(2,6)$. The volumes end up unequal: the pipe evens out the levels, not the volumes, and the wider tank ends with three times as much water.
+	\item The first level moves three times as far as the second: the flow $I$ lowers the first level by $I/A_1=I$ and raises the second by $I/A_2=I/3$, since the same water spread over a wider tank changes its level less.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.2.8}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 575.
+\begin{enumerate}[label=(\alph*)]
+	\item The gas in the pipe takes in as much as it lets out when $\kappa(q_1-q)=\kappa(q-q_2)$, that is, at the pressure $q=\tfrac12(q_1+q_2)$ halfway between the tanks'.
+	\item The flow is then $\kappa(q_1-q)=\tfrac\kappa2(q_1-q_2)$, the flow through the resistance-only pipe of conductance $\tfrac\kappa2$. So while the gas in the pipe does not change, the two halves pass what one resistance-only pipe does, since a resistance-only pipe is one whose contents never change.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.2.9}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 652.
+\begin{enumerate}[label=(\alph*)]
+	\item Since $\objective$ does not depend on $q_2$, minus its differential is $(-\kappa q_1,\,0)$. The waterfall's pushback is $(-\kappa q_1,\,\kappa q_1)$, so what is missing is the flow $\kappa q_1$ into the second tank: the spout's cost accounts for the water leaving the first tank, not for its landing in the second. A cost function that also gave the second tank its flow would need $-\partial_{q_2}\objective=\kappa q_1$, and (b) shows that none can.
+\item
+The waterfall's two sensitivities, $\partial_{q_2}\effort_1$ and $\partial_{q_1}\effort_2$, are $0$ and $\kappa$, which differ since $\kappa>0$. If the waterfall's pushback were minus the differential of a cost function $\objective(q_1,q_2)$, its two flows would be $\effort_1=-\partial_{q_1}\objective$ and $\effort_2=-\partial_{q_2}\objective$, and by \cref{prop.closed} the two derivatives would agree, $\partial_{q_2}\effort_1=\partial_{q_1}\effort_2$. So there is no such cost function.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.2.10}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 722.
+\begin{enumerate}[label=(\alph*)]
+	\item The partial differential $\partial_{q_1}\objective$ multiplies a vector at $q_1$ by $-I_0$, and $\partial_{q_2}\objective$ multiplies a vector at $q_2$ by $I_0$, so minus the differential is $(I_0,\,-I_0)$, which is the pump's pushback.
+	\item Both derivatives are $0$, since neither flow depends on either pressure, so they agree.
+	\item No: raising $q_1$ or lowering $q_2$ always lowers $\objective$ further, so it has no lowest point. The tanks never come to rest, since the flows the pump returns,
+i.e.\ minus the differential of $\objective$, are never $0$; in the model the second tank's volume eventually goes below $0$, which is where the model stops describing a real pump.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.2.11}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 747.
+\begin{enumerate}[label=(\alph*)]
+	\item The cost function is the sum of the pump's and the pipe's, $\objective(q_1,q_2)\coloneqq I_0(q_2-q_1)+\tfrac{\kappa}{2}(q_1-q_2)^2$: minus its partial differential along $q_1$ is $I_0-\kappa(q_1-q_2)$, and minus its partial differential along $q_2$ is the negative of that.
+	\item The flow $I_0-\kappa(q_1-q_2)$ is $0$ when $q_1-q_2=I_0/\kappa$, which is also where $\objective$ is lowest: the leaky pump comes to rest holding the first tank's level that far above the second's.
+	\item The flow returned to the first tank is $1-\tfrac14(s_1-s_2)$. The state goes from $(4,4)$ to $(5,3)$, then to $(5.5,2.5)$, then to $(5.75,2.25)$. The tanks are headed to $(6,2)$, where the first level is $4=I_0/\kappa$ above the second, as (b) says; the remaining gap to that difference halves at each step.
+	\item With $I_0=0$ the leaky pump is the pipe of \cref{sec.pipe}, so the levels even out: the state goes from $(6,2)$ to $(5,3)$, then to $(4.5,3.5)$, approaching $(4,4)$. The difference of levels in (c)
+is held only by a pump with $I_0>0$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.1}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 854.
+\begin{enumerate}[label=(\alph*)]
+	\item By the formula for the chain's loads \eqref{eqn.chain_loads}, the loads are $\load_1=0-1=-1$, $\load_2=(1-0)+(0-0)=1$ and $\load_3=0-0=0$. The first spring is squeezed by $1$, since the first mass has moved toward the second, so it pushes the first mass back to the left and the second mass to the right; the second spring is neither stretched nor squeezed,
+so no load comes back to the third mass yet.
+	\item The loads are $\load_1=0-1=-1$, $\load_2=(1-0)+(-1-0)=0$ and $\load_3=0-(-1)=1$. Both springs are squeezed by $1$, so each pushes the middle mass equally hard, from opposite sides, and the two loads cancel; the end masses are each pushed outward.
+	\item All three loads are $0$: every mass has moved by the same amount, so neither spring is stretched or squeezed.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.2}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 923.
+\begin{enumerate}[label=(\alph*)]
+	\item The three flows add up to $0$ (\cref{sec.springs}), and with heat capacities $1$ each step adds its flow to each temperature, so the sum of the temperatures does not change. It starts at $8+0+0=8$.
+	\item The middle segment's new temperature is $\theta_2'=\theta_2+\kappa(\theta_1-\theta_2)+\kappa(\theta_3-\theta_2)=\theta_2+\kappa(\theta_1+\theta_3)-2\kappa\theta_2$. By (a), $\theta_1+\theta_3=8-\theta_2$, so $\theta_2'=(1-3\kappa)\theta_2+8\kappa$, and subtracting $\tfrac83$ from both sides gives $\theta_2'-\tfrac83=(1-3\kappa)\theta_2-\tfrac83(1-3\kappa)=(1-3\kappa)\bigl(\theta_2-\tfrac83\bigr)$.
+	\item The end segments' new temperatures are $\theta_1'=\theta_1+\kappa(\theta_2-\theta_1)$ and $\theta_3'=\theta_3+\kappa(\theta_2-\theta_3)$, so $\theta_1'-\theta_3'=(\theta_1-\theta_3)-\kappa(\theta_1-\theta_3)=(1-\kappa)(\theta_1-\theta_3)$.
+	\item With $\kappa=\tfrac14$, the middle segment's
+difference
+from $\tfrac83$ is multiplied by $\tfrac14$ at each step and the end segments' difference by $\tfrac34$, so the middle settles first, as the plot shows. It does so because the flow into the middle segment depends on the end segments only through their sum $\theta_1+\theta_3$, which (a) ties to $\theta_2$. The end segments' sum $8-\theta_2$ approaches $\tfrac{16}3$ and their difference approaches $0$, so each of them approaches $\tfrac83$, from either side.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.3}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 949.
+\begin{enumerate}[label=(\alph*)]
+	\item At the first step the flows are $\load_1=0-8=-8$, $\load_2=(8-0)+(0-0)=8$ and $\load_3=0$, so the temperatures go from $(8,0,0)$ to $(0,8,0)$. At the second step the flows are $\load_1=8$, $\load_2=(0-8)+(0-8)=-16$ and $\load_3=8$, so the temperatures go to $(8,-8,8)$.
+	\item No. Heat flows only from hotter to colder, so no segment can become colder than the coldest segment was, yet the middle segment reaches $-8$. The step holds each flow fixed for a whole unit of time, while in the rod the flows shrink as the temperatures approach each other; the step is too long, and shrinking it, as in \cref{ch.inclined_material_coupling}, removes the problem.
+	\item The factor $1-3\kappa$ is at least $0$ exactly when $\kappa\leq\tfrac13$.
+	\item The pipe's factor  was $1-2\kappa$, which allows conductances up to $\tfrac12$.
+Each tank of the pipe moves by $\kappa(q_1-q_2)$, which is $2\kappa$ times its difference from the common level. The middle segment moves by $\kappa$ times its difference from each of its two neighbors, and since the three temperatures add up to $8$, those two differences add up to $3\bigl(\theta_2-\tfrac83\bigr)$; so it moves by $3\kappa$ times its difference from $\tfrac83$, and the chain needs a smaller conductance, or a shorter step, than a single pipe does.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.4}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 972.
+\begin{enumerate}[label=(\alph*)]
+	\item Its response
+function
+should multiply by $0$, so that its temperature stays at $8$ whatever flows; it behaves like a segment of unboundedly large heat capacity.
+	\item At the first step the middle segment receives $\tfrac14(8-0)+\tfrac14(0-0)=2$ and the last segment receives $0$, so the temperatures go to $(8,2,0)$. Then the middle segment receives $\tfrac14(8-2)+\tfrac14(0-2)=1$ and the last $\tfrac14(2-0)=\tfrac12$, giving $(8,3,0.5)$; then $\tfrac54-\tfrac58=\tfrac58$ and $\tfrac58$, giving $(8,3.625,1.125)$.
+	\item The segments are at rest only when no heat flows, which is when $\theta_2=8$ and $\theta_3=\theta_2$, so the temperatures approach $(8,8,8)$. Their sum grows from $8$ toward $24$. The heat comes from the heater, which lies outside the model, just as the pump's motor did in \cref{sec.pump}.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.5}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 991.
+\begin{enumerate}[label=(\alph*)]
+	\item The first tank receives $\kappa(q-q_1)$, the gas in the pipe receives $\kappa(q_1-q)+\kappa(q_2-q)$, and the second tank receives $\kappa(q-q_2)$. A flow $\load$ into a part changes its amount by $\load$ and so its pressure by $\load/A$, so one update is $q_1'=q_1+\kappa(q-q_1)/A_1$, $q'=q+\bigl(\kappa(q_1-q)+\kappa(q_2-q)\bigr)/A$, and $q_2'=q_2+\kappa(q-q_2)/A_2$.
+	\item The first tank, the gas in the pipe, and the second tank play the roles of the three segments, in that order, with the pressures $q_1$, $q$, $q_2$ as the temperatures $\theta_1$, $\theta_2$, $\theta_3$, and $A_1$, $A$, $A_2$ as the heat capacities $C_1$, $C_2$, $C_3$; the gas pipe's two joints play the roles of the rod's two joints, with $\kappa_1=\kappa_2=\kappa$. The loads of (a) are then those of the chain \eqref{eqn.chain_loads}, and the update of (a) is the segments' update \eqref{eqn.heat_step}. So there is no difference: it is the same arrangement, with gas in place of heat.
+	\item Yes. Nothing in the arrangement asks a joint's flow to be proportional to the difference of the values at its ends; a joint between segments at the temperatures $\theta_a$ and $\theta_b$ that returns $-I(\theta_a,\theta_b)$ to the first and $I(\theta_a,\theta_b)$ to the second still returns equal and opposite flows, so the total heat still stays the same.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.6}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1041.
+\begin{enumerate}[label=(\alph*)]
+	\item The partial derivatives of $r$ are $\partial_qr=1$ and $\partial_pr=1/m$, so the differential is the $1\times2$ matrix $\tang_{(q,\mom)}r=\begin{pmatrix}1&1/m\end{pmatrix}$ and its transpose is the $2\times1$ matrix $(\tang_{(q,\mom)}r)^\top=\begin{pmatrix}1\\1/m\end{pmatrix}$.
+	\item Applied to $\load$, the transpose gives the column with entries $\load$ and $\load/m$, which is the covector $(\load,\,\load/m)$ written as a column.
+	\item The kinetic energy $K(q,\mom)\coloneqq\tfrac{\mom^2}{2m}$ has partial derivatives $0$ along $q$ and $\mom/m$ along $\mom$, so the row of minus its partials is $(0,\,-\mom/m)$.
+	\item The kinetic energy does not depend on the position, so moving the position does not change it. A frictionless mass on its own is not inclined to be anywhere in particular; only the springs pull it toward a place.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.7}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1069.
+\begin{enumerate}[label=(\alph*)]
+	\item By \cref{exc.waves_mass}, the transpose sends $\load$ to $(\load,\,\load/m)$; adding the internal inclination $(0,\,-\mom/m)$ gives the total inclination $\bigl(\load,\,(\load-\mom)/m\bigr)$.
+	\item The matrix sends $(0,-\mom/m)$ to $\bigl(\tfrac1m\cdot0-(-\mom/m),\,0\bigr)=(\mom/m,0)$ and $(\load,\load/m)$ to $\bigl(\load/m-\load/m,\,\load\bigr)=(0,\load)$. The total inclination of (a) is the sum of these two covectors, so, since $\sharpR$ is linear, it is sent to $(\mom/m,0)+(0,\load)=(\mom/m,\load)$. By the general update \eqref{eqn.one_step}, the new state is $(q,\mom)+(\mom/m,\load)$, that is, $q'=q+\mom/m$ and $\mom'=\mom+\load$, which is the masses' update \eqref{eqn.wave_step}.
+	\item Write the matrix as $\begin{pmatrix}a&b\\c&d\end{pmatrix}$. It sends $(0,-\mom/m)$ to $(-b\mom/m,\,-d\mom/m)$, which is $(\mom/m,0)$ for every $\mom$ exactly when $b=-1$ and $d=0$. It then sends $(\load,\load/m)$ to $(a\load-\load/m,\,c\load)$, which is $(0,\load)$ for every $\load$ exactly when $a=1/m$ and $c=1$. So the matrix must be $\sharpR$.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.8}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1117.
+\begin{enumerate}[label=(\alph*)]
+	\item The position and momentum go from $(1,0)$ to $(1,-1)$, $(0,-1)$, $(-1,0)$, $(-1,1)$, $(0,1)$, and $(1,0)$, so after six steps the frictionless mass is back where it started.
+	\item The total energy is $\tfrac12$ at the start and then $1$, $\tfrac12$, $\tfrac12$, $1$, $\tfrac12$, and $\tfrac12$. It goes up and down between $\tfrac12$ and $1$, but it does not grow.
+	\item The position and momentum go from $(1,0)$ to $(1,-1)$, $(0,-2)$, $(-2,-2)$, and $(-4,0)$, and the total energy goes from $\tfrac12$ to $1$, $2$, $4$, and $8$: it doubles at every step, and the frictionless mass swings farther out each time.
+	\item The only difference is $q'$ against $q$ in the momentum's update: whether the load is computed at the position the frictionless mass has just moved to, or at the one it has just left. With the new position, the energy of the vibrating mass stays bounded; with the old one, it grows without bound. That is why the frictionless mass in this section reads out the position it is headed to. (Computing the load at the old position also works if the position then moves by the new momentum, $\mom'=\mom-q$ and then $q'=q+\mom'$; what fails is the second update's using only old values.)
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.9}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1146.
+\begin{enumerate}[label=(\alph*)]
+	\item The three loads add up to $0$ (\cref{sec.springs}), and each step adds its load to each momentum, so the total momentum does not change.
+	\item The total momentum starts at $0$, so by (a) it is $0$ at every step. With masses $1$, each step adds $\mom_i$ to $q_i$, so it adds $\mom_1+\mom_2+\mom_3=0$ to the sum of the positions, which therefore stays at its starting value $8$.
+	\item Each step adds $\mom_i/m_i$ to $q_i$, and so adds $\mom_i$ to $m_iq_i$. Since the momenta add up to $0$ at every step, the sum $m_1q_1+m_2q_2+m_3q_3$ stays the same. Divided by $m_1+m_2+m_3$, it is the masses' average position weighted by mass, which physicists call their center of mass.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.10}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1178.
+\begin{enumerate}[label=(\alph*)]
+	\item No. The load a spring returns depends only on the positions its two ends read out, whereas $-c\,\mom_i$ depends on this mass's own momentum and acts even when no spring is stretched. Drag belongs to the mass itself: it is part of the mass's own internal inclination, the share of its momentum it loses to what it slides through at each step, whatever load comes in.
+	\item The drag falls back on the state through the same transpose as the load the springs return, so the total inclination is the one above with $\load_i-c \mom_i$ in place of $\load_i$. By the masses' update \eqref{eqn.wave_step}, which holds for any load at the position that was read out, the update is $q_i'=q_i+\mom_i/m_i$ and $\mom_i'=\mom_i+\load_i-c \mom_i=(1-c)\mom_i+\load_i$.
+	\item With $c=1$ the new momentum is just the load, $\mom_i'=\load_i$. Before the first step the masses read out $(8,0,0)$, and the loads are $(-2,2,0)$. After it the positions are still $(8,0,0)$ and the momenta $(-2,2,0)$, so the masses read out $(6,2,0)$. After the next two steps they read out $(5,2.5,0.5)$ and then $(4.375,2.625,1)$. These are the temperatures of the rod in \cref{sec.heat}, step for step.
+	\item The internal inclination has the component $-c \mom_i$ along the position and $-(1+c)\mom_i/m_i$ along the momentum. The first changes along the momentum at the rate $\partial_{\mom_i}(-c \mom_i)=-c$, while the second changes along the position at the rate $\partial_{q_i}\bigl(-(1+c)\mom_i/m_i\bigr)=0$, and these differ when $c>0$; so by \cref{prop.closed} this internal inclination is not minus the differential of any function. Like the waterfall's pushback, drag cannot have any cost function behind it.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.12}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1225.
+\begin{enumerate}[label=(\alph*)]
+	\item The internal inclination is $0$ when $\mom/(m\kappa)=q_1-q_2$, that is, at the momentum $\mom=m\kappa(q_1-q_2)$.
+	\item The flow is then $\mom/m=\kappa(q_1-q_2)$, the flow through the resistance-only pipe of \cref{sec.pipe}. So that pipe is this one with its water's momentum always where the push of the pressures and the friction balance, which is close to true when $m\kappa$ is small, so that the momentum settles quickly.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.13}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1279.
+\begin{enumerate}[label=(\alph*)]
+	\item It is the two tanks joined by the pipe. The first resistor returns $-I$ to the first capacitor and $I$ to the second, where $I=\kappa_1\bigl(\frac{s_1}{C_1}-\frac{s_2}{C_2}\bigr)$, so the update is $s_1'=s_1-I$ and $s_2'=s_2+I$, which is the two tanks' update \eqref{eqn.pipe_step}. The resistor's current depends on both voltages, so it is not the waterfall, whose flow depends only on the upper tank's level, nor the pump, whose flow depends on neither level.
+	\item Comparing the two updates, each charge $s_i$ plays the role of a tank's volume, each capacitance $C_i$ that of its cross-section $A_i$, and each voltage $q_i$ that of its pressure $q_i$. The resistor's conductance $\kappa_1$ plays the role of the pipe's conductance $\kappa$.
+	\item Dividing both sides of the update $s_i'=s_i+\load_i$ by $C_i$ gives $s_i'/C_i=s_i/C_i+\load_i/C_i$. The left side is $q_i'$ and the first term on the right is $q_i$, so $q_i'=q_i+\load_i/C_i$.
+	\item It is the rod's update \eqref{eqn.heat_step}, whose flows are, like the currents $\load_i$, the loads \eqref{eqn.chain_loads},
+with each voltage $q_i$ playing the role of a segment's temperature $\theta_i$, each capacitance $C_i$ that of its heat capacity, and the resistors' conductances those of the joints. It is not the masses' update \eqref{eqn.wave_step}, which keeps a momentum beside each position, while a capacitor's state is its charge alone.
+	\item No. A capacitor's state is its charge alone, so the current onto it at each step depends only on the voltages at that step, and once the voltages are even nothing keeps charge moving;
+at these conductances
+the voltages even out without swinging past each other, just as the temperatures did in the plot of \cref{sec.heat}.
+At conductances above $\tfrac13$ the update itself swings them past each other, as in \cref{exc.heat_long_step}, but that comes from the step being too long, not from the circuit.
+To oscillate, the circuit would need something that keeps a current going, as momentum keeps a mass moving. A coil does this. We can model it just like the inertial pipe of \cref{ex.pipe_momentum}, with charge in place of water, and with the coil's magnetic field keeping the current going just like how the water's momentum keeps it flowing. We will come to the coil in \cref{sec.circuits}.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.3.14}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1334.
+\begin{enumerate}[label=(\alph*)]
+	\item The wiring diagram is
+	\[%\label{eqn.kcl_loop_wd}
+\boxname{circuit}={}\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm] (c1) {capacitor$_1$};
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm, below=6.5 of c1] (c2) {capacitor$_2$};
+	\node[bb={0}{1}, fill=white, minimum width=1.3cm, below=6.5 of c2] (c3) {capacitor$_3$};
+	\node[dot, right=3 of c1_out1] (d1) {};
+	\node[dot, right=3 of c2_out1] (d2) {};
+	\node[dot, right=3 of c3_out1] (d3) {};
+	\node[bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.3cm, anchor=west, align=center] (r1) at ($(c1_out1)!.5!(c2_out1)+(9,0)$) {$\boxname{resistor}_1$\\[-1pt]{\tiny $\kappa_1$}};
+	\node[bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.3cm, anchor=west, align=center] (r2) at ($(c2_out1)!.5!(c3_out1)+(9,0)$) {$\boxname{resistor}_2$\\[-1pt]{\tiny $\kappa_2$}};
+	\node[bb port sep=4, bb port pad=.5, bb={2}{0}, effort fill, minimum width=1.3cm, anchor=west, align=center] (r3) at ($(c2_out1)+(18,0)$) {$\boxname{resistor}_3$\\[-1pt]{\tiny $\kappa_3$}};
+	\begin{scope}[on background layer]
+		\node[bb={0}{0}, arr fill, fit={(c1) (c3) (r1) (r2) (r3) ($(c1.north)+(0,2)$) ($(c3.south)-(0,2.5)$)}] (Y) {};
+	\end{scope}
+	\draw (c1_out1) -- node[value label]{$q_1$} (d1);
+	\draw (c2_out1) -- node[value label]{$q_2$} (d2);
+	\draw (c3_out1) -- node[value label]{$q_3$} (d3);
+	\draw[ar, string decoration pos=.7, load={}] (d1) to (r1_in1);
+	\draw[ar, string decoration pos=.7, load={}] (d2) to (r1_in2);
+	\draw[ar, string decoration pos=.7, load={}] (d2) to (r2_in1);
+	\draw[ar, string decoration pos=.7, load={}] (d3) to (r2_in2);
+	\draw[ar, load={}] let \p1=(r1.north east), \p2=(d1), \n1={max(\y1+\bby,\y2)}, \n2=\bbportlen in
+		(d1) to (\x2+\n2,\n1) -- (\x1+\n2,\n1) to (r3_in1);
+	\draw[ar, load={}] let \p1=(r2.south east), \p2=(d3), \n1={min(\y1-\bby,\y2)}, \n2=\bbportlen in
+		(d3) to (\x2+\n2,\n1) -- (\x1+\n2,\n1) to (r3_in2);
+\end{tikzpicture}
+	\]
+	Each capacitor's voltage is copied to the two resistors at its junction, so every capacitor has a dot, where in the chain only the middle one did.
+	\item The sum is $(q_1-q_2)+(q_2-q_3)+(q_3-q_1)=0$, since each voltage is added once and subtracted once.
+	\item Each capacitor receives the currents from the two resistors at its junction, so the currents are $\load_1=\kappa_1(q_2-q_1)+\kappa_3(q_3-q_1)$, $\load_2=\kappa_1(q_1-q_2)+\kappa_2(q_3-q_2)$ and $\load_3=\kappa_2(q_2-q_3)+\kappa_3(q_1-q_3)$. Each resistor returns two currents that are negatives of each other, so the three currents add up to $0$.
+	\item At the first step the voltages are $(8,0,0)$, so the currents are $\load_1=\tfrac14(0-8)+\tfrac14(0-8)=-4$, $\load_2=\tfrac14(8-0)+\tfrac14(0-0)=2$ and $\load_3=\tfrac14(0-0)+\tfrac14(8-0)=2$, and the charges go to $(4,2,2)$. At the second step the currents are $\load_1=\tfrac14(2-4)+\tfrac14(2-4)=-1$, $\load_2=\tfrac14(4-2)+\tfrac14(2-2)=\tfrac12$ and $\load_3=\tfrac14(2-2)+\tfrac14(4-2)=\tfrac12$, and the charges go to $(3,2.5,2.5)$.
+	\item Faster. In the loop, the first capacitor's distance from $\tfrac83$ goes from $\tfrac{16}3$ to $\tfrac43$ to $\tfrac13$, shrinking by a factor of $4$ at each step, while in the chain its charge went from $8$ to $6$ to $5$, so its distance went from $\tfrac{16}3$ to $\tfrac{10}3$ to $\tfrac73$. In the loop the first capacitor sends charge directly to both of the others, while in the chain it reaches the third capacitor only through the middle one.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.4.1}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1440.
+\begin{enumerate}[label=(\alph*)]
+	\item The partial derivative of the cost in the answer is $\partial_y\objective=y-\ell$, so the loss returns $\ell-y$ to the answer; its partial derivative in the label is $\partial_\ell \objective=\ell-y$, so it returns $y-\ell$ to the label. The two are equal and opposite.
+	\item With spring constant
+$1$,
+the spring's cost function $\tfrac12(x_1-x_2)^2$ is the loss's, with the answer as the first position $x_1$ and the label as the second $x_2$, and the spring \eqref{eqn.spring_pushback} returns $(x_2-x_1,\,x_1-x_2)=(\ell-y,\,y-\ell)$. So the loss is a spring of constant $1$ between the answer and the label, pulling each toward the other.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.4.2}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1465.
+\begin{enumerate}[label=(\alph*)]
+	\item The differential of $(a,b)\mapsto ab$ at $(a,b)$ is the row $\begin{pmatrix}b&a\end{pmatrix}$, so its transpose sends $\load$ to $b\load$ at the first input and $a\load$ at the second. So each input receives the load multiplied by the other input.
+	\[%\label{eqn.times_backprop}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[op] (m) {$\times$};
+		\draw[ar, load={$b\load$}] ($(m.140)+(-6,3.5)$) to[in=140] node[value label, pos=.75]{$a$} (m.140);
+		\draw[ar, load={$a\load$}] ($(m.220)+(-6,-3.5)$) to[in=220] node[value label, pos=.75]{$b$} (m.220);
+		\draw[ar, load={$\load$}] (m.east) to node[value label, pos=.7]{$ab$} ++(4,0);
+	\end{tikzpicture}
+	\]
+	\item The derivative of $\tanh$ at $z$ is $1-\tanh^2z$, so the $\tanh$ passes back $(1-\tanh^2z)\,\load$.
+	\[%\label{eqn.tanh_backprop}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[op] (t) {$\tanh$};
+		\draw[ar, load={$(1-\tanh^2z)\,\load$}] ($(t.west)+(-5,0)$) to node[value label, pos=.7]{$z$} (t.west);
+		\draw[ar, load={$\load$}] (t.east) to node[value label, pos=.7]{$\tanh z$} ++(4.5,0);
+	\end{tikzpicture}
+	\]
+	\item The differential of $(a,b)\mapsto a+b$ is the row $\begin{pmatrix}1&1\end{pmatrix}$, so the $+$ passes $\load$ back to both inputs unchanged.
+	\[%\label{eqn.plus_backprop}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[op] (m) {$+$};
+		\draw[ar, load={$\load$}] ($(m.140)+(-6,3.5)$) to[in=140] node[value label, pos=.75]{$a$} (m.140);
+		\draw[ar, load={$\load$}] ($(m.220)+(-6,-3.5)$) to[in=220] node[value label, pos=.75]{$b$} (m.220);
+		\draw[ar, load={$\load$}] (m.east) to node[value label, pos=.7]{$a+b$} ++(4.5,0);
+	\end{tikzpicture}
+	\]
+	\item The readout is the identity, whose derivative is $1$, so the load $\load$ induces the inclination $\load$ itself at the state.
+With no internal inclination, its total inclination is that load-induced inclination, and its response is the learning rate times it, $\etaLR\,\load$.
+	\[%\label{eqn.weight_backprop}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[bb={0}{1}, fill=white, minimum width=.6cm] (w) {$w_2$};
+		\draw[ar, load={$\load$}] (w_out1) to node[value label, pos=.7]{$w_2$} ++(3.5,0);
+	\end{tikzpicture}
+	\]
+	\item The derivative of $z\mapsto z^2$ at $z$ is $2z$, so it would pass back $2z\,\load$.
+	\[%\label{eqn.square_backprop}
+	\begin{tikzpicture}[oriented WD, value arrows, bb small, font=\scriptsize, wd center]
+		\node[op] (t) {$z^2$};
+		\draw[ar, load={$2z\,\load$}] ($(t.west)+(-4,0)$) to node[value label, pos=.7]{$z$} (t.west);
+		\draw[ar, load={$\load$}] (t.east) to node[value label, pos=.7]{$z^2$} ++(3.5,0);
+	\end{tikzpicture}
+	\]
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.4.3}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1562.
+\begin{enumerate}[label=(\alph*)]
+	\item The internal inclination is $-\partial_{w_i}\bigl(\tfrac\gamma2w_i^2\bigr)=-\gamma w_i$, which points toward $0$. Adding it to the load-induced inclination $\load_i$ gives the total inclination $\load_i-\gamma w_i$, so by the general update \eqref{eqn.one_step}, the new parameter is $w_i'=w_i+\etaLR(\load_i-\gamma w_i)=(1-\etaLR\gamma)\,w_i+\etaLR\,\load_i$.
+	\item The new parameters are $w_1'=0.9\cdot1+0.2=1.1$, $w_2'=0.9\cdot(-1)+0.2=-0.7$ and $w_3'=0.9\cdot2+0=1.8$. Each is $\tfrac1{10}$ of its old value closer to $0$ than the update without the cost gave, so the second weight $w_3$, which the example did not move, now shrinks from $2$ to $1.8$.
+	\item Each step multiplies it by
+$1-\etaLR\gamma=0.9$, so the parameter shrinks toward $0$. (With $\etaLR\gamma$ between $1$ and $2$ it would flip its sign at each step while shrinking, and with $\etaLR\gamma>2$ it would grow.)
+Machine learning calls this \emph{weight decay}. A parameter that the data stops pulling on fades away.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.4.4}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1583.
+\begin{enumerate}[label=(\alph*)]
+	\item Writing $y\coloneqq w_3\tanh(w_1x+w_2)$ for the answer, the chain rule gives the partial derivative $(y-\ell)\tanh(w_1x+w_2)$ in $w_3$.
+	\item The partial derivative in $w_2$ is $(y-\ell)\,w_3\bigl(1-\tanh^2(w_1x+w_2)\bigr)$, and the one in $w_1$ is that times $x$. Reading each from the left, $y-\ell$ is minus the load the loss returns to the answer; $w_3$ is what the second $\times$ multiplies by on the way to its other input; $1-\tanh^2(w_1x+w_2)$ is what the $\tanh$ multiplies by; the $+$ contributes the factor $1$; and $x$ is what the first $\times$ multiplies by on the way to $w_1$. So taking the derivative factor by factor is passing the load back through the second $\times$, the $\tanh$, the $+$, and the first $\times$ in turn.
+	\item There $\tanh(w_1x+w_2)=\tanh0=0$ and $y-\ell=-1$, so the partial derivatives in $w_1$, $w_2$, and $w_3$ are $-2$, $-2$, and $0$, and minus them are the loads $(\load_1,\load_2,\load_3)=(2,2,0)$ in the picture.
+\end{enumerate}
+\end{Sol}
+\begin{Sol}{2.5.1}
+% Edit this solution in 2-classical-physics-and-learning.tex, line 1698.
+\begin{enumerate}[label=(\alph*)]
+	\item The south segment is joined to the hot plate, the east segment, and the west segment, so the heat flowing into it is $\load_{\mathrm S}=\kappa(12-8)+\kappa(6-8)+\kappa(6-8)=0$. The north segment is joined to the cold plate, the east segment, and the west segment, so $\load_{\mathrm N}=\kappa(0-4)+\kappa(6-4)+\kappa(6-4)=0$. The east segment is joined to the south and north segments, so $\load_{\mathrm E}=\kappa(8-6)+\kappa(4-6)=0$, and likewise the west segment has $\load_{\mathrm W}=\kappa(8-6)+\kappa(4-6)=0$.
+	\item By (a), the heat flowing into every segment is $\load=0$, so by the update $\theta'=\theta+\load/C$ each new temperature $\theta'=\theta+0/C$ is the old one $\theta$, whatever the heat capacity $C>0$. No temperature moves.
+	\item The south segment passes $\kappa(8-6)=2\kappa$ to the east segment, and the east segment passes its $2\kappa$ on to the north segment, since $\kappa(6-4)=2\kappa$; the west segment does the same. So the south segment receives $\kappa(12-8)=4\kappa$ from the hot plate, and the north segment passes $\kappa(4-0)=4\kappa$ to the cold plate.
+\end{enumerate}
+\end{Sol}
