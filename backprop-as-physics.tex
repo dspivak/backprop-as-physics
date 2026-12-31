@@ -262,6 +262,8 @@ citecolor=orange!50!black, urlcolor=orange!50!black, pdfencoding=unicode]{hyperr
 
 \newcommand{\yon}{\mathcal{y}}
 \newcommand{\poly}{\Cat{Poly}}
+\newcommand{\extn}{\Fun{Ext}}
+\newcommand{\tri}{\mathbin{\triangleleft}}
 
 % lenses
 \newcommand{\biglens}[2]{
@@ -527,13 +529,15 @@ There is a functor $y\colon\mfd\to\smooth$ given by $yM(\rr^n)=\mfd(\rr^n,M)$. I
 From now on, we often denote $yM$ simply by $M$, thinking of $\mfd$ as a full subcategory.
 
 \begin{example}
-After manifolds, the most important examples of smooth sets are:
+There are many other examples of smooth sets, beyond manifolds.
 \begin{itemize}
   \item limits, e.g.\ pullbacks, of manifolds or of smooth sets more generally. Since these are defined by a mapping in property, we have e.g.\ $(X\times_ZY)(\rr^n)\cong X(\rr^n)\times_{Z(\rr^n)}Y(\rr^n)$.
-   \item manifolds with boundary or corners, which embed fully faithfully. Using pullbacks, it's enough to define the $\rr^n$-plots of $\rrnn$; they are just the maps $\rr^n\to\rr$ that are nonnegative everywhere.
+   \item manifolds with boundary or corners, which embed fully faithfully into $\smooth$. Using pullbacks, it's enough to define the $\rr^n$-plots of $\rrnn$; they are just the smooth maps $\rr^n\to\rr$ that are nonnegative everywhere.
   \item internal homs of manifolds or of smooth sets. As with limits, these are defined by a mapping in property, so $[X,Y](\rr^n)\cong\smooth(\rr^n\times X,Y)$.
   \item For any smooth $M\to N$, we have a function $\Omega(N)\to\Omega(M)$ from 1-forms on $N$ to 1-forms on $M$; this induces a presheaf $\Omega\colon\cart\op\to\smset$. Since 1-forms are determined locally---compatible 1-forms over an open cover glue to a 1-form on the space---it is a sheaf. It has one point, $\Omega(\rr^0)=1$. Since 1-forms can be added and scaled, $\Omega$ forms an internal vector space, in particular a monoid under addition.
-  \qedhere
+  \item For any manifold $M$, the set $C^\infty_c(M)$ of compactly-supported smooth functions on $M$ is a smooth set. Its $\rr^n$-plots are maps $\rr^n\times M\to\rr$ whose support intersected with $K\times M$ for any compact $K\ss\rr^n$ is compact.
+  \item For any manifold $M$, the set of Radon measures is a smooth set: it is the set of linear functions $\mu\colon C^\infty_c(M)\to\rr$ such that $f\geq 0$ implies $\mu(x)\geq0$.
+   \qedhere
 \end{itemize}
 \end{example}
 
@@ -635,16 +639,42 @@ h_\psi(z,x)\coloneqq\bigl(z,\outp\varphi(x)\bigr)
 \]
 and then add together the resulting 1-forms on $\inpt Z\times\outp X$:
 \[
-\effort_{\varphi\then\psi}\coloneqq h_\varphi^*\effort_\varphi+h_\psi^*\effort_\psi.\qedhere
+\effort_{\varphi\then\psi}\coloneqq h_\varphi^*\effort_\varphi+h_\psi^*\effort_\psi.
+\qedhere
 \]
 \end{example}
 
-
 \section{Polynomial functors}
+
+While polynomial functors can be defined in more generality \cites[\S~1.4]{kock2012polynomial}[Def.~3.2.7]{weber2015polynomials}[Def.~3.27]{shapiro2023structures}, we define them in
+%a topos, e.g.\
+$\smooth$.
+
+\begin{definition}
+%Let $\cat{C}$ be a topos.
+A \emph{polynomial (in one variable)} is a morphism $p\colon P_*\to P$ in
+%$\cat{C}$.
+$\smooth$. %
+A morphism $p\to q$ is a commutative diagram of the following shape
+\[
+\begin{tikzcd}[row sep=15pt, column sep=large]
+P_*\ar[d,"p"'] & P\times_Q Q_*\ar[l,"\leftvec{f}"']\ar[r]\ar[d] & Q_*\ar[d,"q"]\\
+P\ar[r,equal] & P\ar[r,"f"'] & Q\ar[ul,phantom,very near end,"\lrcorner"]
+\end{tikzcd}
+\]
+where the righthand square is a pullback. This defines a symmetric monoidal closed structure denoted $(\poly,\yon,\otimes,[-,-])$, where $\yon$ is the unique map $1\to 1$, where $\otimes$ is cartesian product in domain and codomain, $p\otimes q\coloneqq(P_*\times Q_*\to P\times Q)$, and where the closure is defined in \cref{prop.poly_closure}.
+\end{definition}
+
+\begin{proposition}[Proof in \cref{prop.extn_fully_faithful}]
+There is a fully faithful functor $\extn\colon\poly\to\End(\smooth)$ sending $p\colon P_*\to P$ to the functor sending $X:\smooth$ to the smooth set $\extn(p)(X)$ with $\rr^n$-plots given by the set
+\[
+\sum_{i\colon\rr^n\to P}\smooth(\rr^n\times_PP_*,X)
+\]
+\end{proposition}
 
 \section{The Para construction}
 
-\section{Inclined material couplings}
+\chapter{Inclined material couplings and their dynamics}
 
 
 \chapter{Examples}
@@ -787,6 +817,62 @@ G(\lensob c\ltens\lensob d)\to G\lensob c\ltens G\lensob d%
 are identities going forward. Going backward they discard the forward part and apply $\tau_0\colon I\to TI$ and $\tau_{\inpt c,\inpt d}\colon T\inpt c\otimes T\inpt d\to T(\inpt c\otimes\inpt d)$, respectively. %
 Naturality follows by expanding $\sigma$ in terms of $\eta$ and $\tau$ and using naturality, symmetry, and associativity of $\tau$. The coherence laws are those of $T$, and the counit and comultiplication are colax monoidal since $\eta$ and $\mu$ are monoidal. %
 Thus we tensor two coKleisli maps by precomposing their tensor in $\Lens{\cat C}$ with the second structure map above. This gives $\lcokl{\cat C}{T}$ its symmetric monoidal structure.%
+\end{proof}
+
+\begin{proposition}[Closure for $\otimes$]\label{prop.poly_closure}
+Let $p\colon P_*\to P$ and $q\colon Q_*\to Q$ be polynomials in $\smooth$. Define $\ihom{p,q}\coloneqq(h\colon H_*\to H)$ as follows. For $f\colon\rr^n\times P\to Q$, write $B_f\coloneqq(\rr^n\times P)\times_Q Q_*$ and let $\pi_P\colon B_f\to P$ be the projection. The $\rr^n$-plots of $H$ and $H_*$ are given by
+\[
+\begin{aligned}
+H(\rr^n)&\coloneqq\sum_{f\colon\rr^n\times P\to Q}
+\{\leftvec f\colon B_f\to P_*\mid p\circ\leftvec f=\pi_P\},\\
+H_*(\rr^n)&\coloneqq\sum_{(f,\leftvec f):H(\rr^n)}
+\smooth_{/\rr^n}(\rr^n,B_f),
+\end{aligned}
+\]
+and $h$ forgets the section $s\colon \rr^n\to B_f$.
+\end{proposition}
+\begin{proof}
+It will be convenient to first generalize the above notation: for any smooth set $R$ and map $f\colon R\times P\to Q$, write $B_f\coloneqq(R\times P)\times_Q Q_*$, with its evident projections to $R$ and $P$.
+
+The restriction maps for $H$ and $H_*$ are straightforward, given by precompositions and pullbacks as appropriate. The sheaf condition holds because good covers in $\smooth$ are jointly epimorphic and remain so under pullback. Indeed, given compatible plots over a good cover $(I,U)$ of $\rr^n$, first glue the $f_i$ uniquely along the cover $U_i\times P$ of $\rr^n\times P$ to obtain $f$.  Then $B_{f_i}\cong U_i\times_{\rr^n}B_f$, so the $\leftvec{f_i}$ glue uniquely to a map $B_f\to P_*$ over $P$, and for $H_*$ the sections $s_i\colon U_i\to B_{f_i}$ glue uniquely to a section $\rr^n\to B_f$.
+
+We need to check that for an arbitrary polynomial $r\colon R_*\to R$, the following isomorphism holds:
+\[
+\poly(r\otimes p,q)\cong\poly(r,\ihom{p,q}).
+\]
+An element of the lefthand side consists of a tuple $(f,\leftvec f_R,\leftvec f_P)$ where $f\colon R\times P\to Q$ is the forward map and $\leftvec f_R\colon B_f\to R_*$ over $R$ and $\leftvec f_P\colon B_f\to P_*$ over $P$ are the two components of the backward map.
+
+An element of the righthand side consists of a pair $(g,\leftvec g)$ as in the following diagram
+\[
+\begin{tikzcd}[row sep=15pt, column sep=large]
+R_*\ar[d,"r"'] & R\times_H H_*\ar[l,"\leftvec g"']\ar[r]\ar[d] & H_*\ar[d,"h"]\\
+R\ar[r,equal] & R\ar[r,"g"'] & H\ar[ul,phantom,very near end,"\lrcorner"]
+\end{tikzcd}
+\]
+Giving $g$ amounts to giving a pair $(f,\leftvec f_P)$ as above. Indeed, this holds by definition when $R=\rr^n$, and in general because $R$ is the colimit of its plots and because pullback preserves colimits in any topos.
+
+It remains to see why giving $\leftvec g$ and giving $\leftvec f_R$ are the same data. Both are arbitrary maps from their respective domains to $R_*$ over $R$. Hence we just need to show that they are selected from the same hom-set, i.e. to identify their domains $R\times_H H_*$ and $B_f$ over $R$.
+
+We show they are the same by comparing their plots. Once we choose a plot $x\colon\rr^n\to R$, we have a plot $g\circ x$ of $H$, so to get a plot of the pullback $R\times_H H_*$ it suffices to choose a section $s$ of $B_{f_x}\to\rr^n$, where $f_x\coloneqq f\circ(x\times\id_P)$.
+\[
+\begin{tikzcd}[row sep=20pt, column sep=large]
+B_{f_x}\cong\rr^n\times_R B_f\ar[r]\ar[d,"\lrcorner"{very near start}] & B_f\ar[d]\\
+\rr^n\ar[r,"x"']\ar[u,bend left=45,"s"]\ar[ur,"b"'] & R
+\end{tikzcd}
+\]
+By the universal property, this is equivalent to choosing a map $b$ as shown, which is exactly an $\rr^n$-plot of $B_f$ over $x$, as desired. This correspondence respects restriction of plots, so $R\times_H H_*\cong B_f$ over $R$, giving the desired bijection, natural in $r$.
+\end{proof}
+
+
+\begin{proposition}\label{prop.extn_fully_faithful}
+There is a fully faithful functor $\extn\colon\poly\to\End(\smooth)$ sending $p\colon P_*\to P$ to the endofunctor given on $X:\smooth$ by
+\[
+\extn(p)(X)(\rr^n)\cong\sum_{i\colon\rr^n\to P}\smooth(\rr^n\times_P P_*,X).
+\]
+A morphism $(f,\leftvec f)\colon p\to q$ sends a plot $(i,u)$ to $(f\circ i,u\circ i^*\leftvec f)$, where $i^*\leftvec f\colon\rr^n\times_Q Q_*\to\rr^n\times_P P_*$ is the pullback of $\leftvec f$ along $i$.
+\end{proposition}
+\begin{proof}
+**
 \end{proof}
 
 \end{document}
